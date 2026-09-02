@@ -2566,6 +2566,21 @@ $('#seatreg-settings-submit').on('click', function(e) {
 		}
 	}
 
+	if($('#woocommerce-payments').is(":checked")) {
+		if(currencyCode === "") {
+			e.preventDefault();
+			alertify.error(translator.translate('pleaseEnterPayPalCurrencyCode'));
+
+			return true;
+		}
+		if(!validateCurrencyCode(currencyCode)) {
+			e.preventDefault();
+			alertify.error(translator.translate('currencyCodeNotCorrect'));
+
+			return true;
+		}
+	}
+
 	if($('#approved-booking-email-template').val()) {
 		if($('#approved-booking-email-template').val().indexOf('[status-link]') === -1) {
 			e.preventDefault();

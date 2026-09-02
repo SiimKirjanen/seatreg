@@ -54,4 +54,13 @@ async function createUser(page, { role, prefix = 'seatreg-e2e' }) {
 	return { username, password };
 }
 
-module.exports = { createPost, createUser };
+/**
+ * What the site's WooCommerce store is, for a spec that only means anything with one.
+ *
+ * @return {Promise<{active: boolean, currency: string|null}>}
+ */
+function wooCommerceStore(page) {
+	return askFixture(page, 'woocommerce_store', {});
+}
+
+module.exports = { createPost, createUser, wooCommerceStore };

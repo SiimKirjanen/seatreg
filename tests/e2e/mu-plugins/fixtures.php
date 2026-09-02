@@ -59,6 +59,22 @@ add_action(
 	}
 );
 
+/* The WooCommerce payment option is only offered when WooCommerce is active and its
+   store currency is the registration's, neither of which a SeatReg screen decides. */
+add_action(
+	'wp_ajax_seatreg_e2e_woocommerce_store',
+	function () {
+		seatreg_e2e_fixtures_guard();
+
+		wp_send_json(
+			array(
+				'active'   => class_exists( 'WooCommerce' ),
+				'currency' => class_exists( 'WooCommerce' ) ? get_woocommerce_currency() : null,
+			)
+		);
+	}
+);
+
 /* For asking what someone without the plugin's capabilities can reach. The role is
    whatever the caller names, so nothing here decides what that proves. */
 add_action(

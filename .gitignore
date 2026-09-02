@@ -14,4 +14,7 @@ playwright/.auth/
 .playwright-mcp/
 
 # https://stackoverflow.com/questions/33711910/tfpdf-cant-open-file-c-webprojects-www-diners-font-unifont-dejavusanscondense/37549271#37549271
+# There is an internal cache in the tfpdf project. At first runtime the program saves path to the font, in Dejavu font case it is DejaVuSansCondensed.mtx.php
+# $ttffile='/Users/user/WebstormProjects/php/pdf/tfpdf/font/unifont/DejaVuSansCondensed.ttf';
+# For a fast solution just delete *.mtx.php files before publishing or never commit them to your source repository.
 php/libs/tfpdf/font/unifont/

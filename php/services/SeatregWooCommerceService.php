@@ -1,0 +1,305 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit();
+}
+
+class SeatregWooCommerceService {
+    public static function isActive() {
+        return class_exists('WooCommerce') && function_exists('wc_create_order');
+    }
+
+    public static function getStoreCurrency() {
+        return self::isActive() ? get_woocommerce_currency() : null;
+    }
+
+    /**
+     *
+     * WooCommerce charges in the store currency while the registration has its own currency code.
+     * A mismatch would make every payment fail the amount check, so the option is only offered when
+     * the two are the same.
+     *
+     * @param object $bookingData The booking data
+     * @return boolean
+     *
+     */
+    public static function currencyMatches($bookingData) {
+        if( !self::isActive() || empty($bookingData->paypal_currency_code) ) {
+            return false;
+        }
+
+        return strtoupper($bookingData->paypal_currency_code) === strtoupper(get_woocommerce_currency());
+    }
+
+    /**
+     *
+     * Check if the booker can pay with WooCommerce.
+     *
+     * @param object $bookingData The booking data
+     * @return boolean
+     *
+     */
+    public static function isUsable($bookingData) {
+        return $bookingData
+            && isset($bookingData->woocommerce_payments)
+            && $bookingData->woocommerce_payments === '1'
+            && self::isActive()
+            && self::currencyMatches($bookingData);
+    }
+
+    /**
+     *
+     * Return the SeatReg booking id stored on a WooCommerce order, or null when the order is not
+     * a SeatReg booking order.
+     *
+     * @param WC_Order $order The WooCommerce order
+     * @return string|null
+     *
+     */
+    public static function getBookingIdFromOrder($order) {
+        if( !$order ) {
+            return null;
+        }
+
+        $bookingId = $order->get_meta(SEATREG_WOOCOMMERCE_ORDER_BOOKING_META);
+
+        return $bookingId ? $bookingId : null;
+    }
+
+    /**
+     *
+     * Return an unpaid WooCommerce order already created for this booking so a booker who came back
+     * does not leave a trail of orphan orders.
+     *
+     * @param string $bookingId The booking id
+     * @return WC_Order|null
+     *
+     */
+    public static function findReusableOrder($bookingId) {
+        $orders = wc_get_orders(array(
+            'limit' => 1,
+            'orderby' => 'date',
+            'order' => 'DESC',
+            'status' => array('pending', 'failed'),
+            'meta_query' => array(
+                array(
+                    'key' => SEATREG_WOOCOMMERCE_ORDER_BOOKING_META,
+                    'value' => $bookingId
+                )
+            )
+        ));
+
+        return empty($orders) ? null : $orders[0];
+    }
+
+    /**
+     *
+     * Create or refresh the WooCommerce order for a booking. Seats become fee lines so no
+     * WooCommerce product has to exist, and taxes are left off because the amount has to stay equal
+     * to the SeatReg booking total.
+     *
+     * @param string $bookingId The booking id
+     * @param object $bookingData The booking data
+     * @param array $seats Seats and their cost from SeatregBookingService::getBookingsCost()
+     * @param object|null $coupon The applied coupon
+     * @return WC_Order|null
+     *
+     */
+    public static function createOrderForBooking($bookingId, $bookingData, $seats, $coupon) {
+        $order = self::findReusableOrder($bookingId);
+
+        if( $order ) {
+            foreach( $order->get_items(array('line_item', 'fee')) as $itemId => $item ) {
+                $order->remove_item($itemId);
+            }
+        }else {
+            $order = wc_create_order();
+
+            if( is_wp_error($order) ) {
+                return null;
+            }
+        }
+
+        $order->set_currency( strtoupper($bookingData->paypal_currency_code) );
+        $order->set_created_via(SEATREG_WOOCOMMERCE_ORDER_CREATED_VIA);
+
+        foreach($seats as $seat) {
+            $name = wp_unslash($bookingData->registration_name) . ' - ' . $seat->seatNr;
+
+            if( $seat->description ) {
+                $name .= ' (' . $seat->description . ')';
+            }
+
+            $fee = new WC_Order_Item_Fee();
+            $fee->set_name($name);
+            $fee->set_amount(1);
+            $fee->set_total( (float)$seat->price );
+            $fee->set_tax_status('none');
+            $order->add_item($fee);
+        }
+
+        if( $coupon ) {
+            $discount = new WC_Order_Item_Fee();
+            /* translators: %s: coupon code */
+            $discount->set_name( sprintf( __('Coupon %s', 'seatreg'), $coupon->couponCode ) );
+            $discount->set_amount(1);
+            $discount->set_total( -1 * (float)$coupon->discountValue );
+            $discount->set_tax_status('none');
+            $order->add_item($discount);
+        }
+
+        self::setOrderBillingFromBooking($order, $bookingId, $bookingData);
+
+        $order->update_meta_data(SEATREG_WOOCOMMERCE_ORDER_BOOKING_META, $bookingId);
+        $order->update_meta_data(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META, $bookingData->registration_code);
+        $order->calculate_totals(false);
+        $order->save();
+
+        return $order;
+    }
+
+    private static function setOrderBillingFromBooking($order, $bookingId, $bookingData) {
+        $bookings = SeatregBookingRepository::getBookingsById($bookingId);
+
+        if( empty($bookings) ) {
+            return;
+        }
+
+        $booking = $bookings[0];
+
+        $order->set_billing_email( $booking->booker_email ? $booking->booker_email : $booking->email );
+        $order->set_billing_first_name($booking->first_name);
+        $order->set_billing_last_name($booking->last_name);
+
+        if( $booking->logged_in_user_id ) {
+            $order->set_customer_id( (int)$booking->logged_in_user_id );
+        }
+    }
+
+    /**
+     *
+     * Return the amount the booking is expected to cost, coupon included.
+     *
+     * @param string $bookingId The booking id
+     * @param object $bookingData The booking data
+     * @return float
+     *
+     */
+    public static function getExpectedTotal($bookingId, $bookingData) {
+        $total = SeatregBookingService::getBookingTotalCost($bookingId, $bookingData->registration_layout);
+        $appliedCoupon = SeatregCouponRepository::getBookingAppliedCoupon($bookingId);
+
+        if( SeatregCouponRepository::areCouponsEnabled($bookingData->registration_code) && $appliedCoupon ) {
+            $total = SeatregBookingService::applyCouponDiscountToTotalCost($total, $appliedCoupon);
+        }
+
+        return (float)$total;
+    }
+
+    /**
+     *
+     * Return the WooCommerce order edit link for a recorded payment, or null when the payment did
+     * not come from WooCommerce.
+     *
+     * @param string $bookingId The booking id
+     * @param string $txnId The stored payment transaction id
+     * @return string|null
+     *
+     */
+    public static function getOrderEditUrl($bookingId, $txnId) {
+        if( !self::isActive() || !$txnId || !is_numeric($txnId) ) {
+            return null;
+        }
+
+        $order = wc_get_order( (int)$txnId );
+
+        if( !$order || self::getBookingIdFromOrder($order) !== $bookingId ) {
+            return null;
+        }
+
+        return $order->get_edit_order_url();
+    }
+
+    public static function handleOrderPaid($orderId) {
+        $order = wc_get_order($orderId);
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
+
+        if( !$bookingData ) {
+            return;
+        }
+
+        require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/payment/woocommerce/SeatregWooCommercePayment.php' );
+
+        $payment = new SeatregWooCommercePayment(
+            strtoupper($bookingData->paypal_currency_code),
+            self::getExpectedTotal($bookingId, $bookingData),
+            $bookingId,
+            $bookingData->payment_completed_set_booking_confirmed_woocommerce,
+            $bookingData->registration_code
+        );
+
+        $payment->run($order);
+    }
+
+    /**
+     *
+     * An order awaiting an offline payment counts as a payment under way, which is what keeps the
+     * booking from being deleted by the pending booking expiration.
+     *
+     */
+    public static function handleOrderOnHold($orderId) {
+        $order = wc_get_order($orderId);
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        //A booking that has already been paid for is not moved backwards by a later order
+        if( !$bookingId || SeatregPaymentRepository::getProcessedPaymentsByBookingId($bookingId) ) {
+            return;
+        }
+
+        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_PROCESSING, $order->get_id(), $order->get_currency(), $order->get_total());
+        SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order is waiting for payment', 'seatreg'), SEATREG_PAYMENT_LOG_INFO);
+    }
+
+    /**
+     *
+     * A booker whose card was declined or who left the checkout has to be able to start again, and
+     * a payment status of any kind takes the payment buttons off the booking. So no failure is
+     * recorded, and one this order had left behind is taken back.
+     *
+     */
+    public static function handleOrderFailed($orderId) {
+        $order = wc_get_order($orderId);
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
+
+        if( $payment && $payment->payment_status !== SEATREG_PAYMENT_COMPLETED && $payment->payment_txn_id === (string)$order->get_id() ) {
+            SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_NONE, $order->get_id(), $order->get_currency(), $order->get_total());
+        }
+
+        SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order was cancelled or the payment failed', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
+    }
+
+    public static function handleOrderRefunded($orderId) {
+        $bookingId = self::getBookingIdFromOrder( wc_get_order($orderId) );
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        SeatregPaymentService::changePaymentStatus(SEATREG_PAYMENT_REFUNDED, $bookingId);
+        SeatregBookingService::changeBookingStatus(SEATREG_BOOKING_DEFAULT, $bookingId);
+        seatreg_add_activity_log('booking', $bookingId, 'Booking set to 0 state by the system (WooCommerce payment refunded)', false);
+        SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order was refunded', 'seatreg'), SEATREG_PAYMENT_LOG_INFO);
+    }
+}

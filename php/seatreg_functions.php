@@ -1474,6 +1474,56 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			<div class="form-group">
+				<label for="woocommerce-payments"><?php esc_html_e('WooCommerce payments', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Let bookers pay with the payment methods your WooCommerce store already offers. The booker is sent to the WooCommerce payment page for an order that has one line per booked seat. WooCommerce taxes, shipping and WooCommerce coupons are not added, so the order total always matches the booking total.', 'seatreg'); ?>
+				</p>
+				<?php if( !SeatregWooCommerceService::isActive() ): ?>
+					<div class="alert alert-primary" role="alert">
+						<?php esc_html_e('WooCommerce is not active. Install and activate WooCommerce to use this payment method.', 'seatreg'); ?>
+					</div>
+					<?php /* Without the checkboxes on the page a save would read them as turned off */ ?>
+					<?php if( $options[0]->woocommerce_payments == '1' ): ?>
+						<input type="hidden" name="woocommerce-payments" value="1" />
+					<?php endif; ?>
+					<?php if( $options[0]->payment_completed_set_booking_confirmed_woocommerce == '1' ): ?>
+						<input type="hidden" name="payment-mark-confirmed-woocommerce" value="1" />
+					<?php endif; ?>
+				<?php else: ?>
+					<?php if( strtoupper((string)$options[0]->paypal_currency_code) !== strtoupper(SeatregWooCommerceService::getStoreCurrency()) ): ?>
+						<div class="alert alert-danger" role="alert">
+							<?php
+								printf(
+									/* translators: 1: registration currency code, 2: WooCommerce store currency code */
+									esc_html__('The registration currency (%1$s) and the WooCommerce store currency (%2$s) are different. The WooCommerce payment option is not shown to bookers until they match.', 'seatreg'),
+									esc_html($options[0]->paypal_currency_code),
+									esc_html(SeatregWooCommerceService::getStoreCurrency())
+								);
+							?>
+						</div>
+					<?php endif; ?>
+					<div class="checkbox">
+						<label>
+							<input type="checkbox" id="woocommerce-payments" name="woocommerce-payments" value="0" <?php echo $options[0]->woocommerce_payments == '1' ? 'checked':'' ?> >
+							<?php esc_html_e('Turn on WooCommerce payments', 'seatreg'); ?>
+						</label>
+					</div>
+					<div class="payment-configuration">
+						<label for="payment-mark-confirmed-woocommerce"><?php esc_html_e('Set paid booking approved', 'seatreg'); ?></label>
+						<p class="help-block">
+							<?php esc_html_e('Set booking approved automatically when payment has been completed', 'seatreg'); ?>.
+						</p>
+						<div class="checkbox">
+							<label>
+								<input type="checkbox" id="payment-mark-confirmed-woocommerce" name="payment-mark-confirmed-woocommerce" value="0" <?php echo $options[0]->payment_completed_set_booking_confirmed_woocommerce == '1' ? 'checked': ''; ?> >
+								<?php esc_html_e('Set approved', 'seatreg'); ?>
+							</label>
+						</div>
+					</div>
+				<?php endif; ?>
+			</div>
+
+			<div class="form-group">
 				<label for="custom-payment"><?php esc_html_e('Custom payment (legacy)', 'seatreg'); ?></label>
 				<p class="help-block">
 					<?php esc_html_e('This payment method is suitable for manual payments. Allows you to control the payment flow.', 'seatreg'); ?>
@@ -2395,6 +2445,13 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 				?> 
 			</div>
 
+			<?php $wooCommerceOrderUrl = SeatregWooCommerceService::getOrderEditUrl($booking->booking_id, $booking->payment_txn_id); ?>
+			<?php if( $wooCommerceOrderUrl ): ?>
+				<div>
+					<a href="<?php echo esc_url($wooCommerceOrderUrl); ?>" target="_blank"><?php esc_html_e('Open the WooCommerce order', 'seatreg'); ?></a>
+				</div>
+			<?php endif; ?>
+
 			<div class="mb-2">
 				<?php 
 					/* translators: %s is replaced with the payment date */
@@ -2992,6 +3049,8 @@ function seatreg_set_up_db() {
 			payment_completed_set_booking_confirmed_stripe tinyint(1) NOT NULL DEFAULT 0,
 			stripe_webhook_secret varchar(512) DEFAULT NULL,
 			stripe_webhook_url varchar(255) DEFAULT NULL,
+			woocommerce_payments tinyint(1) NOT NULL DEFAULT 0,
+			payment_completed_set_booking_confirmed_woocommerce tinyint(1) NOT NULL DEFAULT 0,
 			using_seats tinyint(1) NOT NULL DEFAULT 1,
 			email_from_address varchar(255) DEFAULT NULL,
 			email_background_color varchar(7) DEFAULT NULL,
@@ -3953,6 +4012,18 @@ function seatreg_update() {
 		$_POST['stripe-payments'] = 1;
 	}
 
+	if(!isset($_POST['woocommerce-payments'])) {
+		$_POST['woocommerce-payments'] = 0;
+	}else {
+		$_POST['woocommerce-payments'] = 1;
+	}
+
+	if(!isset($_POST['payment-mark-confirmed-woocommerce'])) {
+		$_POST['payment-mark-confirmed-woocommerce'] = 0;
+	}else {
+		$_POST['payment-mark-confirmed-woocommerce'] = 1;
+	}
+
 	if(!isset($_POST['payment-mark-confirmed-stripe'])) {
 		$_POST['payment-mark-confirmed-stripe'] = 0;  
 	}else {
@@ -4159,6 +4230,8 @@ function seatreg_update() {
 				'stripe_payments' => $_POST['stripe-payments'],
 				'stripe_api_key' => $stripeApiKeyInput === '' ? $oldOptions->stripe_api_key : SeatregEncryptionService::encryptValue($stripeApiKeyInput),
 				'payment_completed_set_booking_confirmed_stripe' => $_POST['payment-mark-confirmed-stripe'],
+				'woocommerce_payments' => $_POST['woocommerce-payments'],
+				'payment_completed_set_booking_confirmed_woocommerce' => $_POST['payment-mark-confirmed-woocommerce'],
 				'using_seats' => $_POST['using-seats'],
 				'email_from_address' => !empty($_POST['email-from']) ? $_POST['email-from'] : null,
 				'email_background_color' => $customizeEmailColors && !empty($_POST['email-background-color']) ? sanitize_hex_color($_POST['email-background-color']) : null,

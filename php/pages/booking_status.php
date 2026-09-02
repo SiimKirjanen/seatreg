@@ -107,6 +107,10 @@
 						echo SeatregPaymentService::generateStripeCheckoutForm($bookingId);
 					}
 
+					if( SeatregWooCommerceService::isUsable($bookingData) && $bookingHasCost ) {
+						echo SeatregPaymentService::generateWooCommerceCheckoutForm($bookingId);
+					}
+
 					if( $bookingData->custom_payment === '1' && $bookingHasCost ) {
 						echo SeatregPaymentService::generateCustomPaymentButton($bookingData->custom_payment_title, $legacyCustomPaymentId, $registrationId);
 					}

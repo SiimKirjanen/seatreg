@@ -6,6 +6,12 @@ module.exports = defineConfig({
 	   and walk a booking on top of that, so the default 30s is not enough for
 	   the longest of them once the workers are all busy. */
 	timeout: 60000,
+	/* A booking is submitted over admin-ajax.php, which every other plugin on the
+	   site is loaded for, so the default 5s is not enough to wait on one where
+	   something as large as WooCommerce is installed. */
+	expect: {
+		timeout: 10000,
+	},
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,

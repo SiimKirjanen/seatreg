@@ -1,0 +1,47 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'woocommerce_payment_complete', 'seatreg_woocommerce_order_paid' );
+add_action( 'woocommerce_order_status_processing', 'seatreg_woocommerce_order_paid' );
+add_action( 'woocommerce_order_status_completed', 'seatreg_woocommerce_order_paid' );
+function seatreg_woocommerce_order_paid( $orderId ) {
+	SeatregWooCommerceService::handleOrderPaid( $orderId );
+}
+
+add_action( 'woocommerce_order_status_on-hold', 'seatreg_woocommerce_order_on_hold' );
+function seatreg_woocommerce_order_on_hold( $orderId ) {
+	SeatregWooCommerceService::handleOrderOnHold( $orderId );
+}
+
+add_action( 'woocommerce_order_status_failed', 'seatreg_woocommerce_order_failed' );
+add_action( 'woocommerce_order_status_cancelled', 'seatreg_woocommerce_order_failed' );
+function seatreg_woocommerce_order_failed( $orderId ) {
+	SeatregWooCommerceService::handleOrderFailed( $orderId );
+}
+
+add_action( 'woocommerce_order_status_refunded', 'seatreg_woocommerce_order_refunded' );
+function seatreg_woocommerce_order_refunded( $orderId ) {
+	SeatregWooCommerceService::handleOrderRefunded( $orderId );
+}
+
+add_filter( 'woocommerce_get_return_url', 'seatreg_woocommerce_return_url', 10, 2 );
+function seatreg_woocommerce_return_url( $returnUrl, $order ) {
+	$bookingId = SeatregWooCommerceService::getBookingIdFromOrder( $order );
+
+	return $bookingId ? SEATREG_WOOCOMMERCE_RETURN_URL . '&id=' . $bookingId : $returnUrl;
+}
+
+add_action( 'before_woocommerce_init', 'seatreg_woocommerce_declare_compatibility' );
+function seatreg_woocommerce_declare_compatibility() {
+	if ( ! class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		return;
+	}
+
+	$pluginFile = SEATREG_PLUGIN_FOLDER_DIR . 'seatreg.php';
+
+	\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', $pluginFile, true );
+	\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', $pluginFile, true );
+}

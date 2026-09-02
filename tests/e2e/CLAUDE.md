@@ -35,6 +35,11 @@ administrator — comes from `tests/e2e/mu-plugins/fixtures.php` (mapped in the 
 through `tests/e2e/utils/fixtures.js`. Nothing it makes is cleaned up either, so name it
 uniquely.
 
+WooCommerce is not in `.wp-env.json`: it makes `admin-ajax.php` several times slower, which is
+enough to time out specs that have nothing to do with it. The one spec that needs it skips itself
+when it is not there, so install it by hand to run that one:
+`npx wp-env run cli wp plugin install woocommerce --activate`.
+
 A setting that belongs to the site rather than to a registration — the Companion app switch is
 the only one so far — is raced by the four workers. Cover it in a `test.describe.serial` block
 that puts the option back when it is done, as `pages/companion/companion.spec.js` does.

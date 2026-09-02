@@ -6,7 +6,7 @@
 	Author: Siim Kirjanen
 	Author URI: https://github.com/SiimKirjanen
 	Text Domain: seatreg
-	Version: 1.76.0
+	Version: 1.77.0
 	Requires at least: 5.3
 	Requires PHP: 7.2.28
 	License: GPLv2 or later
@@ -72,6 +72,7 @@ require( 'php/services/SeatregSanitizationService.php' );
 require( 'php/services/SeatregCouponService.php' );
 require( 'php/services/SeatregCompanionAppService.php' );
 require( 'php/services/SeatregRegistrationStatusService.php' );
+require( 'php/services/SeatregWooCommerceService.php' );
 require( 'php/migrations/SeatregEncryptStripeCredentialsMigration.php' );
 require( 'php/migrations/SeatregBackfillStripeWebhookUrlMigration.php' );
 require( 'php/migrations/SeatregMigrationsRunner.php' );
@@ -98,6 +99,9 @@ require( 'php/SeatregJsonResponse.php' );
 
 //Actions
 require( 'php/seatreg_actions.php' );
+
+//WooCommerce
+require( 'php/seatreg_woocommerce_hooks.php' );
 
 //Hooks
 register_activation_hook( __FILE__, 'seatreg_plugin_activate' );
