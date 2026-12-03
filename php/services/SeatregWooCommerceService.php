@@ -297,6 +297,28 @@ class SeatregWooCommerceService {
         <?php
     }
 
+    public static function renderFeeItemBookingId($item) {
+        //The coupon is the one line with a negative total, and it is no seat of the booking
+        if( (float)$item->get_total() < 0 ) {
+            return;
+        }
+
+        $bookingId = self::getBookingIdFromOrder( $item->get_order() );
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        ?>
+            <table cellspacing="0" class="display_meta">
+                <tr>
+                    <th><?php esc_html_e('SeatReg booking ID', 'seatreg'); ?>:</th>
+                    <td><?php echo esc_html($bookingId); ?></td>
+                </tr>
+            </table>
+        <?php
+    }
+
     public static function handleOrderPaid($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);

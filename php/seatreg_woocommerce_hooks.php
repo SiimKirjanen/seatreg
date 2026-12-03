@@ -48,6 +48,11 @@ function seatreg_woocommerce_orders_list_column( $column, $orderOrPostId ) {
 	}
 }
 
+add_action( 'woocommerce_after_order_fee_item_name', 'seatreg_woocommerce_order_fee_booking_id', 10, 2 );
+function seatreg_woocommerce_order_fee_booking_id( $itemId, $item ) {
+	SeatregWooCommerceService::renderFeeItemBookingId( $item );
+}
+
 add_action( 'before_woocommerce_init', 'seatreg_woocommerce_declare_compatibility' );
 function seatreg_woocommerce_declare_compatibility() {
 	if ( ! class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
