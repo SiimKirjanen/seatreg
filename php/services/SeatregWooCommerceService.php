@@ -123,15 +123,11 @@ class SeatregWooCommerceService {
         $order->set_currency( strtoupper($bookingData->paypal_currency_code) );
         $order->set_created_via(SEATREG_WOOCOMMERCE_ORDER_CREATED_VIA);
 
+        $seatNoun = SeatregTerminologyService::ucfirst( SeatregTerminologyService::getSeatNouns($bookingData)->singular );
+
         foreach($seats as $seat) {
-            $name = wp_unslash($bookingData->registration_name) . ' - ' . $seat->seatNr;
-
-            if( $seat->description ) {
-                $name .= ' (' . $seat->description . ')';
-            }
-
             $fee = new WC_Order_Item_Fee();
-            $fee->set_name($name);
+            $fee->set_name( self::getSeatLineName($bookingData, $seat, $seatNoun) );
             $fee->set_amount(1);
             $fee->set_total( (float)$seat->price );
             $fee->set_tax_status('none');
@@ -156,6 +152,23 @@ class SeatregWooCommerceService {
         $order->save();
 
         return $order;
+    }
+
+    private static function getSeatLineName($bookingData, $seat, $seatNoun) {
+        $seatLabel = $seatNoun . ' ' . $seat->seatNr;
+
+        if( $seat->description ) {
+            $seatLabel .= ' (' . $seat->description . ')';
+        }
+
+        $parts = array_filter(array(
+            wp_unslash($bookingData->registration_name),
+            $seat->roomName,
+            $seatLabel,
+            $seat->calendarDate,
+        ));
+
+        return implode(' - ', $parts);
     }
 
     private static function setOrderBillingFromBooking($order, $bookingId, $bookingData) {
@@ -218,6 +231,70 @@ class SeatregWooCommerceService {
         }
 
         return $order->get_edit_order_url();
+    }
+
+    public static function addOrdersListBookingColumn($columns) {
+        $withBooking = array();
+
+        foreach( $columns as $key => $label ) {
+            $withBooking[$key] = $label;
+
+            if( $key === 'order_status' ) {
+                $withBooking[SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN] = esc_html__('SeatReg booking', 'seatreg');
+            }
+        }
+
+        if( !isset($withBooking[SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN]) ) {
+            $withBooking[SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN] = esc_html__('SeatReg booking', 'seatreg');
+        }
+
+        return $withBooking;
+    }
+
+    /**
+     *
+     * Print the registration and the booked seats grouped by room, linked to the booking in the booking manager.
+     *
+     * @param WC_Order|false $order The WooCommerce order
+     *
+     */
+    public static function renderOrdersListBookingColumn($order) {
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        $registration = SeatregRegistrationRepository::getRegistrationWithOptionsByCode( $order->get_meta(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META) );
+
+        if( !$registration ) {
+            return;
+        }
+
+        $seats = SeatregBookingService::getBookingsCost($bookingId, $registration->registration_layout);
+        $seatNoun = SeatregTerminologyService::ucfirst( SeatregTerminologyService::getSeatNouns($registration)->singular );
+        $seatsByRoom = array();
+
+        foreach( $seats as $seat ) {
+            $seatsByRoom[(string)$seat->roomName][] = $seatNoun . ' ' . $seat->seatNr;
+        }
+
+        $managerArgs = array(
+            'page' => 'seatreg-management',
+            'tab' => $registration->registration_code,
+            's' => $bookingId,
+        );
+
+        if( !empty($seats) && $seats[0]->calendarDate ) {
+            $managerArgs['calendar-date'] = $seats[0]->calendarDate;
+        }
+
+        ?>
+            <a href="<?php echo esc_url( add_query_arg($managerArgs, admin_url('admin.php')) ); ?>"><?php echo esc_html( wp_unslash($registration->registration_name) ); ?></a>
+            <?php foreach( $seatsByRoom as $roomName => $seatLabels ): ?>
+                <div><?php echo esc_html( ($roomName !== '' ? $roomName . ': ' : '') . implode(', ', $seatLabels) ); ?></div>
+            <?php endforeach; ?>
+        <?php
     }
 
     public static function handleOrderPaid($orderId) {

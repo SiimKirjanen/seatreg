@@ -34,6 +34,20 @@ function seatreg_woocommerce_return_url( $returnUrl, $order ) {
 	return $bookingId ? SEATREG_WOOCOMMERCE_RETURN_URL . '&id=' . $bookingId : $returnUrl;
 }
 
+add_filter( 'manage_woocommerce_page_wc-orders_columns', 'seatreg_woocommerce_orders_list_columns' );
+add_filter( 'manage_edit-shop_order_columns', 'seatreg_woocommerce_orders_list_columns' );
+function seatreg_woocommerce_orders_list_columns( $columns ) {
+	return SeatregWooCommerceService::addOrdersListBookingColumn( $columns );
+}
+
+add_action( 'manage_woocommerce_page_wc-orders_custom_column', 'seatreg_woocommerce_orders_list_column', 10, 2 );
+add_action( 'manage_shop_order_posts_custom_column', 'seatreg_woocommerce_orders_list_column', 10, 2 );
+function seatreg_woocommerce_orders_list_column( $column, $orderOrPostId ) {
+	if ( $column === SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN ) {
+		SeatregWooCommerceService::renderOrdersListBookingColumn( wc_get_order( $orderOrPostId ) );
+	}
+}
+
 add_action( 'before_woocommerce_init', 'seatreg_woocommerce_declare_compatibility' );
 function seatreg_woocommerce_declare_compatibility() {
 	if ( ! class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {

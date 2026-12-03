@@ -57,6 +57,8 @@ class SeatregBookingService {
             return (object)[
                 'seatId' => $booking->seat_id,
                 'seatNr' => $booking->seat_nr,
+                'roomName' => SeatregRegistrationService::getRoomNameFromLayout($roomsData, $booking->room_uuid),
+                'calendarDate' => $booking->calendar_date,
                 'price' => $seatPrice->price,
                 'description' => $priceDescription
             ];
