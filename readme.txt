@@ -3,8 +3,8 @@ Donate link: https://www.paypal.com/donate?hosted_button_id=9QSGHYKHL6NMU&source
 Tags: reservation, online booking, event management, online registration, seat plan
 Requires at least: 5.3
 Requires PHP: 7.2.28
-Tested up to: 7.0
-Stable tag: 1.77.0
+Tested up to: 7.1
+Stable tag: 1.81.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
@@ -39,21 +39,65 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 
 == Screenshots ==
 
-1. Map builder
-2. Registration view
-3. Booking manager
-4. Custom fields
-5. Overview
-6. Legends and background image
-7. Seat custom numbering
+1. Registration view
+2. Registration view on a phone
+3. Map builder
+4. Booking form with custom fields
+5. Booking manager
+6. Overview
+7. Legends and background image
+8. Approved booking email with QR code
+9. Companion app
+10. Companion app QR code scanning
 
 == Changelog ==
 
-= 1.77.0 =
+= 1.81.0 =
 * Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.
+
+= 1.80.1 =
+* Security fixes and improvements.
+
+= 1.80.0 =
+* In languages that need it, you can now choose the grammatical gender of the words you use for a seat and a room, so the sentences around them match.
+* Fixed seats opening while moving the map on a phone, and pinch zoom not working on the map.
+* The layout builder can now number seats from right to left, turn a group of seats or each seat at an angle, and change the spacing between them.
+
+= 1.79.0 =
+* In the layout builder you can now choose the colors of pending, approved, selected and locked seats.
+* The registration settings tabs have been reorganized: all custom CSS is on the Pages tab and custom fields are on the Booking flow & display tab.
+* Locked seats are no longer counted as open seats on the registration page.
+* Fixed the Add booking button in the booking manager doing nothing for a registration without seats.
+
+= 1.78.4 =
+* Fixed security issues with booking QR codes and on the registration page.
+* The booking manager, settings and overview now list registrations newest first, the same as the home page.
+
+= 1.78.3 =
+* Fixed security issues and small bugs in bookings and on the registration page.
+* Fixed a payment showing as processing before the payment provider had confirmed it.
+
+= 1.78.2 =
+* Fixed a security issue in sorting bookings in the booking manager.
+
+= 1.78.1 =
+* Fixed the layout editor still showing the previous registration's layout when you open a registration that has no layout yet.
+
+= 1.78.0 =
+* Custom field labels and their dropdown options can now be translated with Polylang.
+* You can now export a layout to a file from the layout editor.
+* A registration without a layout can now start from another registration's layout or from an exported layout file.
+
+= 1.77.0 =
+* The Overview page has been redesigned.
+* You can now rename "room" to any word that fits your registration, such as stall or hall.
+* You can now rename "seat" to any word that fits your registration, such as booth or bed.
+* The words you use for a room and a seat can now be translated with Polylang.
+* A registration embedded with the shortcode now opens in the language of the page it sits on.
 
 = 1.76.0 =
 * The Home page now shows your registrations as cards, each with its status, dates, and booking counts.
+* Fixed setting up Stripe payments on sites that were updated from an earlier version.
 
 = 1.75.0 =
 * Your Stripe API key and webhook secret are now stored encrypted.

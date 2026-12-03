@@ -9,19 +9,29 @@ define('SEATREG_SETTINGS_PAGE', admin_url('/admin.php?page=seatreg-options'));
 define('SEATREG_PAGE_ID', 'seatreg');
 
 // DB
-define('SEATREG_DB_VERSION', '1.63');
+define('SEATREG_DB_VERSION', '1.67');
+define('SEATREG_LOCK_TIMEOUT_SECONDS', 10);
+define('SEATREG_RECEIPT_RESEND_LIMIT', 3);
+define('SEATREG_RECEIPT_RESEND_WINDOW_SECONDS', HOUR_IN_SECONDS);
 
 // Validation
 define('SEATREG_MANAGER_ALLOWED_ORDER', array('id', 'date', 'name', 'room', 'nr', 'payment-status'));
 define('SEATREG_REGISTRATION_NAME_MAX_LENGTH', 255);
 define('SEATREG_REGISTRATION_SEARCH_MAX_LENGTH', 60);
 define('SEATREG_CUSTOM_FIELD_TYPES', array('text', 'check', 'sel'));
+define('SEATREG_CUSTOM_FIELD_LABEL_REGEX', '/^[\p{L}\p{N}+\s]+$/u');
 define('SEATREG_CUSTOM_TEXT_FIELD_MAX_LENGTH', 100);
 define('SEATREG_DEFAULT_INPUT_MAX_LENGHT', 100);
 define('SEATREG_CUSTOM_PAYMENT_DESCRIPTION', '/^[\p{L}\p{N}+\s.:\/]+$/u');
 define("SEATREG_COUPON_CODE_REGEX", '/^[\p{L}\p{N}_-]{1,20}$/u');
 define("SEATREG_COUPON_UUID_REGEX", '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i');
 define("SEATREG_ROOM_DESCRIPTION_REGEX", '/^[\p{L}\p{N}\s\r\n.,-]+$/u');
+define('SEATREG_SEAT_ID_REGEX', '/^[\p{L}\p{N}]+$/u');
+define('SEATREG_LAYOUT_UUID_REGEX', '/^[\p{L}\p{N}-]+$/u');
+define('SEATREG_NOUN_MAX_LENGTH', 50);
+//No % or $ so a noun can never be mistaken for a sprintf token by the strings it gets substituted into
+define('SEATREG_NOUN_REGEX', '/^[\p{L}\p{N} \'-]{1,50}$/u');
+define('SEATREG_NOUN_GENDERS', array('masculine', 'feminine', 'neuter'));
 
 // Payments
 define('SEATREG_PAYMENT_PROCESSING', 'processing');
@@ -75,7 +85,13 @@ define('SEATREG_WOOCOMMERCE_RETURN_URL', SEATREG_PAYMENT_CALLBACK_URL . '?seatre
 define('SEATREG_ENCRYPTED_VALUE_PREFIX', 'seatreg_enc_v1:');
 
 // Migrations
-define('SEATREG_TRIGGER_MIGRATIONS', '3');
+define('SEATREG_TRIGGER_MIGRATIONS', '6');
+
+// Layout export
+//Exported layout .json files can move between sites, so every export is stamped with this number and a plugin refuses one stamped higher than its own
+//Bump it when a layout change breaks older export, say a seat price turning from a number into an object
+//parseLayoutExportFile in js/build.js then decides what becomes of those older files
+define('SEATREG_LAYOUT_EXPORT_VERSION', 1);
 
 // Status
 define('SEATREG_BOOKING_DEFAULT', 0);
@@ -119,6 +135,16 @@ define('SEATREG_ACTION_BOOKING_PENDING_VIA_MANAGER', 'seatreg_action_booking_pen
 define('SEATREG_ACTION_BOOKING_APPROVED', 'seatreg_action_booking_approved');
 define('SEATREG_ACTION_BOOKING_APPROVED_VIA_MANAGER', 'seatreg_action_booking_approved_via_manager');
 define('SEATREG_ACTION_BOOKING_REMOVED', 'seatreg_action_booking_removed');
+
+// SeatReg filters
+define('SEATREG_FILTER_ROOM_NOUNS', 'seatreg_room_nouns');
+define('SEATREG_FILTER_SEAT_NOUNS', 'seatreg_seat_nouns');
+define('SEATREG_FILTER_CUSTOM_FIELD_LABEL', 'seatreg_custom_field_label');
+define('SEATREG_FILTER_CUSTOM_FIELD_OPTION', 'seatreg_custom_field_option');
+
+// Multilingual
+//The group a translator sees in Polylang and the domain they see in WPML, so it is the plugin name
+define('SEATREG_TRANSLATION_STRING_GROUP', 'SeatReg');
 
 // API
 define('SEATREG_API_OK_MESSAGE', 'ok');

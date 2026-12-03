@@ -143,7 +143,7 @@ function seatreg_redirect_from_payment_tunnel() {
 	//Rebuilt from the known parameters instead of forwarding the query string as it came in
 	$queryArgs = array();
 
-	foreach( array('seatreg', 'id', 'registration') as $param ) {
+	foreach( array('seatreg', 'id', 'registration', 'session_id') as $param ) {
 		if( !empty($_GET[$param]) ) {
 			$queryArgs[$param] = sanitize_text_field($_GET[$param]);
 		}
@@ -202,10 +202,7 @@ Generating HTML stuff
 ==================================================================================================================================================================================================================
 */
 
-function seatreg_generate_overview_section($targetRoom) {
-	global $wpdb;
-	global $seatreg_db_table_names;
-
+function seatreg_generate_overview_section() {
 	$active_tab = null;
 
 	if( SeatregDataValidation::tabsDataExists() ) {
@@ -215,277 +212,29 @@ function seatreg_generate_overview_section($targetRoom) {
 		if( !$validation->valid ) {
 			wp_die( esc_html($validation->errorMessage) );
 		}
-	} 
-	$registration = seatreg_get_options( $active_tab )[0];
-	$filterBookingsByDate = SeatregCalendarService::getBookingFilteringDate($registration->using_calendar);
-
-	seatreg_generate_overview_section_html($targetRoom, $active_tab, $filterBookingsByDate);
-}
-
-//generate overview section html.
-function seatreg_generate_overview_section_html($targetRoom, $active_tab, $filterBookingsByDate) {
-	global $wpdb;
-	global $seatreg_db_table_names;
-
-	$registration = seatreg_get_options( $active_tab );
-
-	if( count($registration) == 0 ) {
-		seatreg_no_registration_created_info();
-		 
-	 	return;
-	 }
-
-	$registration = $registration[0];
-
-	$bookings = SeatregBookingRepository::getConfirmedAndApprovedBookingsByRegistrationCode( $registration->registration_code );
-	$pendingBookingsRoomInfo = [];
-	$confirmedBookingsRoomInfo = [];
-
-	if($registration->using_calendar === '1') {
-		$pendingBookingsRoomInfo = $wpdb->get_results("SELECT room_uuid, COUNT(id) AS total FROM $seatreg_db_table_names->table_seatreg_bookings WHERE registration_code = '$registration->registration_code' AND calendar_date = '$filterBookingsByDate' AND status = 1 AND is_deleted = 0 GROUP BY room_uuid");
-		$confirmedBookingsRoomInfo = $wpdb->get_results("SELECT room_uuid, COUNT(id) AS total FROM $seatreg_db_table_names->table_seatreg_bookings WHERE registration_code = '$registration->registration_code' AND calendar_date = '$filterBookingsByDate' AND status = 2 AND is_deleted = 0 GROUP BY room_uuid");
-	}else {
-		$pendingBookingsRoomInfo = $wpdb->get_results("SELECT room_uuid, COUNT(id) AS total FROM $seatreg_db_table_names->table_seatreg_bookings WHERE registration_code = '$registration->registration_code' AND calendar_date IS NULL AND status = 1 AND is_deleted = 0 GROUP BY room_uuid");
-		$confirmedBookingsRoomInfo = $wpdb->get_results("SELECT room_uuid, COUNT(id) AS total FROM $seatreg_db_table_names->table_seatreg_bookings WHERE registration_code = '$registration->registration_code' AND calendar_date IS NULL AND status = 2 AND is_deleted = 0 GROUP BY room_uuid");
 	}
-	
-	$regStats = seatreg_get_room_seat_info($registration->registration_layout, $pendingBookingsRoomInfo, $confirmedBookingsRoomInfo);
-	$project_name = $registration->registration_name;
-	$start_date = $registration->registration_start_timestamp;
-	$end_date = $registration->registration_end_timestamp;
-	$regUrl =  get_site_url();
-	$roomLoactionInStats = -1;
-	$rName = str_replace(" ", "-", $registration->registration_name); 
 
-	?>
+	$registrations = seatreg_get_options( $active_tab );
 
-	  		<?php echo '<div class="reg-overview" id="existing-regs">';?>
-	  			<input type="hidden" id="seatreg-reg-code" value="<?php echo esc_attr($registration->registration_code); ?>"/>
+	if( count($registrations) === 0 ) {
+		seatreg_no_registration_created_info();
 
-				  <?php if($registration->using_calendar === '1') : ?>
-					<div class="overview-calendar-wrap">
-					<label for="overview-calendar-date"><?php esc_html_e('Date', 'seatreg'); ?> <i class="fa fa-calendar" aria-hidden="true"></i></label>
-						<input type="text" id="overview-calendar-date" class="" value="<?php echo esc_attr($filterBookingsByDate); ?>" autocomplete="off" />
+		return;
+	}
 
-						<input type='hidden' value='<?php echo esc_html($filterBookingsByDate); ?>' id='overview-calendar-date-value' />
-					</div>
-				<?php endif; ?>
+	$seatregRegistration = $registrations[0];
+	$seatregRequestedDate = assignIfNotEmpty( $_GET['calendar-date'], null );
+	$seatregCalendarDate = SeatregCalendarService::getBookingFilteringDateForRegistrationView(
+		$seatregRegistration->using_calendar,
+		$seatregRequestedDate === null ? null : sanitize_text_field( $seatregRequestedDate )
+	);
+	$seatregStats = SeatregLayoutService::getBookingsInfoForLayout(
+		$seatregRegistration->registration_layout,
+		$seatregRegistration->registration_code,
+		$seatregCalendarDate
+	);
 
-				<?php echo '<div class="reg-overview-top">';?>
-	  				<?php 
-	  					if($targetRoom == 'overview') {
-							echo '<div class="reg-overview-top-header">';
-								echo esc_html($project_name); 
-							echo '</div>'; 
-	  					}else {
-							echo '<div class="reg-overview-top-header">';
-								echo esc_html($targetRoom); 
-							echo '</div>';
-	  					}
-	  				?>
-
-					<?php
-						if($targetRoom == 'overview') {
-							echo "<div class='reg-overview-top-bron-notify'>";
-								// translators: %s: Number of pending seats
-								$pendingSeats = sprintf(esc_html__('%s pending seats', 'seatreg'), $regStats['bronSeats']);
-								// translators: %s: Number of pending places
-								$pendingPlaces = sprintf(esc_html__('%s pending places', 'seatreg'), $regStats['bronSeats']);
-								echo esc_html($registration->using_seats === '1' ? $pendingSeats : $pendingPlaces) . '!';
-							echo '</div>';
-						}else {
-							for($i = 0; $i < $regStats['roomCount']; $i++) {
-								if($regStats['roomsInfo'][$i]['roomName'] == $targetRoom) {
-									echo '<div class="reg-overview-top-bron-notify">';
-										if( $registration->using_seats === '1' ) {
-											echo esc_html($regStats['roomsInfo'][$i]['roomBronSeats']),' ', esc_html__('pending seats', 'seatreg'), '!';
-										}else {
-											echo esc_html($regStats['roomsInfo'][$i]['roomBronSeats']),' ', esc_html__('pending places', 'seatreg'), '!';
-										}	
-									echo '</div>'; 
-									
-									$roomLoactionInStats = $i;
-
-									break;
-								}
-							}
-						}
-					?>
-
-					<?php 
-						$start = esc_html__('Start date not set', 'seatreg');
-						$end = esc_html__('End date not set', 'seatreg');
-
-						if(!empty($start_date)) {
-							$start = $start_date;
-						}
-
-						if(!empty($end_date)) {
-							$end = $end_date;
-						}
-						
-						echo "<div class='reg-overview-top-date'><span class='time-block'><i class='fa fa-clock-o' style='color:rgb(4, 145, 4); margin-right:3px'></i><span class='time-stamp'>" . esc_html($start) . "</span></span>  <span class='time-block'><i class='fa fa-clock-o' style='color:rgb(250, 38, 38); margin-right:3px'></i><span class='time-stamp'>" . esc_html($end) . "</span></span></div>"; 
-					?>
-	  				
-				<?php echo '</div>';?>
-
-				<?php echo '<div class="reg-overview-middle-wrap">'; ?>			
-				<?php echo '<div class="reg-overview-aside">';?>
-
-					<ul class="room-list">
-						<li class="room-list-item first-item" <?php if($targetRoom == 'overview') { echo 'data-active="true"';} ?> data-stats-target="overview"><?php esc_html_e('Overall', 'seatreg'); ?> </li>
-
-						<?php
-							for($i = 0; $i < $regStats['roomCount']; $i++) {
-								if($regStats['roomsInfo'][$i]['roomName'] != $targetRoom) {
-									echo '<li class="room-list-item" data-stats-target="', esc_attr($regStats['roomsInfo'][$i]['roomName']),'">', esc_html($regStats['roomsInfo'][$i]['roomName']),'</li>';
-								}else {
-									echo '<li class="room-list-item" data-active="true" data-stats-target="', esc_attr($regStats['roomsInfo'][$i]['roomName']),'">', esc_html($regStats['roomsInfo'][$i]['roomName']),'</li>';
-								}
-							}	
-						?>
-						
-					</ul>
-
-				<?php echo '</div>';?>
-
-				<?php echo '<div class="reg-overview-middle">';?>
-					<div class="overview-middle-box">
-						<div class="overview-middle-box-h">
-							<?php $registration->using_seats === '1' ? esc_html_e('Seats', 'seatreg') : esc_html_e('Places', 'seatreg'); ?>
-						</div>
-						<div class="overview-middle-box-stat">
-							<?php 
-								if($targetRoom == 'overview') {
-									echo esc_html($regStats['seatsTotal']);
-								}else if($roomLoactionInStats >= 0) {
-									echo esc_html($regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal']);
-								}
-							?>
-						</div>	
-					</div>
-
-					<div class="overview-middle-box">
-						<div class="overview-middle-box-h">
-							<?php esc_html_e('Open', 'seatreg'); ?>
-						</div>
-						<div class="overview-middle-box-stat">
-							<?php 
-								if($targetRoom == 'overview') {
-									echo esc_html($regStats['openSeats']); 
-
-								}else if($roomLoactionInStats >= 0) {
-									echo esc_html($regStats['roomsInfo'][$roomLoactionInStats]['roomOpenSeats']);
-								}
-							?>
-						</div>	
-					</div>
-
-					<div class="overview-middle-box">
-						<div class="overview-middle-box-h">
-							<?php esc_html_e('Confirmed', 'seatreg'); ?>
-						</div>
-						<div class="overview-middle-box-stat">
-							<?php 
-								if($targetRoom == 'overview') {
-									echo esc_html($regStats['takenSeats']); 
-								}else if($roomLoactionInStats >= 0) {
-									echo esc_html($regStats['roomsInfo'][$roomLoactionInStats]['roomTakenSeats']);
-								}
-							?>
-						</div>	
-					</div>
-
-					<div class="overview-middle-box">
-						<div class="overview-middle-box-h">
-							<?php esc_html_e('Pending', 'seatreg'); ?>
-						</div>
-						<div class="overview-middle-box-stat">
-							<?php 
-								if($targetRoom == 'overview') {
-									echo esc_html($regStats['bronSeats']); 
-								}else if($roomLoactionInStats >= 0) {
-									echo esc_html($regStats['roomsInfo'][$roomLoactionInStats]['roomBronSeats']);
-								}
-							?>
-						</div>	
-					</div>	
-
-				<?php echo '</div>';?>
-
-				<?php echo '<div class="reg-overview-donuts">';?>
-
-					<canvas class="stats-doughnut" height="100" width="100"></canvas>
-
-					<div class="stats-doughnut-legend">
-						<?php if($regStats['seatsTotal']): ?>
-
-							<div class="legend-block"><span class="doughnut-legend" style="background-color:#61B329"></span><span style="padding-right: 12px"><?php esc_html_e('Open', 'seatreg'); ?> </span>
-								<span class="legend-block-percent" style="color:#61B329">
-									<?php 
-										if($targetRoom == 'overview') {
-											echo esc_html( round(($regStats['openSeats'] / $regStats['seatsTotal']  ) * 100) ), '%'; 
-										}else if($roomLoactionInStats >= 0) {
-
-											if($regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal'] > 0) {
-												echo esc_html( round(($regStats['roomsInfo'][$roomLoactionInStats]['roomOpenSeats'] / $regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal']  ) * 100, 2)), '%'; 
-											}else {
-												echo '0%';
-											}
-										}
-									?>
-								</span>
-							</div>
-							<div class="legend-block"><span class="doughnut-legend" style="background-color:red"></span><span style="padding-right: 12px"><?php esc_html_e('Confirmed', 'seatreg'); ?> </span>
-								<span class="legend-block-percent" style="color:red">
-									<?php 
-										if($targetRoom == 'overview') {
-											echo esc_html(round(($regStats['takenSeats'] / $regStats['seatsTotal']  ) * 100)), '%'; 
-										}else if($roomLoactionInStats >= 0) {
-
-											if($regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal'] > 0) {
-												echo esc_html(round(($regStats['roomsInfo'][$roomLoactionInStats]['roomTakenSeats'] / $regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal']  ) * 100, 2)), '%'; 
-											}else {
-												echo '0%';
-											}
-										}
-									?>
-								</span>
-							</div>
-							<div class="legend-block"><span class="doughnut-legend" style="background-color:yellow"></span><span style="padding-right: 12px"><?php esc_html_e('Pending', 'seatreg'); ?> </span>
-								<span class="legend-block-percent" style="color:#26a6d1">
-									<?php 
-										if($targetRoom == 'overview') {
-											echo esc_html(round(($regStats['bronSeats'] / $regStats['seatsTotal']  ) * 100)), '%'; 
-										}else if($roomLoactionInStats >= 0) {
-
-											if($regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal'] > 0) {
-												echo esc_html(round(($regStats['roomsInfo'][$roomLoactionInStats]['roomBronSeats'] / $regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal'] ) * 100, 2)), '%'; 
-											}else {
-												echo '0%';
-											}											
-										}		
-									?>
-								</span>
-							</div>
-						<?php endif; ?>
-					</div>
-					<?php if($targetRoom == 'overview'): ?>
-						<input type="hidden" class="seats-total-don" value="<?php echo esc_attr($regStats['seatsTotal']); ?>"/>
-						<input type="hidden" class="seats-bron-don" value="<?php echo esc_attr($regStats['bronSeats']); ?>"/>
-						<input type="hidden" class="seats-taken-don" value="<?php echo esc_attr($regStats['takenSeats']); ?>"/>
-						<input type="hidden" class="seats-open-don" value="<?php echo esc_attr($regStats['openSeats']); ?>"/>
-					<?php else: ?>
-						<input type="hidden" class="seats-total-don" value="<?php echo esc_attr($regStats['roomsInfo'][$roomLoactionInStats]['roomSeatsTotal']); ?>"/>
-						<input type="hidden" class="seats-bron-don" value="<?php echo esc_attr($regStats['roomsInfo'][$roomLoactionInStats]['roomBronSeats']); ?>"/>
-						<input type="hidden" class="seats-taken-don" value="<?php echo esc_attr($regStats['roomsInfo'][$roomLoactionInStats]['roomTakenSeats']); ?>"/>
-						<input type="hidden" class="seats-open-don" value="<?php echo esc_attr($regStats['roomsInfo'][$roomLoactionInStats]['roomOpenSeats']); ?>"/>
-					<?php endif; ?>
-
-				<?php echo '</div>';?>
-				<?php echo '</div>'; ?>	
-			<?php echo '</div>';?>
-	  <?php		
+	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/sections/overview.php' );
 }
 
 //generate my registration section. In this section you can see a card per registration with its status, booking counts and links to overview, booking manager and map builder.
@@ -581,8 +330,8 @@ function seatreg_generate_settings_form() {
 
 			<nav class="settings-tabs" role="tablist">
 				<button type="button" class="settings-tab settings-tab--active" data-tab="general" role="tab"><?php esc_html_e('General', 'seatreg'); ?></button>
-				<button type="button" class="settings-tab" data-tab="scheduling" role="tab"><?php esc_html_e('Scheduling & calendar', 'seatreg'); ?></button>
 				<button type="button" class="settings-tab" data-tab="booking-flow" role="tab"><?php esc_html_e('Booking flow & display', 'seatreg'); ?></button>
+				<button type="button" class="settings-tab" data-tab="scheduling" role="tab"><?php esc_html_e('Scheduling & calendar', 'seatreg'); ?></button>
 				<button type="button" class="settings-tab" data-tab="emails" role="tab"><?php esc_html_e('Emails & notifications', 'seatreg'); ?></button>
 				<button type="button" class="settings-tab" data-tab="payments" role="tab"><?php esc_html_e('Payments & coupons', 'seatreg'); ?></button>
 				<button type="button" class="settings-tab" data-tab="pages" role="tab"><?php esc_html_e('Pages', 'seatreg'); ?></button>
@@ -630,6 +379,46 @@ function seatreg_generate_settings_form() {
 						<?php esc_html_e('Using seats', 'seatreg'); ?>
 					</label>
 				</div>
+			</div>
+
+			<div class="form-group">
+				<p class="form-group-title"><?php esc_html_e('Rename seats', 'seatreg'); ?></p>
+				<p class="help-block">
+					<?php esc_html_e('Enter the word to use instead of the one the setting above chooses, for example booth or bed. Both forms are needed. Leave them empty to keep the word above', 'seatreg'); ?>.
+				</p>
+				<label class="form-group-subfield-label" for="seat-noun-singular"><?php esc_html_e('Singular', 'seatreg'); ?></label>
+				<input type="text" class="form-control" id="seat-noun-singular" name="seat-noun-singular" autocomplete="off" maxlength="<?php echo esc_attr(SEATREG_NOUN_MAX_LENGTH); ?>" placeholder="<?php echo esc_attr($options[0]->using_seats == '1' ? __('seat', 'seatreg') : __('place', 'seatreg')); ?>" value="<?php echo esc_attr($options[0]->seat_noun_singular); ?>">
+
+				<label class="form-group-subfield-label" for="seat-noun-plural"><?php esc_html_e('Plural', 'seatreg'); ?></label>
+				<input type="text" class="form-control" id="seat-noun-plural" name="seat-noun-plural" autocomplete="off" maxlength="<?php echo esc_attr(SEATREG_NOUN_MAX_LENGTH); ?>" placeholder="<?php echo esc_attr($options[0]->using_seats == '1' ? __('seats', 'seatreg') : __('places', 'seatreg')); ?>" value="<?php echo esc_attr($options[0]->seat_noun_plural); ?>">
+
+				<?php seatreg_noun_gender_select('seat-noun-gender', $options[0]->seat_noun_gender); ?>
+
+				<?php if( SeatregStringTranslationService::isAvailable() ) : ?>
+					<p class="help-block">
+						<?php esc_html_e('Both words can be translated in your translation plugin, in the SeatReg string group', 'seatreg'); ?>.
+					</p>
+				<?php endif; ?>
+			</div>
+
+			<div class="form-group">
+				<p class="form-group-title"><?php esc_html_e('Rename rooms', 'seatreg'); ?></p>
+				<p class="help-block">
+					<?php esc_html_e('Your layout is split into rooms. If your registration is not about rooms, enter the word to use instead, for example stall or hall. Both forms are needed. Leave them empty to keep "room"', 'seatreg'); ?>.
+				</p>
+				<label class="form-group-subfield-label" for="room-noun-singular"><?php esc_html_e('Singular', 'seatreg'); ?></label>
+				<input type="text" class="form-control" id="room-noun-singular" name="room-noun-singular" autocomplete="off" maxlength="<?php echo esc_attr(SEATREG_NOUN_MAX_LENGTH); ?>" placeholder="<?php esc_attr_e('room', 'seatreg'); ?>" value="<?php echo esc_attr($options[0]->room_noun_singular); ?>">
+
+				<label class="form-group-subfield-label" for="room-noun-plural"><?php esc_html_e('Plural', 'seatreg'); ?></label>
+				<input type="text" class="form-control" id="room-noun-plural" name="room-noun-plural" autocomplete="off" maxlength="<?php echo esc_attr(SEATREG_NOUN_MAX_LENGTH); ?>" placeholder="<?php esc_attr_e('rooms', 'seatreg'); ?>" value="<?php echo esc_attr($options[0]->room_noun_plural); ?>">
+
+				<?php seatreg_noun_gender_select('room-noun-gender', $options[0]->room_noun_gender); ?>
+
+				<?php if( SeatregStringTranslationService::isAvailable() ) : ?>
+					<p class="help-block">
+						<?php esc_html_e('Both words can be translated in your translation plugin, in the SeatReg string group', 'seatreg'); ?>.
+					</p>
+				<?php endif; ?>
 			</div>
 
 			<div class="form-group">
@@ -690,68 +479,6 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			</div><!-- /.settings-tab-panel general -->
-			<div class="settings-tab-panel" data-tab-panel="scheduling">
-
-			<div class="form-group">
-				<label for="using-calendar"><?php esc_html_e('Registration calendar', 'seatreg'); ?></label>
-				<p class="help-block"><?php esc_html_e('Please check if you want to enable calendar functionality, as it allows registration to reset on each day.', 'seatreg'); ?>.</p>
-				<div class="checkbox">
-			    	<label>
-			      		<input type="checkbox" id="using-calendar" name="using-calendar" value="1" <?php echo $options[0]->using_calendar == '1' ? 'checked="checked"':''; ?> >
-			      		<?php esc_html_e('Turn on calendar', 'seatreg'); ?>
-			    	</label>
-			  	</div>
-			</div>
-
-			<div class="form-group ml-4 mt-n3" <?php if( $options[0]->using_calendar === '0' ) { echo ' style="display:none;"'; } ?>>
-				<label for="calendar-dates"><?php esc_html_e('Calendar dates', 'seatreg'); ?></label>
-				<p class="help-block">
-					<?php esc_html_e('Click the dates when registration is open. Leave empty for no date restrictions', 'seatreg'); ?>.
-				</p>
-				<div id="calendar-dates-list" class="mb-2"></div>
-				<div id="calendar-dates-picker"></div>
-				<input type="hidden" id="calendar-dates" name="calendar-dates" value="<?php echo esc_attr($options[0]->calendar_dates ? $options[0]->calendar_dates : ""); ?>">
-			</div>
-		
-			<div class="form-group">
-				<label for="registration-start-timestamp"><i class="fa fa-calendar" style="color:rgb(4, 145, 4); margin-right:6px"></i><?php esc_html_e('Registration start date', 'seatreg'); ?></label>
-				<p class="help-block">
-					<?php esc_html_e('Set registration start date (dd.mm.yyyy)', 'seatreg'); ?>.
-					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
-				</p>
-				<input type="text" id="registration-start-timestamp" class="form-control option-datepicker" placeholder="(dd.mm.yyyy)" autocomplete="off" />
-				<input type='hidden' value='<?php echo esc_attr($options[0]->registration_start_timestamp); ?>' id='start-timestamp' class="datepicker-altfield" name="start-timestamp" />
-			</div>
-
-			<div class="form-group">
-				<label for="registration-start-time"><i class="fa fa-clock-o" style="color:rgb(4, 145, 4); margin-right:6px"></i><?php esc_html_e('Registration start time', 'seatreg'); ?></label>
-				<p class="help-block">
-					<?php esc_html_e('Set registration start time (24 hours time format)', 'seatreg'); ?>.
-					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
-				</p>
-				<input id="registration-start-time" name="registration-start-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_start_time); ?>" />
-			</div>
-
-			<div class="form-group">
-				<label for="registration-end-timestamp"><i class="fa fa-calendar" style="color:rgb(250, 38, 38); margin-right:6px"></i><?php esc_html_e('Registration end date', 'seatreg'); ?></label>
-				<p class="help-block">
-					<?php esc_html_e('Set registration end date (dd.mm.yyyy)', 'seatreg'); ?>.
-					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
-				</p>
-				<input type="text" id="registration-end-timestamp" class="form-control option-datepicker" placeholder="(dd.mm.yyyy)" autocomplete="off" />
-				<input type='hidden' value='<?php echo esc_attr($options[0]->registration_end_timestamp); ?>' id="end-timestamp" class="datepicker-altfield" name="end-timestamp" />
-			</div>
-
-			<div class="form-group">
-				<label for="registration-end-time"><i class="fa fa-clock-o" style="color:rgb(250, 38, 38); margin-right:6px"></i><?php esc_html_e('Registration end time', 'seatreg'); ?></label>
-				<p class="help-block">
-					<?php esc_html_e('Set registration end time (24 hours time format)', 'seatreg'); ?>.
-					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
-				</p>
-				<input id="registration-end-time" name="registration-end-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_end_time); ?>"  />
-			</div>
-
-			</div><!-- /.settings-tab-panel scheduling -->
 			<div class="settings-tab-panel" data-tab-panel="booking-flow">
 
 			<div class="form-group">
@@ -843,6 +570,114 @@ function seatreg_generate_settings_form() {
 						<?php esc_html_e('Allow only gmail address', 'seatreg'); ?>
 					</label>
 				</div>
+			</div>
+
+			<div class="form-group">
+				<div class="user-custom-field-options border-box option-box" style="border-bottom:none">
+					<label><?php esc_html_e('Custom fields', 'seatreg'); ?></label>
+					<p class="help-block">
+						<?php esc_html_e('Custom fields allow you to ask extra information in bookings.', 'seatreg'); ?>
+					</p>
+					<?php if( SeatregStringTranslationService::isAvailable() ) : ?>
+						<p class="help-block">
+							<?php esc_html_e('Labels and dropdown options can be translated in your translation plugin, in the SeatReg string group', 'seatreg'); ?>.
+						</p>
+					<?php endif; ?>
+					<input type="hidden" name="custom-fields" id="custom-fields" value=""/>
+
+					<div class="existing-custom-fields">
+						<?php if( $custLen > 0 ) : ?>
+							
+							<div style="margin-bottom: 6px"><?php esc_html_e('Existing custom fields', 'seatreg'); ?></div>
+							<p>
+								<?php esc_html_e('Custom fields you have already created', 'seatreg'); ?>
+							</p>
+							<?php
+								for($i = 0; $i < $custLen; $i++) {
+									if($custFields[$i]->type == 'sel') {
+										$optLen = count($custFields[$i]->options);
+										echo '<div class="custom-container" data-type="sel" data-label="'. esc_html($custFields[$i]->label) .'">';
+											echo '<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>';
+											echo '<label><span class="l-text">', esc_html($custFields[$i]->label), '</span>';
+												echo '<select id="custom-select-'. esc_attr($i) .'">';
+
+													for($j = 0; $j < $optLen; $j++) {
+														echo '<option><span class="option-value">', esc_html($custFields[$i]->options[$j]) ,'</span></option>';
+													}
+
+												echo '</select>';
+											echo '</label>';
+											echo '<div class="custom-container-controls">';
+												echo ' <i class="fa fa-pencil edit-options mr-1 btn btn-primary" data-select-id="custom-select-'. esc_attr($i) .'"></i>';
+												echo ' <i class="fa fa-times-circle remove-cust-item"></i>';
+											echo '</div>';
+
+										echo '</div>';
+
+									}else if($custFields[$i]->type == 'text'){
+										?>
+											<div class="custom-container" data-type="text" data-label="<?php echo esc_attr($custFields[$i]->label); ?>">
+												<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>
+												<label><span class="l-text"><?php echo esc_html($custFields[$i]->label); ?> </span>
+													<input type="text" />
+												</label>
+												<div class="custom-container-controls">
+													<span class="seatreg-ui-tooltip" title="<?php esc_attr_e('Prevents booking when same input value already provided', 'seatreg');?>"><?php esc_html_e('Unique', 'seatreg');?></span> <input type="checkbox" class="unique-input" <?php echo $custFields[$i]->unique ? 'checked' : ''; ?> />
+													<span class="seatreg-ui-tooltip" title="<?php esc_attr_e('Make field optional', 'seatreg');?>"><?php esc_html_e('Optional', 'seatreg');?></span> 
+													<input type="checkbox" class="optional-input" <?php echo isset($custFields[$i]->optional) && $custFields[$i]->optional ? 'checked' : ''; ?> />
+													<i class="fa fa-times-circle remove-cust-item"></i>
+												</div>
+
+											</div>
+										<?php
+
+									}else if($custFields[$i]->type == 'check') {
+										echo '<div class="custom-container" data-type="check" data-label="'. esc_attr($custFields[$i]->label) .'">';
+											echo '<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>';
+											echo '<label><span class="l-text">', esc_html($custFields[$i]->label), '</span> <input type="checkbox" /></label>';
+											echo '<div class="custom-container-controls">';
+												echo '<i class="fa fa-times-circle remove-cust-item"></i>';
+											echo '</div>';
+										echo '</div>';
+									}
+								}
+							?>
+							
+						<?php endif; ?>
+					</div>
+
+					<div class="cust-field-create">
+						<div style="margin-bottom: 6px"><?php esc_html_e('New custom field', 'seatreg'); ?></div>
+						<p>
+							<?php esc_html_e('Create a new custom field', 'seatreg'); ?>
+						</p>
+						<div style="margin-left: 24px">
+							<label><?php esc_html_e('Name', 'seatreg'); ?>:
+								<input type="text" class="cust-input-label" maxlenght="30"/>
+							</label>
+
+							<label><?php esc_html_e('Type', 'seatreg'); ?>:
+								<select class="custom-field-select">
+									<option data-type="field"><?php esc_html_e('Text', 'seatreg'); ?></option>
+									<option data-type="checkbox"><?php esc_html_e('Checkbox', 'seatreg'); ?></option>
+									<option data-type="select"><?php esc_html_e('Select', 'seatreg'); ?></option> 
+								</select>
+							</label>
+
+							<div class="select-radio-create">
+								<ul class="existing-options"></ul>
+
+								<label><?php esc_html_e('Option name', 'seatreg'); ?>
+									<input type="text" class="option-name">
+								</label>
+
+								<button class="btn btn-default btn-sm add-select-option"><?php esc_html_e('Add option', 'seatreg'); ?></button>
+								<div class="select-error"></div>
+							</div>
+							<button class="btn btn-default btn-sm apply-custom-field" type="button"><?php esc_html_e('Add custom field', 'seatreg'); ?></button>
+						</div>
+					</div>
+				</div>	
 			</div>
 
 			<div class="form-group">
@@ -994,6 +829,68 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			</div><!-- /.settings-tab-panel booking-flow -->
+			<div class="settings-tab-panel" data-tab-panel="scheduling">
+
+			<div class="form-group">
+				<label for="using-calendar"><?php esc_html_e('Registration calendar', 'seatreg'); ?></label>
+				<p class="help-block"><?php esc_html_e('Please check if you want to enable calendar functionality, as it allows registration to reset on each day.', 'seatreg'); ?>.</p>
+				<div class="checkbox">
+			    	<label>
+			      		<input type="checkbox" id="using-calendar" name="using-calendar" value="1" <?php echo $options[0]->using_calendar == '1' ? 'checked="checked"':''; ?> >
+			      		<?php esc_html_e('Turn on calendar', 'seatreg'); ?>
+			    	</label>
+			  	</div>
+			</div>
+
+			<div class="form-group ml-4 mt-n3" <?php if( $options[0]->using_calendar === '0' ) { echo ' style="display:none;"'; } ?>>
+				<label for="calendar-dates"><?php esc_html_e('Calendar dates', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Click the dates when registration is open. Leave empty for no date restrictions', 'seatreg'); ?>.
+				</p>
+				<div id="calendar-dates-list" class="mb-2"></div>
+				<div id="calendar-dates-picker"></div>
+				<input type="hidden" id="calendar-dates" name="calendar-dates" value="<?php echo esc_attr($options[0]->calendar_dates ? $options[0]->calendar_dates : ""); ?>">
+			</div>
+		
+			<div class="form-group">
+				<label for="registration-start-timestamp"><i class="fa fa-calendar" style="color:rgb(4, 145, 4); margin-right:6px"></i><?php esc_html_e('Registration start date', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Set registration start date (dd.mm.yyyy)', 'seatreg'); ?>.
+					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
+				</p>
+				<input type="text" id="registration-start-timestamp" class="form-control option-datepicker" placeholder="(dd.mm.yyyy)" autocomplete="off" />
+				<input type='hidden' value='<?php echo esc_attr($options[0]->registration_start_timestamp); ?>' id='start-timestamp' class="datepicker-altfield" name="start-timestamp" />
+			</div>
+
+			<div class="form-group">
+				<label for="registration-start-time"><i class="fa fa-clock-o" style="color:rgb(4, 145, 4); margin-right:6px"></i><?php esc_html_e('Registration start time', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Set registration start time (24 hours time format)', 'seatreg'); ?>.
+					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
+				</p>
+				<input id="registration-start-time" name="registration-start-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_start_time); ?>" />
+			</div>
+
+			<div class="form-group">
+				<label for="registration-end-timestamp"><i class="fa fa-calendar" style="color:rgb(250, 38, 38); margin-right:6px"></i><?php esc_html_e('Registration end date', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Set registration end date (dd.mm.yyyy)', 'seatreg'); ?>.
+					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
+				</p>
+				<input type="text" id="registration-end-timestamp" class="form-control option-datepicker" placeholder="(dd.mm.yyyy)" autocomplete="off" />
+				<input type='hidden' value='<?php echo esc_attr($options[0]->registration_end_timestamp); ?>' id="end-timestamp" class="datepicker-altfield" name="end-timestamp" />
+			</div>
+
+			<div class="form-group">
+				<label for="registration-end-time"><i class="fa fa-clock-o" style="color:rgb(250, 38, 38); margin-right:6px"></i><?php esc_html_e('Registration end time', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Set registration end time (24 hours time format)', 'seatreg'); ?>.
+					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
+				</p>
+				<input id="registration-end-time" name="registration-end-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_end_time); ?>"  />
+			</div>
+
+			</div><!-- /.settings-tab-panel scheduling -->
 			<div class="settings-tab-panel" data-tab-panel="emails">
 
 			<div class="form-group">
@@ -1662,7 +1559,7 @@ function seatreg_generate_settings_form() {
 
 			<div class="form-group">
 				<p class="help-block">
-					<?php esc_html_e('These settings control how the pages a booker lands on look: the booking status page, the booking confirm page and the page they return to after paying.', 'seatreg'); ?>
+					<?php esc_html_e('These settings control how the pages a booker sees look: the registration page, the booking status page, the booking confirm page and the page they return to after paying.', 'seatreg'); ?>
 				</p>
 			</div>
 
@@ -1674,7 +1571,7 @@ function seatreg_generate_settings_form() {
 			?>
 			<div class="form-group">
 				<label><?php esc_html_e('Page appearance', 'seatreg'); ?></label>
-				<p class="help-block"><?php esc_html_e('Customize the colors of the pages shown to bookers. When disabled, default colors are used.', 'seatreg'); ?></p>
+				<p class="help-block"><?php esc_html_e('Customize the colors of the booking status, booking confirm and payment return pages. When disabled, default colors are used.', 'seatreg'); ?></p>
 				<div class="checkbox">
 					<label>
 						<input type="checkbox" id="customize-page-colors" name="customize-page-colors" value="1" <?php echo $pageColorsCustomized ? 'checked' : ''; ?>>
@@ -1703,7 +1600,7 @@ function seatreg_generate_settings_form() {
 			?>
 			<div class="form-group">
 				<label><?php esc_html_e('Page logo', 'seatreg'); ?></label>
-				<p class="help-block"><?php esc_html_e('Add a logo to show at the top of the pages shown to bookers.', 'seatreg'); ?></p>
+				<p class="help-block"><?php esc_html_e('Add a logo to show at the top of the booking status, booking confirm and payment return pages.', 'seatreg'); ?></p>
 				<input type="hidden" id="page-logo" name="page-logo" value="<?php echo esc_attr($pageLogoId ? $pageLogoId : ''); ?>">
 				<div class="email-logo-controls">
 					<img id="page-logo-preview" src="<?php echo esc_url($pageLogoUrl); ?>" alt="" style="<?php echo $pageLogoUrl ? '' : 'display:none;'; ?>">
@@ -1751,7 +1648,15 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			<div class="form-group">
-				<label><?php esc_html_e('Custom styles', 'seatreg'); ?></label>
+				<label for="custom-styles"><?php esc_html_e('Custom styles', 'seatreg'); ?></label>
+
+				<p class="help-block"><?php esc_html_e('Enter custom CSS rules for registration page', 'seatreg'); ?>.</p>
+				<p class="help-block">
+					<?php esc_html_e('For example:', 'seatreg'); ?><br />
+					<?php esc_html_e('For round seats', 'seatreg'); ?>
+					<code>.box[data-seat] {border-radius:50%}</code>
+				</p>
+				<textarea class="form-control mb-2" id="custom-styles" name="custom-styles" placeholder="<?php esc_html_e('Enter CSS rules', 'seatreg')?>"><?php echo esc_html($options[0]->custom_styles); ?></textarea>
 
 				<p class="help-block"><?php esc_html_e('Enter custom CSS rules for booking status page', 'seatreg'); ?>.</p>
 				<textarea class="form-control mb-2" name="booking-status-custom-styles" placeholder="<?php esc_html_e('Enter CSS rules', 'seatreg')?>"><?php echo esc_html($options[0]->booking_status_page_custom_styles); ?></textarea>
@@ -1762,126 +1667,6 @@ function seatreg_generate_settings_form() {
 
 			</div><!-- /.settings-tab-panel pages -->
 			<div class="settings-tab-panel" data-tab-panel="advanced">
-
-			<div class="form-group">
-				<div class="user-custom-field-options border-box option-box" style="border-bottom:none">
-					<label><?php esc_html_e('Custom fields', 'seatreg'); ?></label>
-					<p class="help-block">
-						<?php esc_html_e('Custom fields allow you to ask extra information in bookings.', 'seatreg'); ?>
-					</p>
-					<input type="hidden" name="custom-fields" id="custom-fields" value=""/>
-
-					<div class="existing-custom-fields">
-						<?php if( $custLen > 0 ) : ?>
-							
-							<div style="margin-bottom: 6px"><?php esc_html_e('Existing custom fields', 'seatreg'); ?></div>
-							<p>
-								<?php esc_html_e('Custom fields you have already created', 'seatreg'); ?>
-							</p>
-							<?php
-								for($i = 0; $i < $custLen; $i++) {
-									if($custFields[$i]->type == 'sel') {
-										$optLen = count($custFields[$i]->options);
-										echo '<div class="custom-container" data-type="sel" data-label="'. esc_html($custFields[$i]->label) .'">';
-											echo '<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>';
-											echo '<label><span class="l-text">', esc_html($custFields[$i]->label), '</span>';
-												echo '<select id="custom-select-'. esc_attr($i) .'">';
-
-													for($j = 0; $j < $optLen; $j++) {
-														echo '<option><span class="option-value">', esc_html($custFields[$i]->options[$j]) ,'</span></option>';
-													}
-
-												echo '</select>';
-											echo '</label>';
-											echo '<div class="custom-container-controls">';
-												echo ' <i class="fa fa-pencil edit-options mr-1 btn btn-primary" data-select-id="custom-select-'. esc_attr($i) .'"></i>';
-												echo ' <i class="fa fa-times-circle remove-cust-item"></i>';
-											echo '</div>';
-
-										echo '</div>';
-
-									}else if($custFields[$i]->type == 'text'){
-										?>
-											<div class="custom-container" data-type="text" data-label="<?php echo esc_attr($custFields[$i]->label); ?>">
-												<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>
-												<label><span class="l-text"><?php echo esc_html($custFields[$i]->label); ?> </span>
-													<input type="text" />
-												</label>
-												<div class="custom-container-controls">
-													<span class="seatreg-ui-tooltip" title="<?php esc_attr_e('Prevents booking when same input value already provided', 'seatreg');?>"><?php esc_html_e('Unique', 'seatreg');?></span> <input type="checkbox" class="unique-input" <?php echo $custFields[$i]->unique ? 'checked' : ''; ?> />
-													<span class="seatreg-ui-tooltip" title="<?php esc_attr_e('Make field optional', 'seatreg');?>"><?php esc_html_e('Optional', 'seatreg');?></span> 
-													<input type="checkbox" class="optional-input" <?php echo isset($custFields[$i]->optional) && $custFields[$i]->optional ? 'checked' : ''; ?> />
-													<i class="fa fa-times-circle remove-cust-item"></i>
-												</div>
-
-											</div>
-										<?php
-
-									}else if($custFields[$i]->type == 'check') {
-										echo '<div class="custom-container" data-type="check" data-label="'. esc_attr($custFields[$i]->label) .'">';
-											echo '<i class="custom-container-move custom-container-move-up">▲</i> <i class="custom-container-move custom-container-move-down">▼</i>';
-											echo '<label><span class="l-text">', esc_html($custFields[$i]->label), '</span> <input type="checkbox" /></label>';
-											echo '<div class="custom-container-controls">';
-												echo '<i class="fa fa-times-circle remove-cust-item"></i>';
-											echo '</div>';
-										echo '</div>';
-									}
-								}
-							?>
-							
-						<?php endif; ?>
-					</div>
-
-					<div class="cust-field-create">
-						<div style="margin-bottom: 6px"><?php esc_html_e('New custom field', 'seatreg'); ?></div>
-						<p>
-							<?php esc_html_e('Create a new custom field', 'seatreg'); ?>
-						</p>
-						<div style="margin-left: 24px">
-							<label><?php esc_html_e('Name', 'seatreg'); ?>:
-								<input type="text" class="cust-input-label" maxlenght="30"/>
-							</label>
-
-							<label><?php esc_html_e('Type', 'seatreg'); ?>:
-								<select class="custom-field-select">
-									<option data-type="field"><?php esc_html_e('Text', 'seatreg'); ?></option>
-									<option data-type="checkbox"><?php esc_html_e('Checkbox', 'seatreg'); ?></option>
-									<option data-type="select"><?php esc_html_e('Select', 'seatreg'); ?></option> 
-								</select>
-							</label>
-
-							<div class="select-radio-create">
-								<ul class="existing-options"></ul>
-
-								<label><?php esc_html_e('Option name', 'seatreg'); ?>
-									<input type="text" class="option-name">
-								</label>
-
-								<button class="btn btn-default btn-sm add-select-option"><?php esc_html_e('Add option', 'seatreg'); ?></button>
-								<div class="select-error"></div>
-							</div>
-							<button class="btn btn-default btn-sm apply-custom-field" type="button"><?php esc_html_e('Add custom field', 'seatreg'); ?></button>
-						</div>
-					</div>
-				</div>	
-			</div>
-
-			<div class="form-group">
-				<label for="custom-styles"><?php esc_html_e('Custom styles', 'seatreg'); ?></label>
-				<p class="help-block"><?php esc_html_e('Enter custom CSS rules for registration page', 'seatreg'); ?>.</p>
-				<p class="help-block">
-					<?php esc_html_e('For example:', 'seatreg'); ?><br />
-					<?php esc_html_e('Change pending box color', 'seatreg'); ?>
-					<code>.box[data-status=bron]{background-color:#6495ED !important;}</code><br />
-					<?php esc_html_e('Change approved box color', 'seatreg'); ?>
-					<code>.box[data-status=tak]{background-color:#1cdff2 !important;}</code><br />
-					<?php esc_html_e('For round seats', 'seatreg'); ?>				
-					<code>.box[data-seat] {border-radius:50%}</code>
-	
-				</p>
-
-				<textarea class="form-control" id="custom-styles" name="custom-styles" placeholder="<?php esc_html_e('Enter CSS rules', 'seatreg')?>"><?php echo esc_html($options[0]->custom_styles); ?></textarea>
-			</div>
 
 			<div class="form-group">
 				<label for="public-api"><?php esc_html_e('SeatReg public API', 'seatreg'); ?></label>
@@ -2015,7 +1800,8 @@ function seatreg_generate_booking_manager_html($active_tab, $order, $searchTerm,
 	$row_count2 = count($bookings2);
 	$row_count3 = count($bookings3);
 	$project_name = str_replace(' ', '_', $project_name_original);
-	$usingSeats = $seatregData->using_seats === '1';
+	$roomNouns = SeatregTerminologyService::getRoomNouns($seatregData);
+	$seatNouns = SeatregTerminologyService::getSeatNouns($seatregData);
 	$requireName = $seatregData->require_name;
 	$currencyCode = $seatregData->paypal_currency_code;
 	$zipExtensionLoaded = extension_loaded('zip');
@@ -2042,7 +1828,7 @@ function seatreg_generate_booking_manager_html($active_tab, $order, $searchTerm,
 				</div>
 			<?php endif; ?>
 			<div class="management-extra-actions">
-				<div class="add-booking" data-custom-fields='<?php echo json_encode($custom_fields); ?>' data-registration-code="<?php echo esc_attr($code); ?>">
+				<div class="add-booking" data-custom-fields="<?php echo esc_attr(wp_json_encode($custom_fields)); ?>" data-registration-code="<?php echo esc_attr($code); ?>" data-has-seats="<?php echo SeatregLayoutService::hasSeats($roomsData) ? 'true' : 'false'; ?>">
 					<span><?php esc_html_e('Add booking', 'seatreg'); ?></span>
 					<i class="fa fa-plus-circle fa-lg" aria-hidden="true"></i>
 				</div>
@@ -2076,9 +1862,9 @@ function seatreg_generate_booking_manager_html($active_tab, $order, $searchTerm,
 				<div class="panel-container differentBgColor">
 					<div class="registration-manager-labels">
 						<div class="seat-nr-box manager-box manager-box-link" data-order="nr">
-							<?php $usingSeats ? esc_html_e('Seat', 'seatreg') : esc_html_e('Place', 'seatreg'); ?>
+							<?php echo esc_html($seatNouns->singularUpper); ?>
 						</div>
-						<div class="seat-room-box manager-box manager-box-link" data-order="room"><?php esc_html_e('Room', 'seatreg'); ?></div>
+						<div class="seat-room-box manager-box manager-box-link" data-order="room"><?php echo esc_html($roomNouns->singularUpper); ?></div>
 						<div class="seat-name-box manager-box manager-box-link" data-order="name"><?php esc_html_e('Name', 'seatreg'); ?></div>
 						<div class="seat-name-box manager-box manager-box-link" data-order="date"><?php esc_html_e('Date', 'seatreg'); ?></div>
 						<div class="seat-date-box manager-box manager-box-link" data-order="id"><?php esc_html_e('Booking id', 'seatreg'); ?></div>
@@ -2090,7 +1876,7 @@ function seatreg_generate_booking_manager_html($active_tab, $order, $searchTerm,
 		
 					if($row_count == 0) {
 						echo '<div class="notify-text">';
-							$usingSeats ? esc_html_e('No pending bookings', 'seatreg') : esc_html_e('No pending places', 'seatreg');
+							esc_html_e('No pending bookings', 'seatreg');
 						echo '</div>';
 					}			
 		
@@ -2315,11 +2101,11 @@ function seatreg_generate_booking_manager_html($active_tab, $order, $searchTerm,
 		</div>
 	<?php
 	
-	seatreg_booking_edit_modal($usingSeats, $calendarDate, $requireName);
-	seatreg_add_booking_modal($usingSeats, $calendarDate, $requireName, $roomsData);
+	seatreg_booking_edit_modal($calendarDate, $requireName, $roomNouns, $seatNouns);
+	seatreg_add_booking_modal($calendarDate, $requireName, $roomsData, $roomNouns, $seatNouns);
 	seatreg_booking_activity_modal();
 	seatreg_bookings_file_modal($custom_fields, $code, $calendarDate);
-	seatreg_seat_id_modal($roomsData, $bookings1, $bookings2);
+	seatreg_seat_id_modal($roomsData, $bookings1, $bookings2, $roomNouns, $seatNouns);
 	seatreg_import_bookings_modal($code, $seatregData);
 	seatreg_import_bookings_finalization_modal($code);
 }
@@ -2354,7 +2140,7 @@ function seatreg_customfield_with_value($custom_field, $submitted_custom_data) {
 			}
 			if( $custom_field['type'] === 'sel' ) {
 				?>
-					<span class="custom-field-value" data-type="sel" data-options='<?php echo json_encode($custom_field['options']); ?>'>
+					<span class="custom-field-value" data-type="sel" data-options="<?php echo esc_attr(wp_json_encode($custom_field['options'])); ?>">
 						<?php echo esc_html($submitted_custom_data[$j]['value']) ?>
 					</span></div>
 				<?php
@@ -2367,7 +2153,7 @@ function seatreg_customfield_with_value($custom_field, $submitted_custom_data) {
 
 	if(!$foundIt) {
 		?>
-			<span class="custom-field-value" data-options='<?php echo json_encode($custom_field['options']); ?>'><?php echo esc_html__('Not set', 'seatreg'); ?></span></div>
+			<span class="custom-field-value" data-options="<?php echo esc_attr(wp_json_encode($custom_field['options'])); ?>"><?php echo esc_html__('Not set', 'seatreg'); ?></span></div>
 		<?php
 	}
 }
@@ -2490,7 +2276,73 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 	}
 }
 
-function seatreg_add_booking_modal($usingSeats, $calendarDate, $requireName, $roomsData) {
+//The layout builder is rendered once, before any registration is chosen, so it shows the default
+//wording and seatregApplyNouns() repaints it from the layout the admin opens.
+//$form names one form, or the comma separated forms a sentence needs in the order it needs them.
+//$template is a sentence, or its gendered variants from SeatregTerminologyService::variants().
+function seatreg_noun_text($kind, $form, $template = '') {
+	$nouns = $kind === 'seat' ? SeatregTerminologyService::getSeatNouns() : SeatregTerminologyService::getRoomNouns();
+	$forms = explode(',', $form);
+
+	if( $template === '' ) {
+		return $nouns->{$forms[0]};
+	}
+
+	if( is_array($template) ) {
+		$template = SeatregTerminologyService::pick($nouns, $template);
+	}
+
+	return vsprintf($template, array_map(function($singleForm) use ($nouns) {
+		return $nouns->$singleForm;
+	}, $forms));
+}
+
+//What seatregApplyNouns() looks for. Every piece is escaped, so the caller echoes it as it is.
+function seatreg_noun_markers($kind, $form, $template = '', $attribute = '') {
+	if( is_array($template) ) {
+		$templateMarker = ' data-seatreg-noun-variants="' . esc_attr( wp_json_encode($template) ) . '"';
+	}else {
+		$templateMarker = $template === '' ? '' : ' data-seatreg-noun-template="' . esc_attr($template) . '"';
+	}
+
+	return sprintf(
+		' data-seatreg-noun-kind="%s" data-seatreg-noun="%s"%s%s',
+		esc_attr($kind),
+		esc_attr($form),
+		$templateMarker,
+		$attribute === '' ? '' : ' data-seatreg-noun-attr="' . esc_attr($attribute) . '"'
+	);
+}
+
+function seatreg_noun_span($kind, $form, $template = '') {
+	printf(
+		'<span%s>%s</span>',
+		seatreg_noun_markers($kind, $form, $template),
+		esc_html( seatreg_noun_text($kind, $form, $template) )
+	);
+}
+
+function seatreg_noun_gender_select($name, $selectedGender) {
+	$genders = array(
+		'' => __('None', 'seatreg'),
+		'masculine' => __('Masculine', 'seatreg'),
+		'feminine' => __('Feminine', 'seatreg'),
+		'neuter' => __('Neuter', 'seatreg')
+	);
+	?>
+	<label class="form-group-subfield-label" for="<?php echo esc_attr($name); ?>"><?php esc_html_e('Grammatical gender', 'seatreg'); ?></label>
+	<p class="help-block">
+		<?php esc_html_e('In languages such as Italian or German, words like "this" or "booked" change with the gender of the word they go with. Choose the gender of your word so the sentences around it agree with it', 'seatreg'); ?>.
+	</p>
+	<select class="form-control" id="<?php echo esc_attr($name); ?>" name="<?php echo esc_attr($name); ?>">
+		<?php foreach( $genders as $gender => $label ) : ?>
+			<option value="<?php echo esc_attr($gender); ?>" <?php selected((string) $selectedGender, $gender); ?>><?php echo esc_html($label); ?></option>
+		<?php endforeach; ?>
+	</select>
+	<?php
+}
+
+function seatreg_add_booking_modal($calendarDate, $requireName, $roomsData, $roomNouns, $seatNouns) {
 	if(!$roomsData) {
 		return;
 	}
@@ -2501,7 +2353,7 @@ function seatreg_add_booking_modal($usingSeats, $calendarDate, $requireName, $ro
 	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/add-booking-modal.php' );
 }
 
-function seatreg_booking_edit_modal($usingSeats, $calendarDate, $requireName) {
+function seatreg_booking_edit_modal($calendarDate, $requireName, $roomNouns, $seatNouns) {
 	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/booking-edit-modal.php' );
 }
 
@@ -2517,7 +2369,7 @@ function seatreg_copy_registration_modal($registrationCode) {
 	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/copy-registration-modal.php' );
 }
 
-function seatreg_shortcode_modal($registrationCode, $rooms) {
+function seatreg_shortcode_modal($registrationCode, $rooms, $roomNouns) {
 	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/shortcode-modal.php' );
 }
 
@@ -2532,7 +2384,7 @@ function seatreg_bookings_file_modal($customFields, $registrationCode, $calendar
 	require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/bookings-file-modal.php' );
 }
 
-function seatreg_seat_id_modal($roomsData, $pendingBookings, $approvedBookings) {
+function seatreg_seat_id_modal($roomsData, $pendingBookings, $approvedBookings, $roomNouns, $seatNouns) {
 	$combinedBookings = array_merge($pendingBookings, $approvedBookings);
 	$bookingIds = array_map(function($booking) {
 		return $booking->seat_id;
@@ -2660,87 +2512,11 @@ function seatreg_generate_registration_code() {
 	return substr(md5( microtime() ), 0, 10);
 }
 
-//return room info. How many bron and taken seats are in a rooms
-function seatreg_get_room_seat_info($struct, $bronRegistrations, $takenRegistrations) {
-	$bronLength = count($bronRegistrations);
-	$takenLength = count($takenRegistrations);
-	$regStructure = ($struct !== null) ? json_decode($struct)->roomData : null;
-	$roomCount = count(is_array($regStructure) ? $regStructure : []);
-	$howManyRegSeats = 0;
-	$howManyOpenSeats = 0;
-	$howManyBronSeats= 0;
-	$howManyTakenSeats = 0;
-	$howManyCustomBoxes = 0;
-	$statsArray = array();
-	$roomsInfo = array();
-
-	for($i = 0; $i < $roomCount; $i++) {
-		$roomBoxes = $regStructure[$i]->boxes;
-
-		//find how many bron seats in this room
-		$roomBoxCount = count($roomBoxes);
-		$roomRegSeats = 0;  //how many reg seats
-		$roomOpenSeats = 0; //how many open reg seats
-		$roomTakenSeats = 0; //how many taken seats
-		$roomBronSeats = 0;	//bron seats
-		$roomCustomBoxes = 0;
-
-		for($k = 0; $k < $bronLength; $k++) {  
-			if( $regStructure[$i]->room->uuid == $bronRegistrations[$k]->room_uuid ) { //find how many bron seats in this room
-				$roomBronSeats = $bronRegistrations[$k]->total;
-				$howManyBronSeats += $bronRegistrations[$k]->total;
-
-				break;
-			}
-		}
-
-		for($k = 0; $k < $takenLength; $k++) {
-			if($regStructure[$i]->room->uuid == $takenRegistrations[$k]->room_uuid) { //find how many taken seats in this room
-				$roomTakenSeats = $takenRegistrations[$k]->total;
-				$howManyTakenSeats += $takenRegistrations[$k]->total;
-
-				break;
-			}
-		}
-		
-		for($j = 0; $j < $roomBoxCount; $j++) {
-			if($roomBoxes[$j]->canRegister == 'true') {
-				if($roomBoxes[$j]->status == 'noStatus') {
-					$howManyOpenSeats++;
-					$roomOpenSeats++;
-				}
-				
-				$howManyRegSeats++;
-				$roomRegSeats++;
-			}else {
-				$howManyCustomBoxes++;
-				$roomCustomBoxes++;
-			}
-		}
-
-		$roomsInfo[] = array(
-			'roomName' => $regStructure[$i]->room->name,
-			'roomSeatsTotal' => $roomRegSeats,
-			'roomOpenSeats' => $roomRegSeats - $roomTakenSeats - $roomBronSeats,
-			'roomTakenSeats' => $roomTakenSeats,
-			'roomBronSeats' => $roomBronSeats,
-			'roomCustomBoxes' => $roomCustomBoxes
-		);
-	}
-
-	$statsArray['seatsTotal'] = $howManyRegSeats;
-	$statsArray['openSeats'] = $howManyOpenSeats - $howManyBronSeats - $howManyTakenSeats;
-	$statsArray['bronSeats'] = $howManyBronSeats;
-	$statsArray['takenSeats'] = $howManyTakenSeats;
-	$statsArray['roomCount'] = $roomCount;
-	$statsArray['roomsInfo'] = $roomsInfo;
-
-	return $statsArray;
-}
-
 function seatreg_validate_del_conf_booking($code, $bookingActions, $calendarDate) {
 	$registration = seatreg_get_registration_data($code)[0];
 	$structure = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
+	$roomNouns = SeatregTerminologyService::getRoomNouns($registration);
+	$seatNouns = SeatregTerminologyService::getSeatNouns($registration);
 	$bookingActionLength = count($bookingActions);
 	$seat_id;
 	$allCorrect = true;
@@ -2749,7 +2525,7 @@ function seatreg_validate_del_conf_booking($code, $bookingActions, $calendarDate
 
 	//step 1. check if room exists and contains seat with nr
 	foreach ($bookingActions as $key => $value) {
-		$step1Desision = seatreg_check_room_and_seat($structure, $value->room_name, $value->seat_nr);
+		$step1Desision = seatreg_check_room_and_seat($structure, $value->room_name, $value->seat_nr, $roomNouns, $seatNouns);
 
 		if( $step1Desision['status'] != 'ok') {
 			$allCorrect = false;
@@ -2777,7 +2553,17 @@ function seatreg_validate_del_conf_booking($code, $bookingActions, $calendarDate
 		foreach ($bookingActions as $bookingAction) {
 			if($booking->seat_nr == $bookingAction->seat_nr && $booking->room_name == $bookingAction->room_name && $booking->status === "2" && $bookingAction->action != 'del' && $bookingAction->action != 'unapprove') {
 				$notBooked = false;
-				$resp['text'] = esc_html__('Seat ', 'seatreg') . esc_html($bookingAction->seat_nr) . esc_html__(' from room ', 'seatreg') . esc_html($bookingAction->room_name) . esc_html__(' is already booked', 'seatreg');
+				$resp['text'] = sprintf( SeatregTerminologyService::agree(
+					$seatNouns,
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name */
+					esc_html__('%1$s %2$s from %3$s is already booked', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s from %3$s is already booked', 'seat word is masculine', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s from %3$s is already booked', 'seat word is feminine', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s from %3$s is already booked', 'seat word is neuter', 'seatreg')
+				), esc_html($seatNouns->singularUpper), esc_html($bookingAction->seat_nr), esc_html($bookingAction->room_name) );
 
 				break 2;
 			}
@@ -2798,10 +2584,12 @@ function seatreg_validate_del_conf_booking($code, $bookingActions, $calendarDate
 function seatreg_valdiate_add_booking_with_manager($code, $data, $calendarDate) {
 	$registration = seatreg_get_options($code)[0];
 	$structure = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
+	$roomNouns = SeatregTerminologyService::getRoomNouns($registration);
+	$seatNouns = SeatregTerminologyService::getSeatNouns($registration);
 	$allCorrect = true;
 	$resp = array();
     $resp['status'] = 'ok';
-	$layoutValidation = SeatregLayoutService::validateRoomAndSeatId($structure, $data->roomName, $data->seatId );
+	$layoutValidation = SeatregLayoutService::validateRoomAndSeatId($structure, $data->roomName, $data->seatId, null, $roomNouns, $seatNouns );
 
 	if( !$layoutValidation->valid ) {
 		$allCorrect = false;
@@ -2827,7 +2615,17 @@ function seatreg_valdiate_add_booking_with_manager($code, $data, $calendarDate) 
 		if($booking->seat_id === $data->seatId && $booking->room_name === $data->roomName && ($booking->status === "2" || $booking->status === "1") ) {
 			$notBooked = false;
 			$resp['status'] = 'seat-booked';
-			$resp['text'] = esc_html__('Seat ID ', 'seatreg') . esc_html($data->seatId) . esc_html__(' from room ', 'seatreg') . esc_html($booking->room_name) . esc_html__(' is already booked', 'seatreg');
+			$resp['text'] = sprintf( SeatregTerminologyService::agree(
+				$seatNouns,
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name */
+				esc_html__('%1$s ID %2$s from %3$s is already booked', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is masculine', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is feminine', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is neuter', 'seatreg')
+			), esc_html($seatNouns->singularUpper), esc_html($data->seatId), esc_html($booking->room_name) );
 
 			break;
 		}
@@ -2848,10 +2646,12 @@ function seatreg_valdiate_add_booking_with_manager($code, $data, $calendarDate) 
 function seatreg_validate_edit_booking($code, $data) {
 	$registration = seatreg_get_options($code)[0];
 	$structure = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
+	$roomNouns = SeatregTerminologyService::getRoomNouns($registration);
+	$seatNouns = SeatregTerminologyService::getSeatNouns($registration);
 	$allCorrect = true;
     $resp = array();
     $resp['status'] = 'ok';
-	$layoutValidation = SeatregLayoutService::validateRoomAndSeatId($structure, $data->roomName, $data->seatId );
+	$layoutValidation = SeatregLayoutService::validateRoomAndSeatId($structure, $data->roomName, $data->seatId, null, $roomNouns, $seatNouns );
 	$customFieldValidation = SeatregDataValidation::validateCustomFieldManagerSubmit($data->editCustomField, $registration->custom_fields, $registration->registration_code);
 
 	if( $registration->using_calendar ) {
@@ -2901,7 +2701,17 @@ function seatreg_validate_edit_booking($code, $data) {
 		if($booking->seat_id === $data->seatId && $booking->room_name === $data->roomName && ($booking->status === "2" || $booking->status === "1") ) {
 			$notBooked = false;
 			$resp['status'] = 'seat-booked';
-			$resp['text'] = esc_html__('Seat ', 'seatreg') . esc_html($data->roomName) . esc_html__(' from room ', 'seatreg') . esc_html($booking->room_name) . esc_html__(' is already booked', 'seatreg');
+			$resp['text'] = sprintf( SeatregTerminologyService::agree(
+				$seatNouns,
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name */
+				esc_html__('%1$s ID %2$s from %3$s is already booked', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is masculine', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is feminine', 'seatreg'),
+				/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat id, %3$s: Room name. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				esc_html_x('%1$s ID %2$s from %3$s is already booked', 'seat word is neuter', 'seatreg')
+			), esc_html($seatNouns->singularUpper), esc_html($data->seatId), esc_html($booking->room_name) );
 
 			break;
 		}
@@ -2923,20 +2733,24 @@ function seatreg_validate_edit_booking($code, $data) {
 }
 
 //check if booking room and seat are present in registration layout
-function seatreg_check_room_and_seat($registrationLayout, $bookingRoomName, $bookingSeatNr) {
+function seatreg_check_room_and_seat($registrationLayout, $bookingRoomName, $bookingSeatNr, $roomNouns = null, $seatNouns = null) {
 	$layoutLength = count($registrationLayout);
 	$allCorrect = false;
 	$status = array();
 	$searchStatus = '';
 	$errorText = '';
+	$roomNoun = $roomNouns ? $roomNouns->singularUpper : SeatregTerminologyService::getRoomNouns()->singularUpper;
+	$seatNoun = $seatNouns ? $seatNouns->singularUpper : SeatregTerminologyService::getSeatNouns()->singularUpper;
 
 	for($i = 0; $i < $layoutLength; $i++) {
 		$searchStatus = 'room-searching';
-		$errorText = esc_html__('Room ','seatreg') . esc_html($bookingRoomName) . esc_html__(' dose not exist!', 'seatreg');
+		/* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name */
+		$errorText = sprintf( esc_html__('%1$s %2$s does not exist!', 'seatreg'), esc_html($roomNoun), esc_html($bookingRoomName) );
 
 		if($registrationLayout[$i]->room->name == $bookingRoomName) {
 			$searchStatus = 'seat-nr-searching';
-			$errorText = esc_html__('Seat ','seatreg') . esc_html($bookingSeatNr) . esc_html__(' dose not exist in ', 'seatreg') . esc_html($bookingRoomName);
+			/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name */
+			$errorText = sprintf( esc_html__('%1$s %2$s does not exist in %3$s', 'seatreg'), esc_html($seatNoun), esc_html($bookingSeatNr), esc_html($bookingRoomName) );
 			$boxLen = count($registrationLayout[$i]->boxes);
 			
 			for($k = 0; $k < $boxLen; $k++) {
@@ -3069,6 +2883,12 @@ function seatreg_set_up_db() {
 			public_api_enabled tinyint(0) NOT NULL DEFAULT 0,
 			custom_footer_text text,
 			seat_selection_btn_text varchar(255) DEFAULT NULL,
+			room_noun_singular varchar(50) DEFAULT NULL,
+			room_noun_plural varchar(50) DEFAULT NULL,
+			room_noun_gender varchar(9) DEFAULT NULL,
+			seat_noun_singular varchar(50) DEFAULT NULL,
+			seat_noun_plural varchar(50) DEFAULT NULL,
+			seat_noun_gender varchar(9) DEFAULT NULL,
 			custom_payments text,
 			booking_status_page_custom_styles text,
 			booking_confirm_page_custom_styles text,
@@ -3188,7 +3008,7 @@ function seatreg_get_registration_data($code) {
 	global $seatreg_db_table_names;
 
 	$registration = $wpdb->get_results( $wpdb->prepare(
-		"SELECT a.*, b.paypal_payments, b.paypal_rest_payments, b.stripe_payments, b.custom_payment, b.using_seats, b.using_calendar, b.calendar_dates, b.custom_payments
+		"SELECT a.*, b.paypal_payments, b.paypal_rest_payments, b.stripe_payments, b.custom_payment, b.using_seats, b.using_calendar, b.calendar_dates, b.custom_payments, b.room_noun_singular, b.room_noun_plural, b.room_noun_gender, b.seat_noun_singular, b.seat_noun_plural, b.seat_noun_gender
 		FROM $seatreg_db_table_names->table_seatreg AS a
 		INNER JOIN $seatreg_db_table_names->table_seatreg_options AS b
 		ON a.registration_code = b.registration_code
@@ -3281,6 +3101,8 @@ function seatreg_get_specific_bookings( $code, $order, $searchTerm, $bookingStat
 		case 'payment-status':
 			$order = 'payment_status';
 			break;
+		default:
+			$order = 'booking_date, seat_nr';
 	}
 
 	if( $calendarDate ) {
@@ -3380,7 +3202,7 @@ function seatreg_get_options($code) {
 			INNER JOIN $seatreg_db_table_names->table_seatreg_options AS b
 			ON a.registration_code = b.registration_code
 			WHERE a.is_deleted = false
-			ORDER BY a.registration_create_timestamp
+			ORDER BY a.registration_create_timestamp DESC, a.id DESC
 			LIMIT 1"
 		);
 	}
@@ -3793,8 +3615,44 @@ function seatreg_copy_registration_handler() {
 	}
 }
 
+add_action('admin_post_seatreg_export_layout', 'seatreg_export_layout_handler');
+function seatreg_export_layout_handler() {
+	seatreg_nonce_check();
+
+	if( empty($_POST['registration-code']) ) {
+		wp_die('Code is missing');
+	}
+
+	$registrationCode = sanitize_text_field($_POST['registration-code']);
+	$registration = SeatregRegistrationRepository::getRegistrationByCode($registrationCode);
+
+	if( !$registration || $registration->is_deleted ) {
+		wp_die( esc_html__('Registration not found', 'seatreg') );
+	}
+
+	if( $registration->registration_layout === null ) {
+		wp_die( esc_html__('This registration has no layout to export', 'seatreg') );
+	}
+
+	$export = SeatregLayoutExportService::buildExport($registration);
+
+	if( $export === null ) {
+		wp_die( esc_html__('This registration layout could not be read', 'seatreg') );
+	}
+
+	seatreg_add_activity_log('map', $registrationCode, 'Registration layout exported');
+
+	nocache_headers();
+	header('Content-Type: application/json; charset=utf-8');
+	header('Content-Disposition: attachment; filename="' . SeatregLayoutExportService::getFileName($registration) . '"');
+
+	echo wp_json_encode($export);
+
+	die();
+}
+
 //handle registration delete
-add_action('admin_post_seatreg_delete_registration', 'seatreg_delete_registration_handler'); 
+add_action('admin_post_seatreg_delete_registration', 'seatreg_delete_registration_handler');
 function seatreg_delete_registration_handler() {
 	global $wpdb;
 	global $seatreg_db_table_names;
@@ -3893,6 +3751,39 @@ function seatreg_update() {
 
 	if( !$registrationNameValidation->valid ) {
 		wp_die( esc_html($registrationNameValidation->errorMessage) );
+	}
+
+	$roomNounSingular = trim( sanitize_text_field( isset($_POST['room-noun-singular']) ? wp_unslash($_POST['room-noun-singular']) : '' ) );
+	$roomNounPlural = trim( sanitize_text_field( isset($_POST['room-noun-plural']) ? wp_unslash($_POST['room-noun-plural']) : '' ) );
+	$seatNounSingular = trim( sanitize_text_field( isset($_POST['seat-noun-singular']) ? wp_unslash($_POST['seat-noun-singular']) : '' ) );
+	$seatNounPlural = trim( sanitize_text_field( isset($_POST['seat-noun-plural']) ? wp_unslash($_POST['seat-noun-plural']) : '' ) );
+
+	//A lone singular would pair with the default plural and read wrong, and a plural cannot be derived across languages
+	if( ($roomNounSingular === '') !== ($roomNounPlural === '') ) {
+		wp_die('Both the singular and the plural room noun are required');
+	}
+
+	if( ($seatNounSingular === '') !== ($seatNounPlural === '') ) {
+		wp_die('Both the singular and the plural seat noun are required');
+	}
+
+	foreach( array($roomNounSingular, $roomNounPlural, $seatNounSingular, $seatNounPlural) as $noun ) {
+		$nounValidation = SeatregDataValidation::validateNoun($noun);
+
+		if( !$nounValidation->valid ) {
+			wp_die( esc_html($nounValidation->errorMessage) );
+		}
+	}
+
+	$roomNounGender = isset($_POST['room-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['room-noun-gender']) ) : '';
+	$seatNounGender = isset($_POST['seat-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['seat-noun-gender']) ) : '';
+
+	foreach( array($roomNounGender, $seatNounGender) as $gender ) {
+		$genderValidation = SeatregDataValidation::validateNounGender($gender);
+
+		if( !$genderValidation->valid ) {
+			wp_die( esc_html($genderValidation->errorMessage) );
+		}
 	}
 
 	$customFileds = stripslashes_deep( $_POST['custom-fields'] );
@@ -4086,7 +3977,7 @@ function seatreg_update() {
 	}
 
 	if( !empty($_POST['custom-footer-text']) ) {
-	    $_POST['custom-footer-text'] = wp_kses_post(wpautop($_POST['custom-footer-text']));
+	    $_POST['custom-footer-text'] = wp_kses_post(wpautop(wp_unslash($_POST['custom-footer-text'])));
 	}else {
 		$_POST['custom-footer-text'] = null;
 	}
@@ -4233,6 +4124,12 @@ function seatreg_update() {
 				'woocommerce_payments' => $_POST['woocommerce-payments'],
 				'payment_completed_set_booking_confirmed_woocommerce' => $_POST['payment-mark-confirmed-woocommerce'],
 				'using_seats' => $_POST['using-seats'],
+				'room_noun_singular' => $roomNounSingular === '' ? null : $roomNounSingular,
+				'room_noun_plural' => $roomNounPlural === '' ? null : $roomNounPlural,
+				'room_noun_gender' => $roomNounSingular === '' || $roomNounGender === '' ? null : $roomNounGender,
+				'seat_noun_singular' => $seatNounSingular === '' ? null : $seatNounSingular,
+				'seat_noun_plural' => $seatNounPlural === '' ? null : $seatNounPlural,
+				'seat_noun_gender' => $seatNounSingular === '' || $seatNounGender === '' ? null : $seatNounGender,
 				'email_from_address' => !empty($_POST['email-from']) ? $_POST['email-from'] : null,
 				'email_background_color' => $customizeEmailColors && !empty($_POST['email-background-color']) ? sanitize_hex_color($_POST['email-background-color']) : null,
 				'email_text_color' => $customizeEmailColors && !empty($_POST['email-text-color']) ? sanitize_hex_color($_POST['email-text-color']) : null,
@@ -4393,8 +4290,113 @@ function seatreg_get_registration_layout_and_bookings() {
 	$dataToSend->registration = $registration;
 	$dataToSend->bookings = $bookings;
 	$dataToSend->uploadedImages = $uploadedImages;
+	$dataToSend->roomNouns = SeatregTerminologyService::getRoomNouns( isset($registration[0]) ? $registration[0] : null );
+	$dataToSend->seatNouns = SeatregTerminologyService::getSeatNouns( isset($registration[0]) ? $registration[0] : null );
 	$response = new SeatregJsonResponse();
 	$response->setData( $dataToSend);
+	wp_send_json( $response );
+}
+
+add_action('wp_ajax_seatreg_get_layout_sources', 'seatreg_get_layout_sources');
+function seatreg_get_layout_sources() {
+	seatreg_ajax_security_check(SEATREG_MANAGE_EVENTS_CAPABILITY);
+
+	$currentCode = isset($_POST['code']) ? sanitize_text_field($_POST['code']) : '';
+	$sources = array();
+
+	foreach(SeatregRegistrationRepository::getRegistrationsWithLayout() as $registration) {
+		if($registration->registration_code === $currentCode) {
+			continue;
+		}
+
+		$rooms = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
+
+		if( count($rooms) === 0 ) {
+			continue;
+		}
+
+		$source = new stdClass();
+		$source->code = $registration->registration_code;
+		$source->name = $registration->registration_name;
+		$sources[] = $source;
+	}
+
+	$response = new SeatregJsonResponse();
+	$response->setData($sources);
+	wp_send_json( $response );
+}
+
+add_action('wp_ajax_seatreg_copy_registration_layout', 'seatreg_copy_registration_layout');
+function seatreg_copy_registration_layout() {
+	seatreg_ajax_security_check(SEATREG_MANAGE_EVENTS_CAPABILITY);
+	$response = new SeatregJsonResponse();
+
+	if( empty($_POST['code']) || empty($_POST['data']) ) {
+		$response->setError('Missing data');
+		wp_send_json( $response );
+
+		die();
+	}
+
+	$targetCode = sanitize_text_field($_POST['code']);
+	$sourceCode = sanitize_text_field($_POST['data']);
+	$target = SeatregRegistrationRepository::getRegistrationByCode($targetCode);
+	$source = SeatregRegistrationRepository::getRegistrationByCode($sourceCode);
+
+	if( $targetCode === $sourceCode || !$target || !$source || $target->is_deleted || $source->is_deleted ) {
+		$response->setError( esc_html__('Registration not found', 'seatreg') );
+		wp_send_json( $response );
+
+		die();
+	}
+
+	if( $source->registration_layout === null ) {
+		$response->setError( esc_html__('That registration has no layout to copy', 'seatreg') );
+		wp_send_json( $response );
+
+		die();
+	}
+
+	//nothing is overwritten here, but a layout saved in another tab means the images are no longer wanted
+	if( $target->registration_layout !== null ) {
+		$response->setError( esc_html__('This registration already has a layout', 'seatreg') );
+		wp_send_json( $response );
+
+		die();
+	}
+
+	$layout = json_decode($source->registration_layout);
+
+	if( !is_object($layout) ) {
+		$response->setError( esc_html__('That registration layout could not be read', 'seatreg') );
+		wp_send_json( $response );
+
+		die();
+	}
+
+	$imagesCopied = SeatregImageCopyService::copyRegistrationRoomImages($sourceCode, $targetCode);
+	$imagesFolder = SeatregUploadsRepository::getCustomRoomImagesLocationDir($targetCode);
+
+	//only the server can see which of the names the layout carries have a file behind them
+	if( isset($layout->roomData) && is_array($layout->roomData) ) {
+		foreach($layout->roomData as $roomData) {
+			if( !isset($roomData->room->backgroundImage) ) {
+				continue;
+			}
+
+			if( !file_exists($imagesFolder . '/' . basename($roomData->room->backgroundImage)) ) {
+				$roomData->room->backgroundImage = null;
+			}
+		}
+	}
+
+	seatreg_add_activity_log('map', $targetCode, "Room images copied from registration $sourceCode");
+
+	$dataToSend = new stdClass();
+	$dataToSend->layout = $layout;
+	$dataToSend->imagesCopied = $imagesCopied;
+	$dataToSend->uploadedImages = seatreg_get_registration_uploaded_images($targetCode);
+	$response->setData($dataToSend);
 	wp_send_json( $response );
 }
 
@@ -4454,9 +4456,7 @@ function seatreg_seat_password_check_callback() {
 	$hasPassword = SeatregLayoutService::checkIfSeatHasPassword($layout, $_POST['seat-id']);
 
 	if($hasPassword) {
-		$seatPassword = SeatregLayoutService::getSeatPassword($layout, $_POST['seat-id']);
-
-		if($seatPassword === $_POST['password']) {
+		if( SeatregLayoutService::seatPasswordMatches($layout, $_POST['seat-id'], wp_unslash($_POST['password'])) ) {
 			wp_send_json_success("Password correct");
 		}else {
 			wp_send_json_error("Password missmatch");
@@ -4492,10 +4492,15 @@ function seatreg_check_coupon_callback() {
 add_action( 'wp_ajax_seatreg_fetch_bookings_and_info', 'seatreg_fetch_bookings_and_info_callback' );
 add_action( 'wp_ajax_nopriv_seatreg_fetch_bookings_and_info', 'seatreg_fetch_bookings_and_info_callback' );
 function seatreg_fetch_bookings_and_info_callback() {
-	$data = SeatregRegistrationRepository::getRegistrationWithOptionsByCode( $_GET['registration-code'] );
+	$data = SeatregRegistrationRepository::getRegistrationWithOptionsByCode( $_POST['registration-code'] ?? null );
+
+	if( !$data || !SeatregAuthService::registrationPasswordMatches($data->registration_password, wp_unslash($_POST['pw'] ?? '')) ) {
+		wp_send_json_error('Not allowed', 403);
+	}
+
 	$selectedShowRegistrationData = $data->show_bookings_data_in_registration ? explode(',', $data->show_bookings_data_in_registration) : [];
-	$bookings = SeatregBookingRepository::getBookingsForRegistrationPage( $_GET['registration-code'], $selectedShowRegistrationData, $_GET['date']);
-	$roomsBookingInfo = json_encode( SeatregLayoutService::getBookingsInfoForLayout($data->registration_layout, $data->registration_code, $_GET['date']) );
+	$bookings = SeatregBookingRepository::getBookingsForRegistrationPage( $data->registration_code, $selectedShowRegistrationData, $_POST['date'] ?? null);
+	$roomsBookingInfo = json_encode( SeatregLayoutService::getBookingsInfoForLayout($data->registration_layout, $data->registration_code, $_POST['date'] ?? null) );
 	$responseData = (object)[
 		'bookings' => $bookings,
 		'roomsBookingInfo' => $roomsBookingInfo
@@ -4550,12 +4555,12 @@ function seatreg_booking_submit_callback() {
 	if( $newBooking->validateAndPopulateBookingData(
 			$_POST['FirstName'], 
 			$_POST['LastName'], 
-			$_POST['Email'], 
+			wp_unslash($_POST['Email']), 
 			$_POST['item-id'], 
 			$_POST['item-nr'], 
-			$_POST['em'], 
+			wp_unslash($_POST['em']), 
 			$_POST['c'], 
-			$_POST['pw'], 
+			wp_unslash($_POST['pw']), 
 			$_POST['custom'],
 			$_POST['room-uuid'],
 			$_POST['passwords'],
@@ -4575,33 +4580,25 @@ add_action( 'wp_ajax_nopriv_seatreg_resend_receipt', 'seatreg_resend_receipt_cal
 function seatreg_resend_receipt_callback() {
 	$resp = new SeatregJsonResponse();
 
-	if( empty($_POST['bookingId']) || empty($_POST['registrationCode'])) {
+	if( empty($_POST['bookingId']) ) {
 			$resp->setError('Missing data');
 			$resp->echoData();
-			
+
 			die();
 	}
 	$bookingId = sanitize_text_field($_POST['bookingId']);
 	$bookings = SeatregBookingRepository::getBookingsById($bookingId);
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
-	if($bookings && $bookings[0]->status === '2') {
-		seatreg_send_approved_booking_email( $bookingId, sanitize_text_field($_POST['registrationCode']), $bookingData->approved_booking_email_template );
+	if( !$bookings || !$bookingData || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
+		$resp->setError( esc_html__('The receipt can not be sent for this booking', 'seatreg') );
+	}else if( !SeatregBookingService::claimReceiptResend($bookingId) ) {
+		$resp->setError( esc_html__('The receipt has been sent again too many times. Please try again later', 'seatreg') );
 	}else {
-		$resp->setError('Not allowed');
+		seatreg_send_approved_booking_email( $bookingId, $bookingData->registration_code, $bookingData->approved_booking_email_template );
 	}
 
 	$resp->echoData();
-
-	die();
-}
-
-
-add_action( 'wp_ajax_seatreg_get_room_stats', 'seatreg_get_room_stats_callback' );
-function seatreg_get_room_stats_callback() {
-	seatreg_ajax_security_check(SEATREG_MANAGE_BOOKINGS_CAPABILITY);
-
-	seatreg_generate_overview_section_html($_POST['data']['target'], sanitize_text_field($_POST['code']), $_POST['data']['calendarDate']);
 
 	die();
 }
@@ -4938,16 +4935,26 @@ function seatreg_add_booking_with_manager_callback() {
 	}
 
 	$registrationCode = sanitize_text_field( $_POST['registration-code'] );
-	$calendarDate = !empty( $_POST['calendar-date'] ) ? $_POST['calendar-date'] : null;
-	$bookingsToAdd = [];
 	$options = SeatregOptionsRepository::getOptionsByRegistrationCode($registrationCode);
+	$calendarDate = null;
+
+	if( $options->using_calendar === '1' ) {
+		$calendarDate = $_POST['calendar-date'] ?? null;
+
+		if( !is_string($calendarDate) || !preg_match(CALENDAR_DATE_PICKER_REGEX, $calendarDate) ) {
+			wp_send_json_error( array('status' => 'date not correct') );
+		}
+	}
+
+	$bookingsToAdd = [];
 	$customFieldsInput = stripslashes_deep( $_POST['custom-fields'] );
-	$customFieldValidation = SeatregDataValidation::validateBookingCustomFields($customFieldsInput, $options->seats_at_once, json_decode($options->custom_fields), $options->registration_code);
+	$createdCustomFields = json_decode($options->custom_fields ?? '[]');
+	$customFieldValidation = SeatregDataValidation::validateBookingCustomFields($customFieldsInput, $options->seats_at_once, $createdCustomFields, $options->registration_code);
 	$bookingStatus = sanitize_text_field($_POST['booking-status']);
 	$sendBookingConfirmToBooker = isset($_POST['send-booking-confirmation']) && sanitize_text_field($_POST['send-booking-confirmation']) === '1';
 	$singleBooking = count($_POST['first-name']) === 1;
 
-	if (!$singleBooking && !is_email($_POST['multi-booking-primary-email'])) {
+	if (!$singleBooking && !SeatregDataValidation::validateEmailAddress(wp_unslash($_POST['multi-booking-primary-email']))) {
 		wp_send_json_error(array('message' => 'Primary email required for multi-booking', 'status' => 'primary-email-validation-failed'));
 	}
 
@@ -4956,14 +4963,24 @@ function seatreg_add_booking_with_manager_callback() {
 	}
 	$customFields = json_decode($customFieldsInput);
 
+	if( count($customFields) !== count($_POST['first-name']) ) {
+		wp_send_json_error( array('message' => 'Custom fields do not match the booked seats', 'status' => 'custom field validation failed') );
+	}
+
 	foreach ( $_POST['first-name'] as $key => $value ) {
+		$email = wp_unslash($_POST['email'][$key] ?? null);
+
+		if( !SeatregDataValidation::validateEmailAddress($email) ) {
+			wp_send_json_error( array('status' => 'email-validation-failed', 'index' => $key) );
+		}
+
 		$bookingToAdd = new stdClass();
 		$bookingToAdd->firstName = sanitize_text_field($_POST['first-name'][$key]);
 		$bookingToAdd->lastName = sanitize_text_field($_POST['last-name'][$key]);
 		$bookingToAdd->seatId = sanitize_text_field($_POST['seat-id'][$key]);
 		$bookingToAdd->roomName = sanitize_text_field($_POST['room'][$key]);
-		$bookingToAdd->customfield = $customFields[$key];
-		$bookingToAdd->email = sanitize_text_field($_POST['email'][$key]);
+		$bookingToAdd->customfield = SeatregCustomFieldService::bookingData($customFields[$key], $createdCustomFields);
+		$bookingToAdd->email = sanitize_email($email);
 		$bookingToAdd->status = $bookingStatus;
 		$bookingToAdd->multiPriceSelection = $_POST['seat-multi-price'][$key] ?? null;
 
@@ -4992,10 +5009,10 @@ function seatreg_add_booking_with_manager_callback() {
 		}
 	}
 
-	$bookingId = sha1(mt_rand(10000,99999).time().$bookingsToAdd[0]->email);
-	$confCode = sha1(mt_rand(10000,99999).time().$bookingsToAdd[0]->email);
+	$bookingId = SeatregRandomGenerator::generateRandom();
+	$confCode = SeatregRandomGenerator::generateRandom();
 	$addingStatus = [];
-	$primaryEmail = $singleBooking ? $bookingsToAdd[0]->email : sanitize_text_field($_POST['multi-booking-primary-email']);
+	$primaryEmail = $singleBooking ? $bookingsToAdd[0]->email : sanitize_email(wp_unslash($_POST['multi-booking-primary-email']));
 
 	foreach( $bookingsToAdd as $booking ) {
 		$addingStatus[] = seatreg_add_booking( 
@@ -5032,7 +5049,7 @@ function seatreg_add_booking_with_manager_callback() {
 		if($bookingStatus === "2" && $sendBookingConfirmToBooker) {
 			seatreg_send_approved_booking_email($bookingId, $registrationCode, $bookingData->approved_booking_email_template);
 		}else if ($bookingStatus === "1" && $sendBookingConfirmToBooker) {
-			seatreg_send_pending_booking_email($bookingData->registration_name, $_POST['email'][0], $bookingCheckURL, $bookingData->pending_booking_email_template, $bookingData->email_from_address, $bookingData->pending_booking_email_subject, array('bg' => $bookingData->email_background_color, 'text' => $bookingData->email_text_color, 'heading' => $bookingData->email_heading_color, 'logo' => $bookingData->email_logo, 'logoPosition' => $bookingData->email_logo_position));
+			seatreg_send_pending_booking_email($bookingData->registration_name, $primaryEmail, $bookingCheckURL, $bookingData->pending_booking_email_template, $bookingData->email_from_address, $bookingData->pending_booking_email_subject, array('bg' => $bookingData->email_background_color, 'text' => $bookingData->email_text_color, 'heading' => $bookingData->email_heading_color, 'logo' => $bookingData->email_logo, 'logoPosition' => $bookingData->email_logo_position));
 		}
 		wp_send_json_success( array('status' => 'created') );
 	}else if( $successStatusCount !== $addingStatusCount ) {
@@ -5056,8 +5073,8 @@ function seatreg_edit_booking_callback() {
 	$bookingEdit->editCustomField = stripslashes_deep($_POST['customfield']);
 	$bookingEdit->id = sanitize_text_field($_POST['id']);
 	$bookingEdit->calendarDate = !empty($_POST['calendarDate']) ? sanitize_text_field($_POST['calendarDate']): null;
-	$bookingEdit->bookerEmail = $_POST['bookerEmail'];
-	$bookingEdit->email = !empty($_POST['email']) ? $_POST['email'] : null;
+	$bookingEdit->bookerEmail = wp_unslash($_POST['bookerEmail']);
+	$bookingEdit->email = !empty($_POST['email']) ? wp_unslash($_POST['email']) : null;
 
 	$statusArray = seatreg_validate_edit_booking( sanitize_text_field($_POST['code']), $bookingEdit );
 

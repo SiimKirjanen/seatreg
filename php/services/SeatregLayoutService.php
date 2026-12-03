@@ -17,7 +17,7 @@ class SeatregLayoutService {
             }
        }
 
-       return $box;
+       return $targetBox;
     }
 
     public static function checkIfSeatLocked($layout, $boxId) {
@@ -52,6 +52,12 @@ class SeatregLayoutService {
         }
     }
 
+    public static function seatPasswordMatches($layout, $boxId, $enteredPassword) {
+        $seatPassword = self::getSeatPassword($layout, $boxId);
+
+        return is_string($seatPassword) && is_string($enteredPassword) && hash_equals($seatPassword, $enteredPassword);
+    }
+
     public static function hideSensitiveData($layout) {   
        if(!$layout) {
             return $layout;
@@ -72,28 +78,30 @@ class SeatregLayoutService {
        return json_encode($layout);
     }
 
-    public static function validateRoomAndSeatId($layout, $bookingRoomName, $bookingSeatId, $seatNr = null) {
+    public static function validateRoomAndSeatId($layout, $bookingRoomName, $bookingSeatId, $seatNr = null, $roomNouns = null, $seatNouns = null) {
         $status = (object) [
             'valid' => false,
             'searchStatus' => '',
             'errorText' => ''
         ];
+        $roomNoun = $roomNouns ? $roomNouns->singularUpper : SeatregTerminologyService::getRoomNouns()->singularUpper;
+        $seatNoun = $seatNouns ? $seatNouns->singularUpper : SeatregTerminologyService::getSeatNouns()->singularUpper;
 
         foreach( $layout as $layoutData ) {
             $room = $layoutData->room;
             $status->searchStatus = 'room-searching';
-            /* translators: %s: Room name */
-            $status->errorText = sprintf( esc_html__('Room %s does not exist!', 'seatreg'), esc_html($bookingRoomName) );
+            /* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name */
+            $status->errorText = sprintf( esc_html__('%1$s %2$s does not exist!', 'seatreg'), esc_html($roomNoun), esc_html($bookingRoomName) );
     
             if( $room->name == $bookingRoomName ) {
                 $status->searchStatus = 'seat-id-searching';
 
                 if ($seatNr !== null) {
-                    /* translators: %1$s: Seat ID, %2$s: Seat number, %3$s: Room name */
-                    $status->errorText = sprintf(esc_html__('Seat id %1$s with number %2$s does not exist in %3$s', 'seatreg'), esc_html($bookingSeatId), esc_html($seatNr), esc_html($bookingRoomName));
+                    /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat ID, %3$s: Seat number, %4$s: Room name */
+                    $status->errorText = sprintf(esc_html__('%1$s id %2$s with number %3$s does not exist in %4$s', 'seatreg'), esc_html($seatNoun), esc_html($bookingSeatId), esc_html($seatNr), esc_html($bookingRoomName));
                 } else {
-                    /* translators: %1$s: Seat ID, %2$s: Room name */
-                    $status->errorText = sprintf(esc_html__('Seat id %1$s does not exist in %2$s', 'seatreg'), esc_html($bookingSeatId), esc_html($bookingRoomName));
+                    /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat ID, %3$s: Room name */
+                    $status->errorText = sprintf(esc_html__('%1$s id %2$s does not exist in %3$s', 'seatreg'), esc_html($seatNoun), esc_html($bookingSeatId), esc_html($bookingRoomName));
                 }
                 
                 foreach( $layoutData->boxes as $box ) {    
@@ -169,6 +177,18 @@ class SeatregLayoutService {
         return count($roomData);
     }
 
+    public static function hasSeats($roomData) {
+        foreach( $roomData ?? array() as $room ) {
+            foreach( $room->boxes as $box ) {
+                if( $box->canRegister === 'true' ) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
      /**
      *
      * Return room data from registration layout
@@ -197,10 +217,8 @@ class SeatregLayoutService {
         foreach( $layout as $layoutData ) {
             if( $layoutData->room->uuid === $booking->room_uuid ) {
                 foreach( $layoutData->boxes as $box ) {
-                    if( $box->id === $booking->seat_id ) {
-                        $prices = $box->price;
-
-                        foreach( $prices as $price ) {
+                    if( $box->id === $booking->seat_id && is_array($box->price) ) {
+                        foreach( $box->price as $price ) {
                             if( $price->uuid === $booking->multi_price_selection ) {
                                 $multiPriceUUIDFound = $price;
 
@@ -214,6 +232,20 @@ class SeatregLayoutService {
         }
 
         return $multiPriceUUIDFound;
+    }
+
+    public static function seatHasMultiplePrices($booking, $layout) {
+        foreach( $layout as $layoutData ) {
+            if( $layoutData->room->uuid === $booking->room_uuid ) {
+                foreach( $layoutData->boxes as $box ) {
+                    if( $box->id === $booking->seat_id ) {
+                        return is_array($box->price);
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
      /**
@@ -264,7 +296,7 @@ class SeatregLayoutService {
     }
 
     public static function getSeatsStats($struct, $bronRegistrations, $takenRegistrations) {
-        $registration = json_decode($struct);
+        $registration = $struct ? json_decode($struct) : null;
         if(!isset($registration->roomData)) {
             return [];
         }
@@ -324,10 +356,14 @@ class SeatregLayoutService {
                 }
             }
     
+            //roomOpenSeats counts from every bookable seat, roomOpenNoStatusSeats only from the ones left
+            //without a status - the basis the registration wide openSeats below is counted on
             $roomsInfo[] = array(
                 'roomUuid' => $regStructure[$i]->room->uuid,
+                'roomName' => $regStructure[$i]->room->name,
                 'roomSeatsTotal' => $roomRegSeats,
                 'roomOpenSeats' => $roomRegSeats - $roomTakenSeats - $roomBronSeats,
+                'roomOpenNoStatusSeats' => $roomOpenSeats - $roomTakenSeats - $roomBronSeats,
                 'roomTakenSeats' => $roomTakenSeats,
                 'roomBronSeats' => $roomBronSeats,
                 'roomCustomBoxes' => $roomCustomBoxes

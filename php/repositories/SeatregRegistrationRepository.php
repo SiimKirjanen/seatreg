@@ -38,7 +38,27 @@ class SeatregRegistrationRepository {
 	    global $seatreg_db_table_names;
 
         return $wpdb->get_results(
-            "SELECT * FROM $seatreg_db_table_names->table_seatreg WHERE is_deleted = 0"
+            "SELECT * FROM $seatreg_db_table_names->table_seatreg
+            WHERE is_deleted = 0
+            ORDER BY registration_create_timestamp DESC, id DESC"
+        );
+    }
+
+    /**
+     *
+     * Return the registrations a layout could be copied from. Newest first. The layout
+     * comes along so the caller can tell an empty one from a drawn one.
+     *
+     */
+    public static function getRegistrationsWithLayout() {
+        global $wpdb;
+	    global $seatreg_db_table_names;
+
+        return $wpdb->get_results(
+            "SELECT registration_code, registration_name, registration_layout
+            FROM $seatreg_db_table_names->table_seatreg
+            WHERE is_deleted = 0 AND registration_layout IS NOT NULL
+            ORDER BY registration_create_timestamp DESC, id DESC"
         );
     }
 
@@ -60,7 +80,8 @@ class SeatregRegistrationRepository {
                 b.registration_open, b.registration_close_reason,
                 b.registration_start_timestamp, b.registration_end_timestamp,
                 b.registration_start_time, b.registration_end_time,
-                b.using_calendar, b.calendar_dates
+                b.using_calendar, b.calendar_dates,
+                b.using_seats, b.room_noun_singular, b.room_noun_plural, b.room_noun_gender, b.seat_noun_singular, b.seat_noun_plural, b.seat_noun_gender
             FROM $seatreg_db_table_names->table_seatreg AS a
             LEFT JOIN $seatreg_db_table_names->table_seatreg_options AS b
             ON a.registration_code = b.registration_code

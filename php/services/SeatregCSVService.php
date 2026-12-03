@@ -16,12 +16,17 @@ class SeatregCSVService {
     private $registrationData;
     private $roomData;
     private $existingBookings;
+    private $roomNouns;
+    private $seatNouns;
 
     public function __construct($code) {
         $this->seatregCode = $code;
         $this->registrationData = SeatregRegistrationRepository::getRegistrationByCode($this->seatregCode);
         $this->roomData = SeatregLayoutService::getRoomDataFromLayout($this->registrationData->registration_layout);
         $this->existingBookings = SeatregBookingRepository::getAllConfirmedAndApprovedBookingsByRegistrationCode($this->seatregCode);
+        $options = SeatregOptionsRepository::getOptionsByRegistrationCode($this->seatregCode);
+        $this->roomNouns = SeatregTerminologyService::getRoomNouns($options);
+        $this->seatNouns = SeatregTerminologyService::getSeatNouns($options);
     }
 
     public function validateCSV($file) {
@@ -60,7 +65,14 @@ class SeatregCSVService {
                 $obj->messages[] = 'Invalid room UUID';
             }
             $obj->room_name = $roomName;
-            $seatAndRoomValidation = SeatregLayoutService::validateRoomAndSeatId($this->roomData, $roomName, $row[SEATREG_CSV_COL_SEAT_ID], $row[SEATREG_CSV_COL_SEAT_NR]);
+
+            $emailErrors = SeatregDataValidation::importedBookingEmailErrors($row[SEATREG_CSV_COL_EMAIL], $row[SEATREG_CSV_COL_BOOKER_EMAIL]);
+            if( $emailErrors ) {
+                $obj->is_valid = false;
+                $obj->messages = array_merge($obj->messages, $emailErrors);
+            }
+
+            $seatAndRoomValidation = SeatregLayoutService::validateRoomAndSeatId($this->roomData, $roomName, $row[SEATREG_CSV_COL_SEAT_ID], $row[SEATREG_CSV_COL_SEAT_NR], $this->roomNouns, $this->seatNouns);
             if( !$seatAndRoomValidation->valid ) {
                 $obj->is_valid = false;
                 $obj->messages[] = $seatAndRoomValidation->errorText;

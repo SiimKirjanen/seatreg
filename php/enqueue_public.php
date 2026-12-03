@@ -82,8 +82,8 @@ function seatreg_public_scripts_and_styles() {
 		wp_enqueue_script('iscroll-zoom', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/iscroll-zoom.js' , array(), '5.1.3', true);
 		wp_enqueue_script('jquery-powertip', SEATREG_PLUGIN_FOLDER_URL . 'js/jquery.powertip.js' , array(), '1.2.0', true);
 		wp_enqueue_script('pg-calendar', SEATREG_PLUGIN_FOLDER_URL . 'js/pg-calendar/dist/js/pignose.calendar.full.min.js' , array('jquery'), '1.4.31', false);
-		wp_enqueue_script('seatreg-utils', SEATREG_PLUGIN_FOLDER_URL . 'js/utils.js' , array(), '1.2.0', true);
-		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.38.0', true);
+		wp_enqueue_script('seatreg-utils', SEATREG_PLUGIN_FOLDER_URL . 'js/utils.js' , array(), '1.5.0', true);
+		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.45.0', true);
 		wp_enqueue_script('alertify', SEATREG_PLUGIN_FOLDER_URL . 'js/alertify.js', array('jquery'), '1.0.0', true);
 
 		$data = seatreg_get_options_reg($_GET['c']);
@@ -96,6 +96,7 @@ function seatreg_public_scripts_and_styles() {
 		$registrationTimeRestrictions = json_encode( SeatregTimeRepository::getTimeInfoForRegistrationView($data->registration_start_time, $data->registration_end_time) );
 		$isLoggedIn = SeatregAuthService::isLoggedIn();
 		$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($data->registration_code);
+		$seatColors = SeatregSeatColorService::getColors($data->registration_layout);
 		$initialRoomUuid = !empty($_GET['room']) ? SeatregLayoutService::findRoomUuidByName(
 			SeatregLayoutService::getRoomDataFromLayout($data->registration_layout),
 			sanitize_text_field( wp_unslash($_GET['room']) )
@@ -115,7 +116,7 @@ function seatreg_public_scripts_and_styles() {
 			$inlineScript .= 'var NotifyBookerPendingBooking = ' . esc_js($data->notify_booker_pending_booking) . ';';
 			$inlineScript .= 'var dataReg = jQuery.parseJSON(' . wp_json_encode(SeatregLayoutService::hideSensitiveData($data->registration_layout)) . ');';
 			$inlineScript .= 'var roomsInfo = jQuery.parseJSON(' . wp_json_encode($seatsInfo) . ');';
-			$inlineScript .= 'var custF = jQuery.parseJSON(' . wp_json_encode($data->custom_fields) . ');';
+			$inlineScript .= 'var custF = jQuery.parseJSON(' . wp_json_encode( wp_json_encode( SeatregCustomFieldService::translateDefinitions($data->custom_fields) ) ) . ');';
 			$inlineScript .= 'var regTime = "' . esc_js($registrationTime) . '";';
 			$inlineScript .= 'var registrations = jQuery.parseJSON(' . wp_json_encode($registrations) . ');';
 			$inlineScript .= 'var ajaxUrl = "'. admin_url('admin-ajax.php') . '";';
@@ -127,14 +128,17 @@ function seatreg_public_scripts_and_styles() {
 			$inlineScript .= 'var wooCommerceEnabled = "'. esc_js(SeatregWooCommerceService::isUsable($data) ? '1' : '0') . '";';
 			$inlineScript .= 'var payPalCurrencyCode = "'. esc_js($data->paypal_currency_code) . '";';
 			$inlineScript .= 'var receiptEnabled = "'. esc_js( $data->send_approved_booking_email) . '";';
-			$inlineScript .= 'var usingSeats = "'. esc_js( $data->using_seats ) . '";';
+			//Where seatregRoomNouns() and seatregSeatNouns() look first, so the accessors read the same on both sides
+			$inlineScript .= 'window.seatreg = window.seatreg || {};';
+			$inlineScript .= 'window.seatreg.roomNouns = jQuery.parseJSON(' . wp_json_encode( wp_json_encode( SeatregTerminologyService::getRoomNouns($data) ) ) . ');';
+			$inlineScript .= 'window.seatreg.seatNouns = jQuery.parseJSON(' . wp_json_encode( wp_json_encode( SeatregTerminologyService::getSeatNouns($data) ) ) . ');';
 			$inlineScript .= 'var usingCalendar = "'. esc_js( $data->using_calendar ) . '";';
 			$inlineScript .= 'var calendarDates = "'. esc_js( $data->calendar_dates ) . '";';
 			$inlineScript .= 'var activeCalendarDate = "'. esc_js($filterCalendarDate) . '";';
 			$inlineScript .= 'var siteLanguage = "'. esc_js($siteLanguage) . '";';
 			$inlineScript .= 'var controlledScroll = "'. esc_js($data->controlled_scroll) . '";';
 			$inlineScript .= 'var zoomControlsOnTop = "'. esc_js($data->zoom_on_top === '1' ? '1' : '0') . '";';
-			$inlineScript .= 'var customFooterText = "'. esc_js($data->custom_footer_text) . '";';
+			$inlineScript .= 'var customFooterText = ' . wp_json_encode( wp_unslash( (string) $data->custom_footer_text ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';';
 			$inlineScript .= 'var registrationTimeRestrictions = jQuery.parseJSON(' . wp_json_encode($registrationTimeRestrictions) . ');';
 			$inlineScript .= 'var bookingRedirectToStatusPage = "'. esc_js($data->booking_redirect_status_page) . '";';
 			$inlineScript .= 'var requireWPLogin = "'. esc_js($data->require_wp_login) . '";';
@@ -144,11 +148,18 @@ function seatreg_public_scripts_and_styles() {
 			$inlineScript .= 'var automaticBookingConfirmDialog = "' . esc_js($data->automatic_booking_confirm_dialog ? '1' : '0') . '";';
 			$inlineScript .= 'var seatregCouponsEnabled = "' . esc_js($couponsEnabled ? '1' : '0') . '";';
 			$inlineScript .= 'var seatregInitialRoomUuid = "' . esc_js($initialRoomUuid) . '";';
+			$inlineScript .= 'var lockedSeatColorEnabled = "' . esc_js($seatColors['locked'] ? '1' : '0') . '";';
 			$inlineScript .= '} catch(err) {';
 				$inlineScript .= "showErrorView('Data initialization failed');";
 				$inlineScript .= "console.log(err);";
 			$inlineScript .= 
 		$inlineScript .= '}';
+
+		$seatColorStyles = SeatregSeatColorService::getStyles($seatColors);
+
+		if( $seatColorStyles ) {
+			wp_add_inline_style('seatreg-registration-style', $seatColorStyles);
+		}
 
 		if( $data->custom_styles ) {
 			add_action('wp_head', function() use ($data) {
@@ -158,6 +169,7 @@ function seatreg_public_scripts_and_styles() {
 
 		wp_add_inline_script('seatreg-registration', $inlineScript, 'before');
 		wp_localize_script('seatreg-registration', 'WP_Seatreg', array(
+			'registrationCode' => $data->registration_code,
 			'SEATREG_CUSTOM_TEXT_FIELD_MAX_LENGTH' => SEATREG_CUSTOM_TEXT_FIELD_MAX_LENGTH,
 			'plugin_dir_url' => plugin_dir_url( dirname( __FILE__ ) ),
 			'uploads_url' => SEATREG_TEMP_FOLDER_URL,
@@ -180,7 +192,7 @@ function seatreg_public_scripts_and_styles() {
 		wp_enqueue_style('alertify-default', plugins_url('css/alertify.default.css', dirname(__FILE__) ), array(), '1.0.0', 'all');
 		wp_enqueue_script("jquery");
 		wp_enqueue_script('alertify', plugins_url('js/alertify.js', dirname(__FILE__) ), array('jquery'), '1.0.0', true);
-		wp_enqueue_script('seatreg-booking-check', SEATREG_PLUGIN_FOLDER_URL . 'js/seatreg_booking_check.js' , array('jquery'), '1.3.0', true);
+		wp_enqueue_script('seatreg-booking-check', SEATREG_PLUGIN_FOLDER_URL . 'js/seatreg_booking_check.js' , array('jquery'), '1.4.0', true);
 		wp_localize_script('seatreg-booking-check', 'WP_Seatreg', array(
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'successMessage' => __('Receipt sent', 'seatreg'),

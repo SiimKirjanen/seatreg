@@ -90,6 +90,7 @@
 		this.lock = false;
 		this.password = '';
 		this.prefix = '';
+		this.rotation = 0;
 	}
 
 	//Change box values. position and size
@@ -124,6 +125,7 @@
 
 	Box.prototype.changeSeatNr = function(newSeatNr) {
 		this.seat = newSeatNr;
+		reg.needToSave = true;
 	};
 
 	//change color
@@ -172,7 +174,7 @@
 	}
 
 	Box.prototype.calculateInputBoxDimentions = function() {
-		$testingBox = $('<span id="font-size-width-test" style="font-size:'+ this.inputSize +'px">'+ this.input +'</span>');
+		$testingBox = $('<span>').attr('id', 'font-size-width-test').css('font-size', this.inputSize + 'px').text(this.input);
 		$('.seatreg-builder-popup').append($testingBox);
 		var testElementWidth = $('#font-size-width-test').width();
 		var testElementHeight = $('#font-size-width-test').height();
@@ -200,8 +202,16 @@
 		$('.build-area .drag-box[data-id="'+ this.id +'"] .seat-number').text(this.prefix + this.seat);
 	};
 
+	Box.prototype.changeRotation = function(degrees) {
+		this.rotation = ((degrees % 360) + 360) % 360;
+		reg.needToSave = true;
+
+		turnBoxElement($('.build-area .drag-box[data-id="'+ this.id +'"]'), this.rotation);
+	};
+
 	Box.prototype.changePrefix = function(newPrefix) {
 		this.prefix = newPrefix;
+		reg.needToSave = true;
 
 		this.renderSeatNr();
 	}
@@ -308,6 +318,7 @@
 				lock: this.boxes[i].lock,
 				password: this.boxes[i].password,
 				prefix: this.boxes[i].prefix,
+				rotation: this.boxes[i].rotation,
 			});
 		}
 
@@ -353,7 +364,7 @@
 	};
 
 	//add box to room from server data
-	Room.prototype.addBoxS = function(title,posX,posY,sizeX,sizeY,id,color,hoverText,canIRegister,status,boxZIndex, price, type, input, fontColor, inputSize, lock, password, prefix, seatNr) {
+	Room.prototype.addBoxS = function(title,posX,posY,sizeX,sizeY,id,color,hoverText,canIRegister,status,boxZIndex, price, type, input, fontColor, inputSize, lock, password, prefix, seatNr, rotation) {
 		if(canIRegister) {
 			this.roomSeatCounter++;
 		}
@@ -364,6 +375,7 @@
 		box.password = password;
 		box.lock = lock;
 		box.prefix = prefix ? prefix : '';
+		box.rotation = isNumeric(rotation) ? Number(rotation) : 0;
 		this.boxes.push(box);
 		this.boxCounter++;
 		this.setBuildingAreaDimentions();
@@ -525,9 +537,11 @@
 		this.needToChangeStructure = false;
 		this.needToSave = false;  //if user makes changes this will be true. when saved this will be false
 		this.roomNameChange = {};  //if room name got changed. store old and new here
-		this.usingSeats = true; //do we use seats or generic place
 		this.settings = {};
 		this.hasCustomPayments = false; //does registration have custom payments (new ones, not legacy)
+		this.hasSavedLayout = false; //export sends the saved layout, so it needs one to exist
+		this.seatColors = {}; //registration page fill per seat status, only for the statuses that have one
+		this.lastArrangement = null; //repeated turns and spacing changes start from the same positions so rounding does not add up
 	}
 
 	Registration.prototype.clearRegistrationData = function() {
@@ -551,8 +565,55 @@
 		this.needToChangeStructure = false;
 		this.needToSave = false;  //if user makes changes this will be true. when saved this will be false
 		this.roomNameChange = {};  //if room name got changed. store old and new here
+		this.hasSavedLayout = false; //export sends the saved layout, so it needs one to exist
+		this.seatColors = {};
+		this.lastArrangement = null;
+		this.paintSeatColors();
 
 		$('#room-selection-wrapper').empty();
+		clearBuildArea();
+		$('.legends').empty();
+		$('#uploaded-images').empty();
+		$('#activ-room-img-wrap').empty();
+	};
+
+	Registration.prototype.setExportAvailability = function() {
+		$('#export-layout').toggle(this.hasSavedLayout);
+	};
+
+	Registration.prototype.changeSeatColor = function(status, color) {
+		if(color) {
+			this.seatColors[status] = color;
+		}else {
+			delete this.seatColors[status];
+		}
+
+		this.needToSave = true;
+		this.paintSeatColors();
+	};
+
+	//the fills SeatregSeatColorService gives the registration page, on the seats the builder can show in that status
+	Registration.prototype.paintSeatColors = function() {
+		var colors = this.seatColors;
+		var css = '';
+
+		if(colors.pending) {
+			css += seatColorFill('.seatreg-map-builder-page .build-area .can-register[data-status="bron"]', colors.pending) +
+				'.seatreg-map-builder-page .build-area .bron-sign{display:none;}' +
+				seatColorSwatch('.seatreg-map-builder-page .legends .pending-legend-box', colors.pending);
+		}
+
+		if(colors.approved) {
+			css += seatColorFill('.seatreg-map-builder-page .build-area .can-register[data-status="tak"]', colors.approved) +
+				'.seatreg-map-builder-page .build-area .taken-sign{display:none;}' +
+				seatColorSwatch('.seatreg-map-builder-page .legends .approved-legend-box', colors.approved);
+		}
+
+		if(colors.locked) {
+			css += seatColorFill('.seatreg-map-builder-page .build-area .can-register[data-lock="true"]:not([data-status])', colors.locked);
+		}
+
+		$seatColorsPreview.text(css);
 	};
 
 	Registration.prototype.setRoomImage = function(imgLog, size) {
@@ -562,7 +623,7 @@
 		this.rooms[this.currentRoom].backgroundImageHeight = parseInt(dim[1]);
 		$('.room-image').remove();
 
-		var bgImg = $('<img class="room-image" src="' + window.WP_Seatreg.uploads_url + '/room_images/' + seatreg.selectedRegistration  + '/' + imgLog + '" />');
+		var bgImg = $('<img class="room-image" />').attr('src', roomImageUrl(imgLog));
 		$('.build-area').append(bgImg);
 	};
 
@@ -584,11 +645,13 @@
 	};
 
 	Registration.prototype.generatePrevUploadedImgMarkup = function() {
+		$('#uploaded-images').empty();
+
 		if(window.seatreg.uploadedImages && window.seatreg.uploadedImages.length > 0) {
 			window.seatreg.uploadedImages.forEach(function(uploaded) {
 				var $imgWrap = $("<div class='uploaded-image-box'></div");
 				$imgWrap.append("<img src='" + window.WP_Seatreg.uploads_url + "/room_images/" + window.seatreg.selectedRegistration + "/" + uploaded.file + "' class='uploaded-image' />");
-				$imgWrap.append("<span class='add-img-room' data-img='"+ uploaded.file +"' data-size='" + uploaded.size[0] + "," + uploaded.size[1] + "'><span class='glyphicon glyphicon-ok' aria-hidden='true'></span>"+ translator.translate('addToRoomBackground') +"</span>");
+				$imgWrap.append("<span class='add-img-room' data-img='"+ uploaded.file +"' data-size='" + uploaded.size[0] + "," + uploaded.size[1] + "'><span class='glyphicon glyphicon-ok' aria-hidden='true'></span>"+ seatregFormat(seatregAgree(translator.translate('addToRoomBackground'), seatregRoomNouns()), [seatregRoomNouns().singular]) +"</span>");
 				$imgWrap.append("<span class='up-img-rem' data-img='"+ uploaded.file +"'><span class='glyphicon glyphicon-remove' aria-hidden='true'></span> "+ translator.translate('remove') +"</span>");
 
 				$('#uploaded-images').append($imgWrap);
@@ -609,7 +672,7 @@
 
 					if(newHover != '') {
 						this.rooms[this.currentRoom].boxes[index].hoverText = newHover;
-						var newHoverToShow = newHover;
+						var newHoverToShow = hoverTextHtml(newHover);
 
 						if(canRegistraBox) {
 							newHoverToShow = 'ID: ' + this.rooms[this.currentRoom].boxes[index].id + '<br>' + newHoverToShow;
@@ -815,13 +878,13 @@
 				case 0:
 					colorBox.css({
 						'background-color':'yellow',
-					}).addClass('legend-box-circle');
-					textSpan.text(this.using_seats ? translator.translate('pendingSeat') : translator.translate('pendingPlace'));
+					}).addClass('legend-box-circle pending-legend-box');
+					textSpan.text(seatregFormat(seatregAgree(translator.translate('pendingSeat'), seatregSeatNouns()), [seatregSeatNouns().singular]));
 					break;
 
 				case 1:
-					colorBox.css('background-color','red').addClass('legend-box-circle');
-					textSpan.text(this.using_seats ? translator.translate('confirmedSeat') : translator.translate('confirmedPlace'));
+					colorBox.css('background-color','red').addClass('legend-box-circle approved-legend-box');
+					textSpan.text(seatregFormat(seatregAgree(translator.translate('confirmedSeat'), seatregSeatNouns()), [seatregSeatNouns().singular]));
 					break;
 			}
 			$('.legends').append(colorBox,textSpan);
@@ -966,7 +1029,7 @@
 		
 		this.rooms[this.roomLocator] = new Room(
 			this.roomLocator,
-			this.roomLocator + ' ' + translator.translate('room'),
+			this.roomLocator + ' ' + seatregRoomNouns().singular,
 			uuid
 		);
 		$('#active-room').removeAttr('id');
@@ -1021,6 +1084,8 @@
 		this.currentRoom = this.roomLocator;
 		this.rooms[this.currentRoom].order = roomOrder;
 		this.roomLocator++;
+		this.activeBoxArray.length = 0;
+		this.showClickControls();
 		clearBuildArea();
 
 		if(buildSkeleton) {
@@ -1037,7 +1102,7 @@
 		var size = Object.size(this.rooms);
 		
 		if(size == 1) {
-			alert(translator.translate('oneRoomNeeded'));
+			alert(seatregFormat(seatregAgree(translator.translate('oneRoomNeeded'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 		}else if(size > 1) {
 			let roomDeletedLocation = this.currentRoom;
 			delete this.rooms[this.currentRoom];
@@ -1093,12 +1158,17 @@
 				var roomHeight = 0;
 
 				for(var i = 0; i < arrLen; i++) {
-					if(this.rooms[property].boxes[i].width + this.rooms[property].boxes[i].xPosition > roomWidth) {
-						roomWidth = this.rooms[property].boxes[i].width + this.rooms[property].boxes[i].xPosition;
+					var box = this.rooms[property].boxes[i];
+					var outer = turnedSize(Number(box.width), Number(box.height), box.rotation);
+					var right = Number(box.xPosition) + (Number(box.width) + outer.width) / 2;
+					var bottom = Number(box.yPosition) + (Number(box.height) + outer.height) / 2;
+
+					if(right > roomWidth) {
+						roomWidth = Math.ceil(right);
 					}
 
-					if(this.rooms[property].boxes[i].height + this.rooms[property].boxes[i].yPosition > roomHeight) {
-						roomHeight = this.rooms[property].boxes[i].height + this.rooms[property].boxes[i].yPosition;
+					if(bottom > roomHeight) {
+						roomHeight = Math.ceil(bottom);
 					}
 				}
 
@@ -1202,7 +1272,7 @@
 				},
 				buttonFocus: "ok"  
 			});
-			alertify.alert(translator.translate('alreadyInRoom'));
+			alertify.alert(seatregFormat(seatregAgree(translator.translate('alreadyInRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 		}
 	};
 
@@ -1545,7 +1615,7 @@
 		//add fragment to build area. .skeleton-box are in fragment
 		$('.build-area').append(fragment);
 		if(this.rooms[this.currentRoom].backgroundImage !== null) {
-			var bgImg = $('<img class="room-image" src="' + window.WP_Seatreg.uploads_url + '/room_images/'+ seatreg.selectedRegistration + '/' + this.rooms[this.currentRoom].backgroundImage + '" />');
+			var bgImg = $('<img class="room-image" />').attr('src', roomImageUrl(this.rooms[this.currentRoom].backgroundImage));
 			
 			$('.build-area').append(bgImg);
 		}
@@ -1793,15 +1863,20 @@
 					$.powerTip.hide();
 				}
 			}).appendTo('.build-area').each(function(){
+				turnBoxElement($(this), regScope.rooms[regScope.currentRoom].boxes[i].rotation);
+
 				if(regScope.rooms[regScope.currentRoom].boxes[i].canRegister === true) {
-					$(this).addClass('can-register').attr('data-seatnr', regScope.rooms[regScope.currentRoom].boxes[i].seat);
+					$(this).addClass('can-register').attr({
+						'data-seatnr': regScope.rooms[regScope.currentRoom].boxes[i].seat,
+						'data-lock': String(regScope.rooms[regScope.currentRoom].boxes[i].lock)
+					});
 
 					$(this).append($('<div>').addClass('seat-number').text(regScope.rooms[regScope.currentRoom].boxes[i].prefix + regScope.rooms[regScope.currentRoom].boxes[i].seat));
 
 					if(regScope.rooms[regScope.currentRoom].boxes[i].status == 'bronRegister') {
-						$(this).append($('<div>').addClass('bron-sign'));
+						$(this).attr('data-status', 'bron').append($('<div>').addClass('bron-sign'));
 					}else if(regScope.rooms[regScope.currentRoom].boxes[i].status == 'takenRegister') {
-						$(this).addClass('bron-register').append($('<div>').addClass('taken-sign'));
+						$(this).attr('data-status', 'tak').addClass('bron-register').append($('<div>').addClass('taken-sign'));
 					}
 				}else {
 					var $this = $(this);
@@ -1814,7 +1889,7 @@
 						var boxInput = regScope.rooms[regScope.currentRoom].boxes[i].input;
 						var boxInputFontSize = regScope.rooms[regScope.currentRoom].boxes[i].inputSize;
 
-						$this.append('<input class="text-box-input" value="' + boxInput + '" />');
+						$this.append( $('<input>').addClass('text-box-input').val(boxInput) );
 						$this.append('<i class="fa fa-plus text-size-control" data-action="increase" style="display:none"></i>');
 						$this.append('<i class="fa fa-minus text-size-control" data-action="degrease" style="display:none"></i>');
 						$this.find('.text-box-input').css({
@@ -1841,12 +1916,12 @@
 					}
 				}
 				var hoverText = regScope.rooms[regScope.currentRoom].boxes[i].hoverText;
-				
+
 				if(hoverText != 'nohover') {
 					if(canRegisterBox) {
-						$(this).attr('data-powertip', 'ID: ' + regScope.rooms[regScope.currentRoom].boxes[i].id + '<br>' + hoverText).addClass('box-hover');
+						$(this).attr('data-powertip', 'ID: ' + regScope.rooms[regScope.currentRoom].boxes[i].id + '<br>' + hoverTextHtml(hoverText)).addClass('box-hover');
 					}else {
-						$(this).attr('data-powertip', hoverText).addClass('box-hover');
+						$(this).attr('data-powertip', hoverTextHtml(hoverText)).addClass('box-hover');
 					}
 				}else {
 					if(canRegisterBox) {
@@ -1879,7 +1954,13 @@
 			scrollSpeed: 30, 
 			stack: ".drag-box",
 			disabled: disableDrag,
-			start: function(){
+			start: function(event, ui){
+				//jQuery UI places a turned box by its outer corner, so keep the drag where the box really is
+				$(this).data('dragCorrection', {
+					left: parseFloat($(this).css('left')) - ui.position.left,
+					top: parseFloat($(this).css('top')) - ui.position.top
+				});
+
 				if(!regScope.needMultiDrag) {
 					regScope.activeBoxArray.length = 0;  //make sure activebox in empty.
 					regScope.activeBoxArray.push($(this).attr('data-id'));	//this box in now active
@@ -1890,6 +1971,11 @@
 				}	
 			},
 			drag: function(event, ui) {
+				var dragCorrection = $(this).data('dragCorrection');
+
+				ui.position.left = Math.max(0, ui.position.left + dragCorrection.left);
+				ui.position.top = Math.max(0, ui.position.top + dragCorrection.top);
+
 				if(regScope.needMultiDrag) {
 					var currentLoc = $(this).position();
 					var prevLoc = $(this).data('prevLoc');
@@ -1903,9 +1989,8 @@
 
 					multiDragBoxes.each(function(){
 						$this =$(this);
-						var p = $this.position();
-						var l = p.left;
-						var t = p.top;
+						var l = parseFloat($this.css('left'));
+						var t = parseFloat($this.css('top'));
 						
 						if(l + offsetLeft <= 0 || t + offsetTop <= 0) {					        
 							outOfContainer = true;
@@ -1915,9 +2000,8 @@
 					if(!outOfContainer) {
 						multiDragBoxes.each(function(){
 							$this =$(this);
-							var p = $this.position();
-							var l = p.left;
-							var t = p.top;
+							var l = parseFloat($this.css('left'));
+							var t = parseFloat($this.css('top'));
 							$this.css('left', l+offsetLeft);
 							$this.css('top', t+offsetTop);
 						});
@@ -2049,39 +2133,17 @@
 				$('.build-area .ui-selected').addClass('active-box').removeClass('ui-selected');
 
 				var bIndex = regScope.biggestzIndex();
-				var selectedBoxesData = [];
+				var currentRoom = regScope.rooms[regScope.currentRoom];
+				var selectedBoxes = [];
 
 				$('.build-area .active-box').each(function() {
-					selectedBoxesData.push({
-						id: $(this).attr('data-id'),
-						left: parseInt($(this).css('left')),
-						top: parseInt($(this).css('top')),
-					});
+					selectedBoxes.push(currentRoom.findAndReturnBox($(this).attr('data-id')));
 					$(this).css({'zIndex':bIndex});
 				});
 
-				var beforeNewRow = 10;
-				selectedBoxesData.sort(function(a, b) {
-					if( a.top + beforeNewRow < b.top ) {
-						return -1;
-					}
-					if( a.top - beforeNewRow > b.top ) {
-						return 1;
-					}
-					if( a.left < b.left ) {
-						return -1;
-					}
-					if( a.left > b.left ) {
-						return 1;
-					}
-
-					return 0;
-				});
-				
-				var selectedBoxesIds = selectedBoxesData.map(function(box) {
+				regScope.activeBoxArray = sortBoxesInRows(selectedBoxes, 'leftToRight').map(function(box) {
 					return box.id;
 				});
-				regScope.activeBoxArray = selectedBoxesIds;
 
 				if($('.build-area .active-box').length > 1) {
 					$('.build-area .drag-box:not(.text-box)').resizable( "option", "alsoResize", ".active-box:not(.text-box)" );
@@ -2200,7 +2262,7 @@
 						},
 						buttonFocus: "ok"  
 					});
-		       		alertify.alert(translator.translate('allRoomsNeedName'));
+		       		alertify.alert(seatregFormat(seatregAgree(translator.translate('allRoomsNeedName'), seatregRoomNouns()), [seatregRoomNouns().plural]));
 
 		       		return false;
 		       }
@@ -2221,6 +2283,8 @@
 			roomData: []
 		};
 		var allLegendsLength = this.allLegends.length;
+
+		data.global.seatColors = this.seatColors;
 
 		for( var j = 0; j < allLegendsLength; j++) {
 			data.global.legends.push({
@@ -2272,6 +2336,8 @@
 				$('#update-data').find('.save-text').text(translator.translate('save'));
 				if(data._response.type == 'ok') {
 					scope.needToSave = false;
+					scope.hasSavedLayout = true;
+					scope.setExportAvailability();
 
 					//set initialName to title
 					for (var property in scope.rooms) {
@@ -2326,115 +2392,169 @@
 	};
 
 	//SyncData from server
-	Registration.prototype.syncData = function(responseObj) {		
+	Registration.prototype.syncData = function(responseObj) {
+		this.settings = window.seatreg.settings;
+		this.hasCustomPayments = window.seatreg.settings.custom_payments !== '[]' && window.seatreg.settings.custom_payments !== null;
+		this.hasSavedLayout = !$.isEmptyObject(responseObj);
+		this.setExportAvailability();
+
 		if($.isEmptyObject(responseObj)){
-			this.addRoom(false,false,true, generateUUID(), 1);
 			$('#build-area-loading-wrap').remove();
-			$('#room-name-dialog').modal("toggle");
-			this.setBuilderHeight();
-		}else {
-			this.settings = window.seatreg.settings;
-			this.usingSeats = window.seatreg.settings.using_seats === '1';
-			this.hasCustomPayments = window.seatreg.settings.custom_payments !== '[]' && window.seatreg.settings.custom_payments !== null;
+			this.showLayoutStartDialog();
 
-			var roomData = responseObj.roomData;
-			this.regBoxCounter = responseObj.global.boxCounter;
-			var globalLegendsLength = responseObj.global.legends.length;
-	
-			for(var r = 0; r < globalLegendsLength; r++) {
-				this.syncAllLegends(responseObj.global.legends[r].text, responseObj.global.legends[r].color);
-			}
-
-			for (var property in roomData) {
-			    if (roomData.hasOwnProperty(property)) {
-					let roomOrder = null;
-
-					if(roomData[property]['room'].order) {
-						roomOrder = roomData[property]['room'].order;
-					}else {
-						//If room order not provided
-						roomOrder = parseInt(property, 10) + 1;
-					}
-
-			    	this.addRoom(true, false, false, roomData[property]['room'].uuid, roomOrder);
-			    	this.rooms[this.currentRoom].title = roomData[property]['room'].name;
-			    	this.rooms[this.currentRoom].initialName = roomData[property]['room'].name;
-					this.rooms[this.currentRoom].description = roomData[property]['room'].description;
-					var roomBackgroundImage = roomData[property]['room'].backgroundImage;
-			    	if(typeof roomBackgroundImage !== 'undefined' && roomBackgroundImage !== null) {
-			    		this.rooms[this.currentRoom].backgroundImage = roomBackgroundImage;
-			    	}
-			    		
-			    	//update skeleton
-			    	var skeleton = roomData[property]['skeleton'];
-			    	this.rooms[this.currentRoom].skeleton.changeSkeleton(
-						skeleton.width, 
-						skeleton.height, 
-						skeleton.countX, 
-						skeleton.countY, 
-						skeleton.marginX, 
-						skeleton.marginY, 
-						skeleton.buildGrid
-					);
-					var roomLegends = roomData[property]['room'].legends;
-			    	var roomLegendsLength = roomData[property]['room'].legends.length;
-
-			    	for(var k = 0; k < roomLegendsLength; k++) {
-			    		this.rooms[this.currentRoom].legends.push(new Legend(roomLegends[k].text, roomLegends[k].color));
-			    	}
-
-					$('#room-selection-wrapper .room-selection[data-room-location="'+ reg.currentRoom +'"] .room-title').text(reg.rooms[reg.currentRoom].title);
-			    	var arr = roomData[property]['boxes'];
-			    	var arrLength = arr.length;
-
-			    	for(var i = 0; i < arrLength; i++) {  //adding boxes
-			    		var canReg = arr[i].canRegister;
-
-			    		if(canReg == 'true') {
-			    			canReg = true;
-			    		}else if(canReg == 'false'){
-			    			canReg = false;
-			    		}
-			    		this.rooms[this.currentRoom].addBoxS(
-							arr[i].legend,
-							arr[i].xPosition,
-							arr[i].yPosition, 
-							arr[i].width, 
-							arr[i].height, 
-							arr[i].id, 
-							arr[i].color, 
-							arr[i].hoverText.replace(/\^/g,'<br>'), 
-							canReg, 
-							arr[i].status, 
-							arr[i].zIndex,
-							arr[i].price,
-							arr[i].type,
-							arr[i].input,
-							arr[i].fontColor,
-							arr[i].inputSize,
-							arr[i].lock,
-							arr[i].password,
-							arr[i].prefix,
-							arr[i].seat
-						);
-			    	}
-			    }
-			}
-			
-			if(window.seatreg.bookings.length > 0) {
-				this.syncBoxStatuses(window.seatreg.bookings);
-			}
-			
-			this.generatePrevUploadedImgMarkup();
-			this.setBuilderHeight();
-			this.reorderRoomsSelection();
-			this.updateRoomsSelectionReorderMarkup();
-
-			var roomElem = $('#room-selection-wrapper .room-selection').first();
-			this.changeRoom(roomElem.attr('data-room-location'), roomElem, true, false);
-
-			$('#build-area-loading-wrap').remove();
+			return;
 		}
+
+		this.loadLayout(responseObj);
+	};
+
+	Registration.prototype.startFromScratch = function() {
+		this.addRoom(false,false,true, generateUUID(), 1);
+		$('#room-name-dialog').modal("toggle");
+		this.setBuilderHeight();
+	};
+
+	Registration.prototype.loadLayout = function(responseObj) {
+		var roomData = responseObj.roomData;
+		this.regBoxCounter = responseObj.global.boxCounter;
+		var globalLegendsLength = responseObj.global.legends.length;
+
+		for(var r = 0; r < globalLegendsLength; r++) {
+			this.syncAllLegends(responseObj.global.legends[r].text, responseObj.global.legends[r].color);
+		}
+
+		this.seatColors = usableSeatColors(responseObj.global.seatColors);
+		this.paintSeatColors();
+
+		for (var property in roomData) {
+		    if (roomData.hasOwnProperty(property)) {
+				let roomOrder = null;
+
+				if(roomData[property]['room'].order) {
+					roomOrder = roomData[property]['room'].order;
+				}else {
+					//If room order not provided
+					roomOrder = parseInt(property, 10) + 1;
+				}
+
+		    	this.addRoom(true, false, false, roomData[property]['room'].uuid, roomOrder);
+		    	this.rooms[this.currentRoom].title = roomData[property]['room'].name;
+		    	this.rooms[this.currentRoom].initialName = roomData[property]['room'].name;
+				this.rooms[this.currentRoom].description = roomData[property]['room'].description;
+				var roomBackgroundImage = roomData[property]['room'].backgroundImage;
+		    	if(typeof roomBackgroundImage !== 'undefined' && roomBackgroundImage !== null) {
+		    		this.rooms[this.currentRoom].backgroundImage = roomBackgroundImage;
+		    	}
+		    		
+		    	//update skeleton
+		    	var skeleton = roomData[property]['skeleton'];
+		    	this.rooms[this.currentRoom].skeleton.changeSkeleton(
+					skeleton.width, 
+					skeleton.height, 
+					skeleton.countX, 
+					skeleton.countY, 
+					skeleton.marginX, 
+					skeleton.marginY, 
+					skeleton.buildGrid
+				);
+				var roomLegends = roomData[property]['room'].legends;
+		    	var roomLegendsLength = roomData[property]['room'].legends.length;
+
+		    	for(var k = 0; k < roomLegendsLength; k++) {
+		    		this.rooms[this.currentRoom].legends.push(new Legend(roomLegends[k].text, roomLegends[k].color));
+		    	}
+
+				$('#room-selection-wrapper .room-selection[data-room-location="'+ reg.currentRoom +'"] .room-title').text(reg.rooms[reg.currentRoom].title);
+		    	var arr = roomData[property]['boxes'];
+		    	var arrLength = arr.length;
+
+		    	for(var i = 0; i < arrLength; i++) {  //adding boxes
+		    		var canReg = arr[i].canRegister;
+
+		    		if(canReg == 'true') {
+		    			canReg = true;
+		    		}else if(canReg == 'false'){
+		    			canReg = false;
+		    		}
+		    		this.rooms[this.currentRoom].addBoxS(
+						arr[i].legend,
+						arr[i].xPosition,
+						arr[i].yPosition, 
+						arr[i].width, 
+						arr[i].height, 
+						arr[i].id, 
+						arr[i].color, 
+						arr[i].hoverText.replace(/\^/g,'<br>'), 
+						canReg, 
+						arr[i].status, 
+						arr[i].zIndex,
+						arr[i].price,
+						arr[i].type,
+						arr[i].input,
+						arr[i].fontColor,
+						arr[i].inputSize,
+						arr[i].lock,
+						arr[i].password,
+						arr[i].prefix,
+						arr[i].seat,
+						arr[i].rotation
+					);
+		    	}
+		    }
+		}
+		
+		if(window.seatreg.bookings.length > 0) {
+			this.syncBoxStatuses(window.seatreg.bookings);
+		}
+		
+		this.generatePrevUploadedImgMarkup();
+		this.setBuilderHeight();
+		this.reorderRoomsSelection();
+		this.updateRoomsSelectionReorderMarkup();
+
+		var roomElem = $('#room-selection-wrapper .room-selection').first();
+		this.changeRoom(roomElem.attr('data-room-location'), roomElem, true, false);
+
+		$('#build-area-loading-wrap').remove();
+	};
+
+	//load a layout that came from elsewhere. Stays unsaved until the user presses Save
+	Registration.prototype.importLayout = function(layout, warnings) {
+		var scope = this;
+
+		showBuildAreaLoading();
+
+		//a large layout renders synchronously, so let the loader paint first
+		setTimeout(function() {
+			scope.clearRegistrationData();
+
+			//a layout that fails halfway through leaves no usable rooms behind
+			try {
+				scope.loadLayout(layout);
+			} catch(e) {
+				$('#build-area-loading-wrap').remove();
+				scope.clearRegistrationData();
+				scope.startFromScratch();
+				alertify.error(translator.translate('layoutImportFailed'));
+
+				return;
+			}
+
+			scope.regBoxCounter = Math.max(scope.regBoxCounter, highestBoxNumber(layout) + 1);
+			scope.needToSave = true;
+
+			alertify.success(translator.translate('layoutImported'));
+
+			if(warnings.length > 0) {
+				alertify.set({
+					labels: {
+						ok: translator.translate('ok')
+					},
+					buttonFocus: "ok"
+				});
+				alertify.alert(warnings.join('<br>'));
+			}
+		}, 50);
 	};
 
 	//check if legend not exist add new legend
@@ -2534,6 +2654,62 @@
 		}
 	};
 
+	Registration.prototype.arrangeActiveBoxes = function(degreesChange, scaleChange, boxDegreesChange) {
+		var currentRoom = this.rooms[this.currentRoom];
+		var boxes = this.activeBoxArray.map(function(id) {
+			return currentRoom.findAndReturnBox(id);
+		});
+		var arrangement = this.lastArrangement;
+		var arrangementContinues = arrangement !== null &&
+			arrangement.boxes.length === boxes.length &&
+			boxes.every(function(box, i) {
+				return box === arrangement.boxes[i] &&
+					box.xPosition === arrangement.positions[i].x &&
+					box.yPosition === arrangement.positions[i].y;
+			});
+
+		if(!arrangementContinues) {
+			arrangement = {
+				boxes: boxes,
+				startPositions: boxes.map(function(box) {
+					return {x: Number(box.xPosition), y: Number(box.yPosition)};
+				}),
+				startRotations: boxes.map(function(box) {
+					return box.rotation;
+				}),
+				degrees: 0,
+				boxDegrees: 0,
+				scale: 1
+			};
+		}
+
+		if(arrangement.scale + scaleChange <= 0) {
+			return;
+		}
+
+		arrangement.degrees += degreesChange;
+		arrangement.scale += scaleChange;
+		arrangement.boxDegrees += boxDegreesChange;
+
+		var rotations = arrangement.startRotations.map(function(rotation) {
+			return rotation + arrangement.boxDegrees;
+		});
+
+		arrangement.positions = arrangedPositions(boxes, arrangement.startPositions, arrangement.degrees, arrangement.scale, rotations);
+
+		boxes.forEach(function(box, i) {
+			box.changeRotation(rotations[i]);
+			box.changePosition(arrangement.positions[i].x, arrangement.positions[i].y);
+			$('.build-area .drag-box[data-id="' + box.id + '"]').css({
+				left: arrangement.positions[i].x,
+				top: arrangement.positions[i].y
+			});
+		});
+
+		this.lastArrangement = arrangement;
+		currentRoom.setBuildingAreaDimentions();
+	};
+
 	Registration.prototype.showClickControls = function() {
 		if(this.activeBoxArray.length > 0) {
 			$('#build-section-click-controls').css({'display': 'inline-block'});
@@ -2572,6 +2748,53 @@
 		*------Create Registrstion object
 	*/
 
+	//where a status color starts when it is ticked. Pending and approved match the status dots
+	var SEAT_COLOR_DEFAULTS = {
+		pending: '#ffff00',
+		approved: '#ff0000',
+		selected: '#2196f3',
+		locked: '#9e9e9e'
+	};
+	var $seatColorsPreview = $('<style>').attr('id', 'seat-colors-preview').appendTo('head');
+
+	//an imported file is not ours, so only the statuses and hex colors the server accepts get through
+	function usableSeatColors(seatColors) {
+		var colors = {};
+
+		if(!isPlainObject(seatColors)) {
+			return colors;
+		}
+
+		Object.keys(SEAT_COLOR_DEFAULTS).forEach(function(status) {
+			if(typeof seatColors[status] === 'string' && /^#([0-9a-f]{3}){1,2}$/i.test(seatColors[status])) {
+				colors[status] = seatColors[status];
+			}
+		});
+
+		return colors;
+	}
+
+	//mirrors SeatregSeatColorService::fill(), with the seat number kept readable on the fill
+	function seatColorFill(selector, color) {
+		var hex = color.slice(1);
+
+		if(hex.length === 3) {
+			hex = hex.replace(/./g, '$&$&');
+		}
+
+		var luminance = [0.2126, 0.7152, 0.0722].reduce(function(sum, weight, i) {
+			var value = parseInt(hex.substr(i * 2, 2), 16) / 255;
+
+			return sum + weight * (value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4));
+		}, 0);
+
+		return selector + '{background-color:' + color + ' !important;color:' + (luminance > 0.179 ? '#000' : '#fff') + ';}';
+	}
+
+	function seatColorSwatch(selector, color) {
+		return selector + '{background-color:' + color + ' !important;border-radius:0;}';
+	}
+
 	var reg = new Registration();
 	window.seatreg.builder = reg;
 
@@ -2590,6 +2813,240 @@
 			var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
 			return v.toString(16);
 		}) + new Date().valueOf();
+	}
+
+	var LAYOUT_EXPORT_VERSION = window.WP_Seatreg.SEATREG_LAYOUT_EXPORT_VERSION;
+	//mirrors SEATREG_ROOM_DESCRIPTION_REGEX, which the server enforces on save
+	var ROOM_DESCRIPTION_REGEX = /^[\p{L}\p{N}\s\r\n.,-]+$/u;
+
+	function showBuildAreaLoading() {
+		var loadingImg = $('<img>', {
+			"src": window.WP_Seatreg.plugin_dir_url + "img/loading.png",
+			"id": "loading-img"
+		});
+		var imgWrap = $('<div>', {
+			"id": "build-area-loading-wrap"
+		}).append(loadingImg, "<span class='loading-text'>"+ translator.translate('loading') +"</span>");
+
+		$('#build-section').append(imgWrap);
+	}
+
+	//new boxes are named after this counter, so it has to clear every id the layout already uses
+	function highestBoxNumber(layout) {
+		var highest = 0;
+
+		layout.roomData.forEach(function(roomData) {
+			if( !Array.isArray(roomData.boxes) ) {
+				return;
+			}
+
+			roomData.boxes.forEach(function(box) {
+				var number = parseInt(String(box.id).replace('b', ''), 10);
+
+				if( !isNaN(number) && number > highest ) {
+					highest = number;
+				}
+			});
+		});
+
+		return highest;
+	}
+
+	//boxes whose tops are within half a box height of each other count as one row
+	function sortBoxesInRows(boxes, direction) {
+		return boxes.slice().sort(function(a, b) {
+			if( Math.abs(a.yPosition - b.yPosition) > Math.min(a.height, b.height) / 2 ) {
+				return a.yPosition - b.yPosition;
+			}
+
+			return direction === 'rightToLeft' ? b.xPosition - a.xPosition : a.xPosition - b.xPosition;
+		});
+	}
+
+	function turnedSize(width, height, degrees) {
+		var turn = degrees * Math.PI / 180;
+
+		return {
+			width: width * Math.abs(Math.cos(turn)) + height * Math.abs(Math.sin(turn)),
+			height: width * Math.abs(Math.sin(turn)) + height * Math.abs(Math.cos(turn))
+		};
+	}
+
+	function turnBoxElement($box, degrees) {
+		$box.toggleClass('turned-box', degrees !== 0).css('--box-turn', degrees + 'deg');
+	}
+
+	//turns and scales the box centres around the middle of the group, and keeps every box inside the room
+	function arrangedPositions(boxes, startPositions, degrees, scale, rotations) {
+		var widths = boxes.map(function(box) { return Number(box.width); });
+		var heights = boxes.map(function(box) { return Number(box.height); });
+		var left = Math.min.apply(null, startPositions.map(function(position) { return position.x; }));
+		var top = Math.min.apply(null, startPositions.map(function(position) { return position.y; }));
+		var right = Math.max.apply(null, startPositions.map(function(position, i) { return position.x + widths[i]; }));
+		var bottom = Math.max.apply(null, startPositions.map(function(position, i) { return position.y + heights[i]; }));
+		var pivotX = (left + right) / 2;
+		var pivotY = (top + bottom) / 2;
+		var radians = degrees * Math.PI / 180;
+		var cos = Math.cos(radians);
+		var sin = Math.sin(radians);
+
+		var positions = startPositions.map(function(position, i) {
+			var fromPivotX = (position.x + widths[i] / 2 - pivotX) * scale;
+			var fromPivotY = (position.y + heights[i] / 2 - pivotY) * scale;
+
+			return {
+				x: Math.round(pivotX + fromPivotX * cos - fromPivotY * sin - widths[i] / 2),
+				y: Math.round(pivotY + fromPivotX * sin + fromPivotY * cos - heights[i] / 2)
+			};
+		});
+		var outerEdges = positions.map(function(position, i) {
+			var outer = turnedSize(widths[i], heights[i], rotations[i]);
+
+			return {
+				left: Math.min(position.x, position.x + (widths[i] - outer.width) / 2),
+				top: Math.min(position.y, position.y + (heights[i] - outer.height) / 2)
+			};
+		});
+		var overflowLeft = Math.ceil(Math.max(0, -Math.min.apply(null, outerEdges.map(function(edge) { return edge.left; }))));
+		var overflowTop = Math.ceil(Math.max(0, -Math.min.apply(null, outerEdges.map(function(edge) { return edge.top; }))));
+
+		return positions.map(function(position) {
+			return {x: position.x + overflowLeft, y: position.y + overflowTop};
+		});
+	}
+
+	//the builder concatenates several of these into markup, and an imported file is not ours
+	function escapeAngleBrackets(value) {
+		return typeof value === 'string' ? value.replace(/</g, '&lt;').replace(/>/g, '&gt;') : value;
+	}
+
+	function roomImageUrl(fileName) {
+		return window.WP_Seatreg.uploads_url + '/room_images/' + seatreg.selectedRegistration + '/' + fileName;
+	}
+
+	function hoverTextHtml(hoverText) {
+		return escapeAngleBrackets(hoverText).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+	}
+
+	function isPlainObject(value) {
+		return typeof value === 'object' && value !== null && !Array.isArray(value);
+	}
+
+	//loadLayout reads these off every entry, so an entry without them throws mid-render
+	function legendIsUsable(legend) {
+		return isPlainObject(legend) && typeof legend.text === 'string';
+	}
+
+	//the lock and price dialogs show these and the save sends them back, so a number has to be one
+	function isNumeric(value) {
+		return typeof value === 'number' ?
+			isFinite(value) :
+			typeof value === 'string' && value.trim() !== '' && isFinite(Number(value));
+	}
+
+	function priceIsUsable(price) {
+		if( isNumeric(price) || price === null || typeof price === 'undefined' ) {
+			return true;
+		}
+
+		return Array.isArray(price) && price.every(function(entry) {
+			return isPlainObject(entry) && isNumeric(entry.price) && typeof entry.description === 'string';
+		});
+	}
+
+	function boxIsUsable(box) {
+		return isPlainObject(box) &&
+			typeof box.id === 'string' &&
+			typeof box.hoverText === 'string' &&
+			isNumeric(box.seat) &&
+			(typeof box.password === 'string' || box.password === null || typeof box.password === 'undefined') &&
+			priceIsUsable(box.price);
+	}
+
+	//rooms whose description the server would reject, so the user hears it now and not at save time
+	function roomsWithInvalidDescription(layout) {
+		return layout.roomData.filter(function(roomData) {
+			var description = roomData.room ? roomData.room.description : '';
+
+			return typeof description === 'string' && description !== '' && !ROOM_DESCRIPTION_REGEX.test(description);
+		}).map(function(roomData) {
+			return escapeAngleBrackets(roomData.room.name);
+		});
+	}
+
+	/*
+		Read a layout export file. Checks only what loading the layout dereferences - the layout
+		is validated in full on the server when the user saves it.
+	*/
+	function parseLayoutExportFile(text) {
+		var file;
+
+		try {
+			file = JSON.parse(text);
+		} catch(e) {
+			return { error: translator.translate('invalidLayoutFile') };
+		}
+
+		if( !isPlainObject(file) || typeof file.seatregLayoutExport !== 'number' ) {
+			return { error: translator.translate('invalidLayoutFile') };
+		}
+
+		if( file.seatregLayoutExport > LAYOUT_EXPORT_VERSION ) {
+			return { error: translator.translate('layoutFileFromNewerVersion') };
+		}
+
+		var layout = file.layout;
+
+		if( !isPlainObject(layout) || !isPlainObject(layout.global) || !Array.isArray(layout.roomData) || layout.roomData.length === 0 ) {
+			return { error: translator.translate('invalidLayoutFile') };
+		}
+
+		if( typeof layout.global.boxCounter !== 'number' || !Array.isArray(layout.global.legends) || !layout.global.legends.every(legendIsUsable) ) {
+			return { error: translator.translate('invalidLayoutFile') };
+		}
+
+		var roomsAreUsable = layout.roomData.every(function(roomData) {
+			return isPlainObject(roomData) &&
+				isPlainObject(roomData.skeleton) &&
+				isPlainObject(roomData.room) &&
+				typeof roomData.room.name === 'string' &&
+				Array.isArray(roomData.room.legends) &&
+				roomData.room.legends.every(legendIsUsable) &&
+				Array.isArray(roomData.boxes) &&
+				roomData.boxes.every(boxIsUsable);
+		});
+
+		if( !roomsAreUsable ) {
+			return { error: translator.translate('invalidLayoutFile') };
+		}
+
+		layout.roomData.forEach(function(roomData) {
+			//the file carries no image bytes, so a name in it points at nothing here
+			roomData.room.backgroundImage = null;
+			roomData.room.name = escapeAngleBrackets(roomData.room.name);
+			roomData.room.text = escapeAngleBrackets(roomData.room.text);
+			roomData.room.description = escapeAngleBrackets(roomData.room.description);
+
+			roomData.boxes.forEach(function(box) {
+				box.id = escapeAngleBrackets(box.id);
+				box.hoverText = escapeAngleBrackets(box.hoverText);
+				box.legend = escapeAngleBrackets(box.legend);
+				box.seat = Number(box.seat);
+				box.rotation = isNumeric(box.rotation) ? Number(box.rotation) : 0;
+				box.password = typeof box.password === 'string' ? box.password : '';
+
+				if( Array.isArray(box.price) ) {
+					box.price.forEach(function(entry) {
+						entry.price = Number(entry.price);
+						entry.uuid = typeof entry.uuid === 'string' ? entry.uuid : generateUUID();
+					});
+				}else {
+					box.price = isNumeric(box.price) ? Number(box.price) : 0;
+				}
+			});
+		});
+
+		return { layout: layout };
 	}
 
 	/*
@@ -2649,14 +3106,17 @@
 		$('#seat-numbering-dialog .alert').addClass('d-none');
 		$('#seat-numbering-wrap').removeClass('d-none');
 
-		if(!selectedSeats.length) {
-			$('#seat-nr-change-no-selection').removeClass('d-none');
-			$('#seat-numbering-wrap').addClass('d-none');
-		}else {
-			if(hasStatusSeat) {
-				$('#seat-nr-change-warning').removeClass('d-none');
-			}
+		if(hasStatusSeat) {
+			$('#seat-nr-change-warning').removeClass('d-none');
+		}
 
+		if(!selectedSeats.length) {
+			$('#seat-numbering-wrap').addClass('d-none');
+
+			if(!hasStatusSeat) {
+				$('#seat-nr-change-no-selection').removeClass('d-none');
+			}
+		}else {
 			$('#set-seat-prefix').off('click').on('click', function() {
 				selectedSeats.forEach(function(seat) {
 					var box = currentRoom.findAndReturnBox(seat.id);
@@ -2665,14 +3125,17 @@
 				});
 			})
 			$('#reorder-seats').off('click').on('click', function() {
-				var startReorderFrom = $('#seat-reorder').val();
+				var seatNr = parseInt($('#seat-reorder').val(), 10);
 
-				selectedSeats.forEach(function(seat) {
-					var box = currentRoom.findAndReturnBox(seat.id);
+				if(isNaN(seatNr)) {
+					$('#seat-reorder').trigger('focus');
+					return;
+				}
 
-					box.changeSeatNr(startReorderFrom);
+				sortBoxesInRows(selectedSeats, $('#seat-reorder-direction').val()).forEach(function(box) {
+					box.changeSeatNr(seatNr);
 					box.renderSeatNr();
-					startReorderFrom++;
+					seatNr++;
 				});
 			});
 		}
@@ -2696,7 +3159,7 @@
 			$('.set-password-wrap').addClass('d-none');
 			$('#set-seat-locks').addClass('d-none');
 			$lockWrap.append(
-				'<div class="alert alert-primary">'+ translator.translate('noSeatsSelected') +'</div>'
+				'<div class="alert alert-primary">'+ seatregFormat(seatregAgree(translator.translate('noSeatsSelected'), seatregSeatNouns()), [seatregSeatNouns().plural]) +'</div>'
 			);
 		}else if(selectedBoxes.length == 1) {
 			$('.set-password-wrap').addClass('d-none');
@@ -2709,22 +3172,31 @@
 		selectedBoxes.forEach(function(box) {
 			if(box.canRegister) {
 				var boxLocation = currentRoom.findBox(box.id);
+				var $lockLabel = $('<label>')
+					.text(seatregFormat(translator.translate('lockSeat'), [seatregSeatNouns().singular]))
+					.append( $('<input>').attr('type', 'checkbox').prop('checked', box.lock === true) );
+				var $passwordLabel = $('<label>')
+					.text(translator.translate('setPassword'))
+					.append( $('<input>').attr('type', 'text').val(box.password) );
 
 				$lockWrap.append(
-					'<div class="lock-item" data-box-location="' + boxLocation + '">' + 
-						'<div class="lock-item-seat">'  + box.seat  + '</div>' +
-						'<label>' + translator.translate('lockSeat') +
-							'<input type="checkbox" ' + (box.lock ? "checked" : "") + ' />' + 
-						'</label>' +
-						'<label>' + translator.translate('setPassword') + 
-							'<input type="text" value="' + box.password + '" />' + 
-						'</label>' + 
-					'</div>'
+					$('<div>').addClass('lock-item').attr('data-box-location', boxLocation).append(
+						$('<div>').addClass('lock-item-seat').text(box.seat),
+						$lockLabel,
+						$passwordLabel
+					)
 				);
 			}
 		});
 
 	});
+
+	function createPriceInput(value, inputEnabled) {
+		return $('<input>')
+			.addClass('price-input')
+			.attr({ type: 'number', min: '0', oninput: 'this.value = Math.abs(this.value)', value: value })
+			.prop('disabled', !inputEnabled);
+	}
 
 	$('#price-dialog').on('show.bs.modal', function() {
 		var $pricingWrap = $('#selected-seats-for-pricing');
@@ -2748,7 +3220,7 @@
 			$('.set-price-wrap').addClass('d-none');
 			$('#set-prices').addClass('d-none');
 			$pricingWrap.append(
-				'<div class="alert alert-primary">'+ translator.translate('noSeatsSelected') +'</div>'
+				'<div class="alert alert-primary">'+ seatregFormat(seatregAgree(translator.translate('noSeatsSelected'), seatregSeatNouns()), [seatregSeatNouns().plural]) +'</div>'
 			);
 		}else if(selectedBoxes.length == 1) {
 			$('.set-price-wrap').addClass('d-none');
@@ -2761,27 +3233,40 @@
 				var boxLocation = currentRoom.findBox(box.id);
 				var hasMultiPrice = Array.isArray(box.price);
 				var inputEnabled = box.status === 'noStatus';
+				var $prices = $('<div>').addClass('prices');
 
 				$pricingWrap.append(
-					'<div class="price-item" data-box-location="' + boxLocation + '">' + 
-						'<div class="price-item-seat">NR: '  + box.seat  + '</div>' +
-						'<div class="prices"></div>' +
-						(inputEnabled ? '<div class="price-controls"><i class="fa fa-plus add-price" aria-hidden="true" title="Add price"></i></div>' : '<div class="alert alert-info">Occupied seat price cant be changed</div>') +
-					'</div>'
+					$('<div>').addClass('price-item').attr('data-box-location', boxLocation).append(
+						$('<div>').addClass('price-item-seat').text('NR: ' + box.seat),
+						$prices,
+						inputEnabled ?
+							$('<div>').addClass('price-controls').append(
+								$('<i>').addClass('fa fa-plus add-price').attr({ 'aria-hidden': 'true', 'title': 'Add price' })
+							) :
+							$('<div>').addClass('alert alert-info').text('Occupied seat price cant be changed')
+					)
 				);
 
 				if(hasMultiPrice) {
 					box.price.forEach(function(price) {
-						$pricingWrap.find('.price-item[data-box-location="'+ boxLocation +'"] .prices').append('<div class="input-wrap multi-input" data-price-uuid="' + price.uuid + '">' +
-							'<input type="number" class="price-input" min="0"' + (!inputEnabled ? " disabled ": " ") + 'oninput="this.value = Math.abs(this.value)" value="' + price.price + '" />' + 
-							'<input type="text" class="text-input" placeholder="Description"' + (!inputEnabled ? " disabled ": " ") + 'value="' + price.description + '" />' + 
-							(inputEnabled ? '<i class="fa fa-trash remove-price" aria-hidden="true"></i>': '') +
-						'</div>');
+						var $inputWrap = $('<div>').addClass('input-wrap multi-input').attr('data-price-uuid', price.uuid).append(
+							createPriceInput(price.price, inputEnabled),
+							$('<input>').attr({ type: 'text', placeholder: 'Description' })
+								.addClass('text-input')
+								.prop('disabled', !inputEnabled)
+								.val(price.description)
+						);
+
+						if(inputEnabled) {
+							$inputWrap.append( $('<i>').addClass('fa fa-trash remove-price').attr('aria-hidden', 'true') );
+						}
+
+						$prices.append($inputWrap);
 					});
 				}else {
-					$pricingWrap.find('.price-item[data-box-location="'+ boxLocation +'"] .prices').append('<div class="input-wrap">' +
-						'<input type="number" class="price-input" min="0"' + (!inputEnabled ? " disabled ": " ") + 'oninput="this.value = Math.abs(this.value)" value="' + box.price + '" />' + 
-					'</div>');
+					$prices.append(
+						$('<div>').addClass('input-wrap').append( createPriceInput(box.price, inputEnabled) )
+					);
 				}
 			}
 		});
@@ -2842,7 +3327,7 @@
 				return false;
 			}
 		});
-		
+
 		if(!valid) {
 			return false;
 		}
@@ -2888,12 +3373,31 @@
 
 			box.changePassword(password);
 			box.changeLock(locked);
+			$('.build-area .drag-box[data-id="' + box.id + '"]').attr('data-lock', String(locked));
 			reg.needToSave = true;
 		});
 
 		if(reg.activeBoxArray.length) {
 			alertify.success(translator.translate('changesApplied'));
 		}
+	});
+
+	$('#seat-colors-dialog').on('show.bs.modal', function() {
+		$(this).find('.seat-color-input').each(function() {
+			var status = $(this).data('status');
+			var color = reg.seatColors[status];
+
+			$(this).val(color || SEAT_COLOR_DEFAULTS[status]).prop('disabled', !color);
+			$('#seat-colors-dialog .seat-color-toggle[data-status="' + status + '"]').prop('checked', !!color);
+		});
+	}).on('change', '.seat-color-toggle', function() {
+		var status = $(this).data('status');
+		var $input = $('#seat-colors-dialog .seat-color-input[data-status="' + status + '"]');
+
+		$input.prop('disabled', !this.checked);
+		reg.changeSeatColor(status, this.checked ? $input.val() : null);
+	}).on('input', '.seat-color-input', function() {
+		reg.changeSeatColor($(this).data('status'), $(this).val());
 	});
 
     $('#legend-dialog').dialog({
@@ -3391,7 +3895,7 @@
 				buttonFocus: "cancel"  
 			});
 
-			alertify.confirm(translator.translate('deleteRoom_') + reg.rooms[reg.currentRoom].title + " ?", function (e) {
+			alertify.confirm(seatregFormat(seatregAgree(translator.translate('deleteRoomConfirm'), seatregRoomNouns()), [seatregRoomNouns().singular, reg.rooms[reg.currentRoom].title]), function (e) {
 			    if (e) {
 			        reg.deleteCurrentRoom();
 			    }
@@ -3406,7 +3910,7 @@
 				buttonFocus: "ok"  
 			});
 
-			alertify.alert(translator.translate('cantDelRoom_') +'<span class="bold-text">' + reg.rooms[reg.currentRoom].title + '</span>' + translator.translate('_cantDelRoomBecause'));
+			alertify.alert(seatregFormat(seatregAgree(translator.translate('cantDeleteRoom'), seatregRoomNouns()), [seatregRoomNouns().singular, '<span class="bold-text">' + reg.rooms[reg.currentRoom].title + '</span>']));
 		}
 	});
 
@@ -3421,6 +3925,36 @@
 		}
 
 		$(this).blur().prop('disabled', false);
+	});
+
+	function submitLayoutExport() {
+		var $form = $('#export-layout-form');
+
+		$form.find('[name="registration-code"]').val(window.seatreg.selectedRegistration);
+		$form.submit();
+	}
+
+	$('#export-layout').on('click', function() {
+		//the file comes from the server, so it holds the last save and not what is on screen
+		if(reg.needToSave) {
+			alertify.set({
+				labels: {
+					ok: translator.translate('ok'),
+					cancel: translator.translate('cancel')
+				},
+				buttonFocus: "cancel"
+			});
+
+			alertify.confirm(translator.translate('exportUnsavedChanges'), function(e) {
+				if(e) {
+					submitLayoutExport();
+				}
+			});
+
+			return;
+		}
+
+		submitLayoutExport();
 	});
 
 	$('#box-hover-submit').on('click', function() {
@@ -3524,7 +4058,7 @@
 	$('#room-dialog-ok').on('click', function() {
 		if($('#room-name-dialog-input').val() == '') {
 			$('#room-name-dialog-input').focus();
-			$('.room-name-error').text(translator.translate('roomNameMissing')).css('display','block');
+			$('.room-name-error').text(seatregFormat(translator.translate('roomNameMissing'), [seatregRoomNouns().singularUpper])).css('display','block');
 		}else {
 			if(!reg.roomNameExists($('#room-name-dialog-input').val())) {
 				var oldRoomName = reg.rooms[reg.currentRoom].title;
@@ -3538,19 +4072,19 @@
 
 					reg.roomNameChange[initName] = newRoom;
 
-					alertify.success(translator.translate('roomNameChanged'));
+					alertify.success(seatregFormat(translator.translate('roomNameChanged'), [seatregRoomNouns().singularUpper]));
 				}else {
 					if(reg.rooms[reg.currentRoom].initialName == "") {
 						reg.rooms[reg.currentRoom].initialName = reg.rooms[reg.currentRoom].title;
 					}
-					alertify.success(translator.translate('roomNameSet'));
+					alertify.success(seatregFormat(seatregAgree(translator.translate('roomNameSet'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 				}
 				
 				$('#room-name-dialog').modal('toggle');
 				reg.needToSave = true;
 				
 			}else {
-				$('.room-name-error').text(translator.translate('roomNameExists')).css('display','block');
+				$('.room-name-error').text(seatregFormat(translator.translate('roomNameExists'), [seatregRoomNouns().singularUpper])).css('display','block');
 			}
 		}
 	});
@@ -3569,7 +4103,7 @@
 		}
 
 		reg.rooms[reg.currentRoom].description = roomDescription;
-		alertify.success(translator.translate('roomDescriptionSet'));
+		alertify.success(seatregFormat(translator.translate('roomDescriptionSet'), [seatregRoomNouns().singularUpper]));
 		$('#room-description-dialog').modal('toggle');
     });
 	   
@@ -3607,6 +4141,48 @@
     	var destinationAm = Math.abs($('#click-control-move-nr').val());
 
     	reg.prepareMoveActiveBoxes(destination, destinationAm);
+	});
+
+	$('#rotate-dialog').on('show.bs.modal', function() {
+		var hasSelection = reg.activeBoxArray.length > 0;
+
+		$('#rotate-no-selection').toggleClass('d-none', hasSelection);
+		$('#rotate-controls').toggleClass('d-none', !hasSelection);
+	});
+
+	function positiveNumberFrom($input) {
+		var value = Math.abs(parseFloat($input.val()));
+
+		if(!isFinite(value)) {
+			$input.trigger('focus');
+			return null;
+		}
+
+		return value;
+	}
+
+	$('#rotate-dialog [data-rotation]').on('click', function() {
+		var degrees = positiveNumberFrom($('#rotate-degrees'));
+
+		if(degrees !== null) {
+			reg.arrangeActiveBoxes($(this).data('rotation') === 'clockwise' ? degrees : -degrees, 0, 0);
+		}
+	});
+
+	$('#rotate-dialog [data-box-rotation]').on('click', function() {
+		var degrees = positiveNumberFrom($('#box-turn-degrees'));
+
+		if(degrees !== null) {
+			reg.arrangeActiveBoxes(0, 0, $(this).data('box-rotation') === 'clockwise' ? degrees : -degrees);
+		}
+	});
+
+	$('#rotate-dialog [data-spacing]').on('click', function() {
+		var percent = positiveNumberFrom($('#spacing-percent'));
+
+		if(percent !== null) {
+			reg.arrangeActiveBoxes(0, ($(this).data('spacing') === 'apart' ? percent : -percent) / 100, 0);
+		}
 	});
 
 	$('.progress').css({'display': 'none'});
@@ -3666,7 +4242,7 @@
 
 					if(reg.rooms[reg.currentRoom].backgroundImage === imgName) {
 						reg.removeCurrentRoomImage();
-						$('#activ-room-img-wrap').empty().text(translator.translate('noBgImageInRoom'));
+						$('#activ-room-img-wrap').empty().text(seatregFormat(seatregAgree(translator.translate('noBgImageInRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 					}
 					
 				}else if(response.type == 'error') {
@@ -3680,8 +4256,8 @@
 		reg.setRoomImage($(this).data('img'), $(this).data('size'));
 
 		var curImgWrap = $('<div class="cur-img-wrap"></div>');
-		var bgImg = $('<img class="uploaded-image" src="' + window.WP_Seatreg.uploads_url + '/room_images/' + seatreg.selectedRegistration + '/' + reg.rooms[reg.currentRoom].backgroundImage + '" />');
-		var remImg = $('<span id="rem-room-img"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span> '+ translator.translate('removeFromRoom') +'</span>');
+		var bgImg = $('<img class="uploaded-image" />').attr('src', roomImageUrl(reg.rooms[reg.currentRoom].backgroundImage));
+		var remImg = $('<span id="rem-room-img"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span> '+ seatregFormat(seatregAgree(translator.translate('removeFromRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]) +'</span>');
 
 		curImgWrap.append(bgImg, remImg);
 
@@ -3693,13 +4269,13 @@
 
 		if(reg.rooms[reg.currentRoom].backgroundImage !== null) {
 			var curImgWrap = $('<div class="cur-img-wrap"></div>');
-			var bgImg = $('<img class="uploaded-image" src="'+ window.WP_Seatreg.uploads_url + '/room_images/' + seatreg.selectedRegistration + '/' + reg.rooms[reg.currentRoom].backgroundImage + '" />');
-			var remImg = $('<span id="rem-room-img"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span> '+ translator.translate('removeFromRoom') +'</span>');
+			var bgImg = $('<img class="uploaded-image" />').attr('src', roomImageUrl(reg.rooms[reg.currentRoom].backgroundImage));
+			var remImg = $('<span id="rem-room-img"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span> '+ seatregFormat(seatregAgree(translator.translate('removeFromRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]) +'</span>');
 
 			curImgWrap.append(bgImg, remImg);
 			$('#activ-room-img-wrap').append(curImgWrap);
 		}else {
-			$('#activ-room-img-wrap').html(translator.translate('noBgImageInRoom'));
+			$('#activ-room-img-wrap').html(seatregFormat(seatregAgree(translator.translate('noBgImageInRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 		}
 	});
 
@@ -3707,9 +4283,241 @@
 		reg.removeCurrentRoomImage();
 		$('.room-image').remove();
 		$(this).closest('.cur-img-wrap').remove();
-		$('#activ-room-img-wrap').html(translator.translate('noBgImageInRoom'));
+		$('#activ-room-img-wrap').html(seatregFormat(seatregAgree(translator.translate('noBgImageInRoom'), seatregRoomNouns()), [seatregRoomNouns().singular]));
 	});
 	
+	/*
+
+		*----------Layout start dialog ----------
+	*/
+
+	var layoutStartChoiceMade = false;
+
+	Registration.prototype.showLayoutStartDialog = function() {
+		$('#layout-start-dialog').modal('show');
+	};
+
+	function layoutStartShowStep(step) {
+		var isChoice = step === 'choice';
+
+		$('#layout-start-dialog .layout-start__step').hide();
+		$('#layout-start-dialog .layout-start__step[data-step="' + step + '"]').show();
+		$('#layout-start-dialog .layout-start__back').toggle(!isChoice);
+		$('#layout-start-dialog .layout-start__load').toggle(!isChoice);
+		layoutStartMessage('');
+	}
+
+	function layoutStartMessage(text, type) {
+		var $message = $('#layout-start-dialog .layout-start__message');
+
+		if(text === '') {
+			$message.empty();
+
+			return;
+		}
+
+		$message.html(
+			$('<div>').addClass('alert alert-' + (type || 'danger')).attr('role', 'alert').text(text)
+		);
+	}
+
+	function layoutStartLoading(isLoading) {
+		$('#layout-start-dialog .layout-start__loading').toggle(isLoading);
+		$('#layout-start-dialog .layout-start__load').prop('disabled', isLoading);
+	}
+
+	function layoutStartApplyImport(layout, warnings) {
+		var badDescriptionRooms = roomsWithInvalidDescription(layout);
+
+		if(badDescriptionRooms.length > 0) {
+			warnings.push(
+				seatregFormat(translator.translate('layoutImportDescriptionWarning'), [badDescriptionRooms.join(', ')])
+			);
+		}
+
+		layoutStartChoiceMade = true;
+
+		//dismissed while the load was running, so there is no hide left to wait for and a scratch room is already up
+		if( !$('#layout-start-dialog').is(':visible') ) {
+			$('#room-name-dialog').modal('hide');
+			reg.importLayout(layout, warnings);
+
+			return;
+		}
+
+		$('#layout-start-dialog').one('hidden.bs.modal', function() {
+			reg.importLayout(layout, warnings);
+		}).modal('hide');
+	}
+
+	function layoutStartLoadSources() {
+		var $select = $('#layout-start-source');
+		var promise = $.ajax({
+			url: ajaxurl,
+			type: 'POST',
+			dataType: 'json',
+			data: {
+				action: 'seatreg_get_layout_sources',
+				security: WP_Seatreg.nonce,
+				code: window.seatreg.selectedRegistration
+			}
+		});
+
+		$select.empty();
+		layoutStartLoading(true);
+
+		promise.always(function() {
+			layoutStartLoading(false);
+		});
+
+		promise.done(function(data) {
+			if(data._response.type !== 'ok') {
+				layoutStartMessage(translator.translate('layoutSourcesLoadFailed'));
+
+				return;
+			}
+
+			if(data._response.data.length === 0) {
+				$('#layout-start-dialog .layout-start__load').hide();
+				layoutStartMessage(translator.translate('noLayoutsToCopy'), 'info');
+
+				return;
+			}
+
+			data._response.data.forEach(function(source) {
+				$select.append( $('<option>').attr('value', source.code).text(source.name) );
+			});
+		});
+
+		promise.fail(function() {
+			layoutStartMessage(translator.translate('layoutSourcesLoadFailed'));
+		});
+	}
+
+	function layoutStartCopyFromRegistration() {
+		var sourceCode = $('#layout-start-source').val();
+		var promise;
+
+		if(!sourceCode) {
+			return;
+		}
+
+		promise = $.ajax({
+			url: ajaxurl,
+			type: 'POST',
+			dataType: 'json',
+			data: {
+				action: 'seatreg_copy_registration_layout',
+				security: WP_Seatreg.nonce,
+				code: window.seatreg.selectedRegistration,
+				data: sourceCode
+			}
+		});
+
+		layoutStartMessage('');
+		layoutStartLoading(true);
+
+		promise.always(function() {
+			layoutStartLoading(false);
+		});
+
+		promise.done(function(data) {
+			if(data._response.type !== 'ok') {
+				layoutStartMessage(data._response.text || translator.translate('layoutCopyFailed'));
+
+				return;
+			}
+
+			window.seatreg.uploadedImages = data._response.data.uploadedImages;
+			layoutStartApplyImport(
+				data._response.data.layout,
+				data._response.data.imagesCopied ? [] : [translator.translate('roomImagesCopyFailed')]
+			);
+		});
+
+		promise.fail(function() {
+			layoutStartMessage(translator.translate('layoutCopyFailed'));
+		});
+	}
+
+	function layoutStartImportFile() {
+		var file = $('#layout-start-file')[0].files[0];
+		var fileReader;
+
+		if(!file) {
+			layoutStartMessage(translator.translate('chooseLayoutFile'));
+
+			return;
+		}
+
+		fileReader = new FileReader();
+		layoutStartMessage('');
+		layoutStartLoading(true);
+
+		fileReader.onload = function() {
+			var parsed = parseLayoutExportFile(fileReader.result);
+
+			layoutStartLoading(false);
+
+			if(parsed.error) {
+				layoutStartMessage(parsed.error);
+
+				return;
+			}
+
+			layoutStartApplyImport(parsed.layout, []);
+		};
+
+		fileReader.onerror = function() {
+			layoutStartLoading(false);
+			layoutStartMessage(translator.translate('layoutFileUnreadable'));
+		};
+
+		fileReader.readAsText(file);
+	}
+
+	$('#layout-start-dialog').on('show.bs.modal', function() {
+		layoutStartChoiceMade = false;
+		$('#layout-start-file').val('');
+		layoutStartShowStep('choice');
+	});
+
+	//with no rooms nothing in the builder works, so closing the dialog has to leave one behind
+	$('#layout-start-dialog').on('hidden.bs.modal', function() {
+		if(!layoutStartChoiceMade) {
+			reg.startFromScratch();
+		}
+	});
+
+	$('#layout-start-dialog').on('click', '.layout-start__choice', function() {
+		var choice = $(this).attr('data-choice');
+
+		//an empty layout is what closing the dialog already does
+		if(choice === 'scratch') {
+			$('#layout-start-dialog').modal('hide');
+
+			return;
+		}
+
+		layoutStartShowStep(choice);
+
+		if(choice === 'registration') {
+			layoutStartLoadSources();
+		}
+	});
+
+	$('#layout-start-dialog').on('click', '.layout-start__back', function() {
+		layoutStartShowStep('choice');
+	});
+
+	$('#layout-start-dialog').on('click', '.layout-start__load', function() {
+		if( $('#layout-start-dialog .layout-start__step[data-step="registration"]').is(':visible') ) {
+			layoutStartCopyFromRegistration();
+		}else {
+			layoutStartImportFile();
+		}
+	});
+
 	$('#file-sub').on('click', function(e) {
 		var picName = $('#img-upload').val().split(/(\\|\/)/g).pop();
 		var re = /^[0-9a-zA-Z\-._]{1,90}$/;

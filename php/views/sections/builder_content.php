@@ -1,22 +1,23 @@
 <?php
 	if ( ! defined( 'ABSPATH' ) ) {
-		exit(); 
-	}	
+		exit();
+	}
+
 ?>
 
 <div id="construction-wrapper">
 	<div class="build-head">
 		<h1 class="reg-title"><?php esc_html_e('Registration name', 'seatreg'); ?>: <span class="reg-title-name"></span></h1>
 		<h2 class="room-title">
-			<?php esc_html_e('Room', 'seatreg'); ?>: 
+			<?php seatreg_noun_span('room', 'singularUpper'); ?>:
 			<span class="room-title-name"></span>
 			<span class="change-room-name"><?php esc_html_e('Change name', 'seatreg');?></span>
 			<span class="change-room-description"><?php esc_html_e('Change description', 'seatreg');?></span>
 		</h2>
 		<div id="room-selection-wrapper"></div>
 		<div class="cre-del-room-wrapper">
-			<span id="new-room-create" class="room-action"><i class="fa fa-plus" aria-hidden="true"></i> <?php esc_html_e('Add room', 'seatreg');?> </span>
-			<span id="current-room-delete" class="room-action"><i class="fa fa-minus" aria-hidden="true"></i> <?php esc_html_e('Delete room', 'seatreg');?></span>
+			<span id="new-room-create" class="room-action"><i class="fa fa-plus" aria-hidden="true"></i> <?php seatreg_noun_span('room', 'singular', _x('Add %s', 'layout builder button that creates a new room', 'seatreg'));?> </span>
+			<span id="current-room-delete" class="room-action"><i class="fa fa-minus" aria-hidden="true"></i> <?php seatreg_noun_span('room', 'singular', _x('Delete %s', 'layout builder button that deletes the current room', 'seatreg'));?></span>
 		</div>
 	</div> <!-- end of build head-->
 	
@@ -27,7 +28,8 @@
 			<div class="mouse-action-boxes">
 				<div data-action="1" class="mouse-option action1" id="mouse-option-active" title="<?php esc_attr_e('Select, move and resize tool', 'seatreg'); ?>"></div>
 				<div data-action="4" class="mouse-option action4" title="<?php esc_attr_e('Lasso select tool', 'seatreg'); ?>"></div>
-				<div data-action="2" class="mouse-option action2" title="<?php esc_attr_e('Seat/place creation tool', 'seatreg'); ?>"></div>
+				<?php $seatregSeatToolTitle = _x('%s creation tool', 'layout builder tool that creates seats', 'seatreg'); ?>
+				<div data-action="2" class="mouse-option action2" title="<?php echo esc_attr( seatreg_noun_text('seat', 'singularUpper', $seatregSeatToolTitle) ); ?>"<?php echo seatreg_noun_markers('seat', 'singularUpper', $seatregSeatToolTitle, 'title'); ?>></div>
 				<div data-action="5" class="mouse-option action5" title="<?php esc_attr_e('Custom box tool', 'seatreg'); ?>"></div>
 				<div data-action="9" class="mouse-option action9" title="<?php esc_attr_e('Text tool', 'seatreg'); ?>"></div>
 				<div data-action="3" class="mouse-option action3" title="<?php esc_attr_e('Eraser tool', 'seatreg'); ?>"></div>
@@ -54,11 +56,19 @@
 			<div class="side-option legend-option" data-action="2" title="Legends" data-toggle="modal" data-target="#legends-dialog"></div>
 			<div class="side-option bubble-text" data-action="4" title="Hover text"></div>
 			<div class="side-option palette-call" data-action="5" title="Color"></div>
+			<?php $seatregSeatColorsTitle = _x('%s status colors', 'layout builder button and dialog title for the colors of booked, selected and locked seats', 'seatreg'); ?>
+			<div class="side-option seat-colors-option seat-colors-icon" data-action="12" title="<?php echo esc_attr( seatreg_noun_text('seat', 'singularUpper', $seatregSeatColorsTitle) ); ?>"<?php echo seatreg_noun_markers('seat', 'singularUpper', $seatregSeatColorsTitle, 'title'); ?> data-toggle="modal" data-target="#seat-colors-dialog">
+				<span class="seat-colors-icon__swatch seat-colors-icon__swatch--pending"></span>
+				<span class="seat-colors-icon__swatch seat-colors-icon__swatch--approved"></span>
+				<span class="seat-colors-icon__swatch seat-colors-icon__swatch--selected"></span>
+				<span class="seat-colors-icon__swatch seat-colors-icon__swatch--locked"></span>
+			</div>
 			<div class="side-option background-image" data-action="7" title="Background image" data-toggle="modal" data-target="#background-image-modal"></div>
 			<div class="side-option grid-stats" data-action="6" title="Grid settings" data-toggle="modal" data-target="#skeleton-dialog"></div>
 			<div class="side-option price-option" data-action="8" title="Price" data-toggle="modal" data-target="#price-dialog"></div>
 			<div class="side-option lock-option" data-action="10" title="Lock" data-toggle="modal" data-target="#lock-seat-dialog"></div>
 			<div class="side-option numbering-option" data-action="11" title="Change numbering" data-toggle="modal" data-target="#seat-numbering-dialog"></div>
+			<div class="side-option rotate-option rotate-icon" data-action="13" title="<?php esc_attr_e('Turn selection', 'seatreg'); ?>" data-toggle="modal" data-target="#rotate-dialog"><span class="rotate-icon__boxes"><span class="rotate-icon__box rotate-icon__box--first"></span><span class="rotate-icon__box"></span><span class="rotate-icon__box rotate-icon__box--third"></span></span><i class="fa fa-rotate-right rotate-icon__arrow" aria-hidden="true"></i></div>
 		</div>
 	
 		<div class="build-area-wrapper" data-cursor="1">
@@ -74,7 +84,16 @@
 	<div class="build-controls">
 		<div class="legends"></div>
 		<div id="build-section-message-wrap" data-toggle="modal" data-target="#limit-dialog">
-			<span class="message-text"><span style="vertical-align:middle"><?php esc_html_e('Pending and booked seats can\'t be deleted', 'seatreg');?></span><span class="more-message-btn"></span></span>
+			<span class="message-text"><span style="vertical-align:middle"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+				/* translators: %s: the word the admin uses for seats, plural */
+				__('Pending and booked %s can\'t be deleted', 'seatreg'),
+				/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				_x('Pending and booked %s can\'t be deleted', 'seat word is masculine', 'seatreg'),
+				/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				_x('Pending and booked %s can\'t be deleted', 'seat word is feminine', 'seatreg'),
+				/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+				_x('Pending and booked %s can\'t be deleted', 'seat word is neuter', 'seatreg')
+			));?></span><span class="more-message-btn"></span></span>
 		</div>
 		<div class="update-wrapper">
 			<div id="update-data">
@@ -84,7 +103,18 @@
 			<a id="registration-link" class="save-check view-btn" target="_blank" href="<?php echo esc_url(SeatregLinksService::getRegistrationURL()); ?>">
 				<span style="margin-left:4px" class="link-text"><?php esc_html_e('View registration', 'seatreg');?></span>
 			</a>
+			<div id="export-layout" title="<?php esc_attr_e('Download the saved layout as a file you can import into a registration that has none yet. Background images are not included, and any seat passwords are in the file in plain text.', 'seatreg'); ?>">
+				<i class="fa fa-download"></i>
+				<span style="margin-left:4px"><?php esc_html_e('Export', 'seatreg');?></span>
+			</div>
 		</div>
+
+		<?php /* Submitted by the Export button, which fills the code in for the registration being edited. */ ?>
+		<form id="export-layout-form" action="<?php echo esc_url(get_admin_url()); ?>admin-post.php" method="post">
+			<input type="hidden" name="registration-code" value="" />
+			<input type="hidden" name="action" value="seatreg_export_layout" />
+			<?php echo seatrag_generate_nonce_field('seatreg-admin-nonce'); ?>
+		</form>
 		<div id="server-response"></div>
 	</div><!-- end of build-controls -->
 
@@ -102,7 +132,52 @@
 				<div id="picker" class="color-picker-wrap"></div>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-default" data-dismiss="modal"><?php esc_html_e('Close', 'seatreg');?></button>			
+				<button type="button" class="btn btn-default" data-dismiss="modal"><?php esc_html_e('Close', 'seatreg');?></button>
+			</div>
+		</div>
+		</div>
+	</div>
+
+	<?php
+		$seatregSeatStatusColors = array(
+			'pending' => __('Pending', 'seatreg'),
+			'approved' => __('Approved', 'seatreg'),
+			'selected' => __('Selected', 'seatreg'),
+			'locked' => __('Locked', 'seatreg'),
+		);
+	?>
+	<div class="modal vert-modal fade" id="seat-colors-dialog" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog vert-modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title"><?php seatreg_noun_span('seat', 'singularUpper', $seatregSeatColorsTitle); ?></h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="modal-body">
+				<p><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+					/* translators: %s: the word the admin uses for seats, plural */
+					__('Color %s by their status. An unticked status keeps the layout color.', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Color %s by their status. An unticked status keeps the layout color.', 'seat word is masculine', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Color %s by their status. An unticked status keeps the layout color.', 'seat word is feminine', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Color %s by their status. An unticked status keeps the layout color.', 'seat word is neuter', 'seatreg')
+				)); ?></p>
+				<div class="seat-color-fields">
+					<?php foreach( $seatregSeatStatusColors as $status => $label ) : ?>
+						<div class="seat-color-field">
+							<label>
+								<input type="checkbox" class="seat-color-toggle" data-status="<?php echo esc_attr($status); ?>">
+								<?php echo esc_html($label); ?>
+							</label>
+							<input type="color" class="seat-color-input" data-status="<?php echo esc_attr($status); ?>" aria-label="<?php echo esc_attr($label); ?>" disabled>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal"><?php esc_html_e('Close', 'seatreg');?></button>
 			</div>
 		</div>
 		</div>
@@ -172,7 +247,7 @@
 		<div class="modal-dialog vert-modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="myModalLabel"><?php esc_html_e('Seat/place pricing', 'seatreg');?></h4>
+				<h4 class="modal-title" id="myModalLabel"><?php seatreg_noun_span('seat', 'singularUpper', _x('%s pricing', 'layout builder dialog title for setting seat prices', 'seatreg'));?></h4>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 			</div>
 			<div class="modal-body">
@@ -180,7 +255,16 @@
 					<?php esc_html_e('You need to enable PayPal, Stripe, or custom payment options in the settings to activate pricing functionality.', 'seatreg'); ?>
 				</div>
 				<div class="set-price-wrap">
-					<div><label for="price-for-all-selected"><?php esc_html_e('Fill price to all selected seats', 'seatreg'); ?></label></div>
+					<div><label for="price-for-all-selected"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+						/* translators: %s: the word the admin uses for seats, plural */
+						__('Fill price to all selected %s', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill price to all selected %s', 'seat word is masculine', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill price to all selected %s', 'seat word is feminine', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill price to all selected %s', 'seat word is neuter', 'seatreg')
+					)); ?></label></div>
 					<input type="number" min="0" oninput="this.value = Math.abs(this.value)" id="price-for-all-selected" value="0" />
 					<button type="button" class="btn btn-success btn-sm" id="fill-price-for-all-selected"><?php esc_html_e('Fill prices', 'seatreg'); ?></button>
 				</div>
@@ -198,12 +282,21 @@
 		<div class="modal-dialog vert-modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="myModalLabel"><?php esc_html_e('Lock seats/places', 'seatreg');?></h4>
+				<h4 class="modal-title" id="myModalLabel"><?php seatreg_noun_span('seat', 'pluralUpper', _x('Lock %s', 'layout builder dialog title for locking seats', 'seatreg'));?></h4>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 			</div>
 			<div class="modal-body">
 				<div class="set-password-wrap">
-					<div><label for="password-for-all-selected"><?php esc_html_e('Fill password to all selected seats', 'seatreg'); ?></label></div>
+					<div><label for="password-for-all-selected"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+						/* translators: %s: the word the admin uses for seats, plural */
+						__('Fill password to all selected %s', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill password to all selected %s', 'seat word is masculine', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill password to all selected %s', 'seat word is feminine', 'seatreg'),
+						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						_x('Fill password to all selected %s', 'seat word is neuter', 'seatreg')
+					)); ?></label></div>
 					<input type="text" id="password-for-all-selected" />
 					<button type="button" class="btn btn-success btn-sm" id="fill-password-for-all-selected"><?php esc_html_e('Fill password', 'seatreg'); ?></button>
 				</div>
@@ -217,26 +310,117 @@
 		</div>
 	</div>
 
+	<div class="modal vert-modal fade" id="rotate-dialog" tabindex="-1" role="dialog" aria-labelledby="rotate-dialog-title" aria-hidden="true">
+		<div class="modal-dialog vert-modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="rotate-dialog-title"><?php esc_html_e('Turn selection', 'seatreg'); ?></h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="modal-body">
+				<div class="alert alert-primary d-none" id="rotate-no-selection"><?php esc_html_e('No boxes selected', 'seatreg'); ?></div>
+				<div id="rotate-controls">
+					<div class="turn-section" role="group" aria-labelledby="turn-circle-title">
+						<h5 class="turn-section-title" id="turn-circle-title"><?php esc_html_e('Move along a circle', 'seatreg'); ?></h5>
+						<p class="turn-section-text"><?php esc_html_e('Moves the selected boxes along a circle around the middle of the selection. Each box keeps its own angle.', 'seatreg'); ?></p>
+						<label for="rotate-degrees"><?php esc_html_e('Degrees', 'seatreg'); ?></label>
+						<div>
+							<input type="number" id="rotate-degrees" value="15" />
+							<button type="button" class="btn btn-success btn-sm" data-rotation="counterclockwise"><i class="fa fa-rotate-left" aria-hidden="true"></i> <?php esc_html_e('Counterclockwise', 'seatreg'); ?></button>
+							<button type="button" class="btn btn-success btn-sm" data-rotation="clockwise"><i class="fa fa-rotate-right" aria-hidden="true"></i> <?php esc_html_e('Clockwise', 'seatreg'); ?></button>
+						</div>
+					</div>
+
+					<div class="turn-section" role="group" aria-labelledby="turn-boxes-title">
+						<h5 class="turn-section-title" id="turn-boxes-title"><?php esc_html_e('Turn each box', 'seatreg'); ?></h5>
+						<p class="turn-section-text"><?php esc_html_e('Turns each selected box around its own center without moving it. Numbers stay upright.', 'seatreg'); ?></p>
+						<label for="box-turn-degrees"><?php esc_html_e('Degrees', 'seatreg'); ?></label>
+						<div>
+							<input type="number" id="box-turn-degrees" value="15" />
+							<button type="button" class="btn btn-success btn-sm" data-box-rotation="counterclockwise"><i class="fa fa-rotate-left" aria-hidden="true"></i> <?php esc_html_e('Counterclockwise', 'seatreg'); ?></button>
+							<button type="button" class="btn btn-success btn-sm" data-box-rotation="clockwise"><i class="fa fa-rotate-right" aria-hidden="true"></i> <?php esc_html_e('Clockwise', 'seatreg'); ?></button>
+						</div>
+					</div>
+
+					<div class="turn-section" role="group" aria-labelledby="turn-spacing-title">
+						<h5 class="turn-section-title" id="turn-spacing-title"><?php esc_html_e('Spacing', 'seatreg'); ?></h5>
+						<p class="turn-section-text"><?php esc_html_e('Moves the selected boxes closer to or further from the middle of the selection.', 'seatreg'); ?></p>
+						<label for="spacing-percent"><?php esc_html_e('Percent', 'seatreg'); ?></label>
+						<div>
+							<input type="number" id="spacing-percent" value="10" />
+							<button type="button" class="btn btn-success btn-sm" data-spacing="closer"><i class="fa fa-compress" aria-hidden="true"></i> <?php esc_html_e('Closer', 'seatreg'); ?></button>
+							<button type="button" class="btn btn-success btn-sm" data-spacing="apart"><i class="fa fa-expand" aria-hidden="true"></i> <?php esc_html_e('Further apart', 'seatreg'); ?></button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal"><?php esc_html_e('Close', 'seatreg');?></button>
+			</div>
+		</div>
+		</div>
+	</div>
+
 	<div class="modal vert-modal fade" id="seat-numbering-dialog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
 		<div class="modal-dialog vert-modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="myModalLabel"><?php esc_html_e('Seat/place numbering', 'seatreg');?></h4>
+				<h4 class="modal-title" id="myModalLabel"><?php seatreg_noun_span('seat', 'singularUpper', _x('%s numbering', 'layout builder dialog title for changing seat numbers', 'seatreg'));?></h4>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 			</div>
 			<div class="modal-body">
-				<div class="alert alert-primary d-none" id="seat-nr-change-no-selection"><?php esc_html_e('No seats/places selected', 'seatreg'); ?></div>
-				<div class="alert alert-primary d-none" id="seat-nr-change-warning"><?php esc_html_e('Pending or booked seat numbers can\'t be changed', 'seatreg'); ?></div>
+				<div class="alert alert-primary d-none" id="seat-nr-change-no-selection"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+					/* translators: %s: the word the admin uses for seats, plural */
+					_x('No %s selected', 'layout builder seat numbering dialog, nothing is selected', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('No %s selected', 'layout builder seat numbering dialog, nothing is selected; seat word is masculine', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('No %s selected', 'layout builder seat numbering dialog, nothing is selected; seat word is feminine', 'seatreg'),
+					/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('No %s selected', 'layout builder seat numbering dialog, nothing is selected; seat word is neuter', 'seatreg')
+				)); ?></div>
+				<div class="alert alert-primary d-none" id="seat-nr-change-warning"><?php seatreg_noun_span('seat', 'singular', SeatregTerminologyService::variants(
+					/* translators: %s: the word the admin uses for a seat */
+					__('Pending or booked %s numbers can\'t be changed', 'seatreg'),
+					/* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Pending or booked %s numbers can\'t be changed', 'seat word is masculine', 'seatreg'),
+					/* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Pending or booked %s numbers can\'t be changed', 'seat word is feminine', 'seatreg'),
+					/* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					_x('Pending or booked %s numbers can\'t be changed', 'seat word is neuter', 'seatreg')
+				)); ?></div>
 				<div id="seat-numbering-wrap">
 					<div>
-						<div><label for="seat-prefix"><?php esc_html_e('Seat prefix for selected seats', 'seatreg'); ?></label></div>
+						<div><label for="seat-prefix"><?php seatreg_noun_span('seat', 'singularUpper', SeatregTerminologyService::variants(
+							/* translators: %s: the word the admin uses for a seat, capitalized */
+							_x('%s prefix for the selected ones', 'layout builder seat numbering field label', 'seatreg'),
+							/* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%s prefix for the selected ones', 'layout builder seat numbering field label; seat word is masculine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%s prefix for the selected ones', 'layout builder seat numbering field label; seat word is feminine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%s prefix for the selected ones', 'layout builder seat numbering field label; seat word is neuter', 'seatreg')
+						)); ?></label></div>
 						<input type="text" id="seat-prefix" style="width:60px" />
 						<button type="button" class="btn btn-success btn-sm" id="set-seat-prefix"><?php esc_html_e('Set prefix', 'seatreg'); ?></button>
 					</div><br>
 					<div>
-						<div><label for="seat-reorder"><?php esc_html_e('Reorder selected seats starting from', 'seatreg'); ?></label></div>
-						<input type="number" id="seat-reorder" size="3" style="width:60px" />
-						<button type="button" class="btn btn-success btn-sm" id="reorder-seats"><?php esc_html_e('Reorder seats', 'seatreg'); ?></button>
+						<div><label for="seat-reorder"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+							/* translators: %s: the word the admin uses for seats, plural */
+							__('Reorder selected %s starting from', 'seatreg'),
+							/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Reorder selected %s starting from', 'seat word is masculine', 'seatreg'),
+							/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Reorder selected %s starting from', 'seat word is feminine', 'seatreg'),
+							/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Reorder selected %s starting from', 'seat word is neuter', 'seatreg')
+						)); ?></label></div>
+						<input type="number" id="seat-reorder" />
+						<select id="seat-reorder-direction" aria-label="<?php echo esc_attr_x('Numbering direction', 'layout builder seat numbering direction select', 'seatreg'); ?>">
+							<option value="leftToRight"><?php echo esc_html_x('Left to right', 'layout builder seat numbering direction', 'seatreg'); ?></option>
+							<option value="rightToLeft"><?php echo esc_html_x('Right to left', 'layout builder seat numbering direction', 'seatreg'); ?></option>
+						</select>
+						<button type="button" class="btn btn-success btn-sm" id="reorder-seats"><?php seatreg_noun_span('seat', 'pluralUpper', _x('Reorder %s', 'layout builder button that renumbers the selected seats', 'seatreg')); ?></button>
 					</div>
 				</div>
 			</div>
@@ -267,7 +451,18 @@
 				</div>
 
 				<div class="legend-dialog-div">
-					<label for="legend-delete-select-room" class="legend-dialog-label"><?php esc_html_e('Remove legend from this room:', 'seatreg');?></label>
+					<label for="legend-delete-select-room" class="legend-dialog-label"><?php
+						seatreg_noun_span('room', 'singular', SeatregTerminologyService::variants(
+							/* translators: %s: the word the admin uses for a room */
+							__('Remove legend from this %s:', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Remove legend from this %s:', 'room word is masculine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Remove legend from this %s:', 'room word is feminine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Remove legend from this %s:', 'room word is neuter', 'seatreg')
+						));
+					?></label>
 					<select class="legend-select-room" id="legend-delete-select-room"></select> 
 					<button type="button" id="delete-legend-from-room" class="btn btn-secondary d-block btn-sm"><?php esc_html_e('Remove', 'seatreg');?></button>
 				</div>
@@ -367,16 +562,55 @@
 	</div> 
 
 	<!-- end of #legend-dialog -->
-	
+
+	<div class="modal vert-modal fade" id="layout-start-dialog" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog vert-modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title"><?php esc_html_e('How would you like to start?', 'seatreg');?></h4>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+				<div class="modal-body">
+					<div class="layout-start__step" data-step="choice">
+						<button type="button" class="layout-start__choice" data-choice="scratch"><?php esc_html_e('Start with an empty layout', 'seatreg');?></button>
+						<button type="button" class="layout-start__choice" data-choice="registration"><?php esc_html_e('Copy a layout from another registration', 'seatreg');?></button>
+						<button type="button" class="layout-start__choice" data-choice="file"><?php esc_html_e('Import a layout file', 'seatreg');?></button>
+					</div>
+
+					<div class="layout-start__step" data-step="registration" style="display:none">
+						<label for="layout-start-source"><?php esc_html_e('Copy the layout of:', 'seatreg');?></label>
+						<select id="layout-start-source"></select>
+						<p><?php esc_html_e('Background images are copied along with it. Nothing is saved until you press Save.', 'seatreg');?></p>
+					</div>
+
+					<div class="layout-start__step" data-step="file" style="display:none">
+						<label for="layout-start-file"><?php esc_html_e('Choose a layout file:', 'seatreg');?></label>
+						<input type="file" id="layout-start-file" accept=".json,application/json">
+						<p><?php esc_html_e('Use a file exported from a registration. Background images are not included, so upload them again afterwards. Nothing is saved until you press Save.', 'seatreg');?></p>
+					</div>
+
+					<div class="layout-start__loading" style="display:none">
+						<img src="<?php echo esc_url(SEATREG_PLUGIN_FOLDER_URL . 'img/ajax_loader.gif'); ?>" alt="Loading...">
+					</div>
+					<div class="layout-start__message"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default layout-start__back" style="display:none"><?php esc_html_e('Back', 'seatreg');?></button>
+					<button type="button" class="btn btn-primary layout-start__load" style="display:none"><?php esc_html_e('Load', 'seatreg');?></button>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<div class="modal vert-modal fade" id="room-name-dialog" tabindex="-1" role="dialog" aria-hidden="true">
 		<div class="modal-dialog vert-modal-dialog">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title" id="myModalLabel"><?php esc_html_e('Room name', 'seatreg');?></h4>
+					<h4 class="modal-title" id="myModalLabel"><?php seatreg_noun_span('room', 'singularUpper', _x('%s name', 'layout builder dialog title for naming a room', 'seatreg'));?></h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 				<div class="modal-body">
-					<label for="room-name-dialog-input"><?php esc_html_e('Enter room name:', 'seatreg');?> </label>
+					<label for="room-name-dialog-input"><?php seatreg_noun_span('room', 'singular', _x('Enter %s name:', 'layout builder room name field label', 'seatreg'));?> </label>
 					<input type="text" id="room-name-dialog-input">
 					<div class="room-name-error"></div>
 				</div>
@@ -392,12 +626,12 @@
 		<div class="modal-dialog modal-lg vert-modal-dialog">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title"><?php esc_html_e('Room description', 'seatreg');?></h4>
+					<h4 class="modal-title"><?php seatreg_noun_span('room', 'singularUpper', _x('%s description', 'layout builder dialog title for a room description', 'seatreg'));?></h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 				<div class="modal-body">
 					<p><?php esc_html_e('Will be displayed on the registration view.', 'seatreg'); ?></p>
-					<label for="room-description-input"><?php esc_html_e('Enter room description:', 'seatreg');?> </label><br>
+					<label for="room-description-input"><?php seatreg_noun_span('room', 'singular', _x('Enter %s description:', 'layout builder room description field label', 'seatreg'));?> </label><br>
 					<textarea id="room-description-input" cols="50"></textarea>
 					<div class="room-description-error"></div>
 				</div>
@@ -435,7 +669,16 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-add"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('With this tool you can create seats/places. Simply click on gray dotted box and new seat/place will be created. You can create multiple seats/places at once by dragging cursor over gray boxes.', 'seatreg');?>
+							<?php seatreg_noun_span('seat', 'plural,singular,plural', SeatregTerminologyService::variants(
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural */
+								__('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is masculine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is feminine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is neuter', 'seatreg')
+							));?>
 						</p>
 					</div>
 
@@ -489,6 +732,27 @@
 					</div>
 
 					<div class="help-dialog-row">
+						<div class="guide-item2 seat-colors-icon">
+							<span class="seat-colors-icon__swatch seat-colors-icon__swatch--pending"></span>
+							<span class="seat-colors-icon__swatch seat-colors-icon__swatch--approved"></span>
+							<span class="seat-colors-icon__swatch seat-colors-icon__swatch--selected"></span>
+							<span class="seat-colors-icon__swatch seat-colors-icon__swatch--locked"></span>
+						</div>
+						<p class="help-dialog-text">
+							<?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+								/* translators: %s: the word the admin uses for seats, plural */
+								__('Lets you color pending, approved, selected and locked %s by their status. The colors apply to every room.', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you color pending, approved, selected and locked %s by their status. The colors apply to every room.', 'seat word is masculine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you color pending, approved, selected and locked %s by their status. The colors apply to every room.', 'seat word is feminine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you color pending, approved, selected and locked %s by their status. The colors apply to every room.', 'seat word is neuter', 'seatreg')
+							));?>
+						</p>
+					</div>
+
+					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-grid"></div>
 						<p class="help-dialog-text">
 							<?php esc_html_e('In map builder you can see lot of gray dotted boxes. These boxes are used to creat objects. In grid settings you can change size, distance and count of those grid boxes. That way you can change how objects are created.', 'seatreg');?>
@@ -498,21 +762,55 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-price"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Lets you add prices to seats/places. You also need to configure paypal in settings to enable payments.', 'seatreg');?>
+							<?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
+								/* translators: %s: the word the admin uses for seats, plural */
+								__('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is masculine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is feminine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is neuter', 'seatreg')
+							));?>
 						</p>
 					</div>
 
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-lock"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Lets you lock or set password to seats/places. When seat/place is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seatreg');?>
+							<?php seatreg_noun_span('seat', 'plural,singular', SeatregTerminologyService::variants(
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat */
+								__('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is masculine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is feminine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is neuter', 'seatreg')
+							));?>
 						</p>
 					</div>
 
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-seat-nr"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Lets you change seat/place numbers. Pending and booked seat/place numbers can\'t be changed.', 'seatreg');?>
+							<?php seatreg_noun_span('seat', 'singular,singular', SeatregTerminologyService::variants(
+								/* translators: %1$s: the word the admin uses for a seat, %2$s: the word the admin uses for a seat */
+								__('Lets you change %1$s numbers. Pending and booked %2$s numbers can\'t be changed.', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for a seat, %2$s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you change %1$s numbers. Pending and booked %2$s numbers can\'t be changed.', 'seat word is masculine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for a seat, %2$s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you change %1$s numbers. Pending and booked %2$s numbers can\'t be changed.', 'seat word is feminine', 'seatreg'),
+								/* translators: %1$s: the word the admin uses for a seat, %2$s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Lets you change %1$s numbers. Pending and booked %2$s numbers can\'t be changed.', 'seat word is neuter', 'seatreg')
+							));?>
+						</p>
+					</div>
+
+					<div class="help-dialog-row">
+						<div class="guide-item2 rotate-icon"><span class="rotate-icon__boxes"><span class="rotate-icon__box rotate-icon__box--first"></span><span class="rotate-icon__box"></span><span class="rotate-icon__box rotate-icon__box--third"></span></span><i class="fa fa-rotate-right rotate-icon__arrow" aria-hidden="true"></i></div>
+						<p class="help-dialog-text">
+							<?php esc_html_e('Moves the selected boxes along a circle around the middle of the selection, turns each box around its own center, or moves the boxes closer together or further apart. Numbers always stay upright.', 'seatreg');?>
 						</p>
 					</div>
 
@@ -565,11 +863,25 @@
 		<div class="modal-dialog">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title"><?php esc_html_e('Room background image', 'seatreg');?></h4>
+					<h4 class="modal-title"><?php
+						/* translators: %s: the word the admin uses for a room, capitalized */
+						seatreg_noun_span('room', 'singularUpper', __('%s background image', 'seatreg'));
+					?></h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 				<div class="modal-body">
-					<h4><?php esc_html_e('Current room image', 'seatreg');?></h4>
+					<h4><?php
+						seatreg_noun_span('room', 'singular', SeatregTerminologyService::variants(
+							/* translators: %s: the word the admin uses for a room */
+							__('Current %s image', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Current %s image', 'room word is masculine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Current %s image', 'room word is feminine', 'seatreg'),
+							/* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('Current %s image', 'room word is neuter', 'seatreg')
+						));
+					?></h4>
 					<div id="activ-room-img-wrap"></div>
 					<br>
 

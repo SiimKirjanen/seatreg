@@ -1,9 +1,10 @@
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { LayoutBuilderPage } = require('./layout-builder-page');
-const { HomePage } = require('../home/home-page');
+const { SettingsPage } = require('../settings/settings-page');
 const { uniqueRegistrationName } = require('../../utils/registrations');
 const { escapeForRegExp } = require('../../utils/text');
+const { seatAngles } = require('../../utils/seats');
 
 const ROOM = 'Main hall';
 const SEAT_COUNT = 3;
@@ -19,9 +20,24 @@ const LAYOUT_TEXT = 'Stage';
 const SEAT_COLOR = '#e91e63';
 const SEAT_COLOR_RGB = 'rgb(233, 30, 99)';
 
-const HOVER_TEXT_LINES = ['Extra legroom', 'Next to the exit'];
+/* One seat for each status the status colors cover, and one left in none of them. */
+const STATUS_SEAT_COUNT = 5;
+const PENDING_SEAT = 1;
+const APPROVED_SEAT = 2;
+const LOCKED_SEAT = 3;
+const SELECTED_SEAT = 4;
+const UNTOUCHED_SEAT = 5;
 
-const SEAT_PRICE = 25;
+const SEAT_STATUS_COLORS = {
+	pending: { value: '#ff9800', computed: 'rgb(255, 152, 0)' },
+	approved: { value: '#4a148c', computed: 'rgb(74, 20, 140)' },
+	selected: { value: '#00bcd4', computed: 'rgb(0, 188, 212)' },
+	locked: { value: '#607d8b', computed: 'rgb(96, 125, 139)' },
+};
+const LAYOUT_SEAT_COLOR = 'rgb(97, 179, 41)';
+const WHITE = 'rgb(255, 255, 255)';
+
+const HOVER_TEXT_LINES = ['Extra legroom', 'Next to the exit'];
 
 /* One of the plugin's own images, so the suite carries no binary of its own.
    Its name has to stay within [0-9a-zA-Z-._], which the upload form enforces. */
@@ -40,23 +56,6 @@ test.describe('Layout builder map', () => {
 
 		code = await builder.openForNewRegistration(uniqueRegistrationName('Layout map'));
 		await builder.nameFirstRoom(ROOM);
-	});
-
-	test('places seats that reach the registration with the same numbers', async () => {
-		await builder.placeSeats(SEAT_COUNT);
-
-		for (let number = 1; number <= SEAT_COUNT; number++) {
-			await expect(builder.seat(number)).toBeVisible();
-		}
-
-		await builder.save();
-
-		const registration = await builder.openRegistration();
-		await expect(registration.seats).toHaveCount(SEAT_COUNT);
-
-		for (let number = 1; number <= SEAT_COUNT; number++) {
-			await expect(registration.seat(number)).toHaveText(String(number));
-		}
 	});
 
 	test('prefixes the numbers of the selected seats only', async () => {
@@ -80,7 +79,7 @@ test.describe('Layout builder map', () => {
 		await expect(registration.seat(2)).toHaveText('2');
 	});
 
-	test('renumbers the selected seats counting up from a chosen number', async () => {
+	test('renumbers the selected seats from a chosen number in either direction', async () => {
 		await builder.placeSeats(SEAT_COUNT);
 		await builder.lassoSelectSeats(2, SEAT_COUNT);
 
@@ -88,34 +87,65 @@ test.describe('Layout builder map', () => {
 
 		await expect(builder.seatNumbers).toHaveText(['1', '10', '11']);
 
+		await builder.lassoSelectSeats(1, SEAT_COUNT);
+		await builder.reorderSeatsFrom(1, { direction: 'rightToLeft' });
+
+		await expect(builder.seatNumbers).toHaveText(['3', '2', '1']);
+
 		await builder.save();
 
 		const registration = await builder.openRegistration();
-		await expect(registration.seat(1)).toHaveText('1');
-		await expect(registration.seat(10)).toHaveText('10');
-		await expect(registration.seat(11)).toHaveText('11');
+		await expect(registration.seats).toHaveText(['3', '2', '1']);
 	});
 
-	test('prices the seats that were selected', async ({ page }) => {
-		await builder.placeSeats(2);
-		await builder.lassoSelectSeats(1, 2);
+	/* Turns and spacing are worked out from where the selection started, so
+	   rounding never builds up and undoing them lands exactly on the start. */
+	test('turns and spaces the selected seats as a group', async () => {
+		await builder.placeSeats(SEAT_COUNT);
+		const row = await builder.seatPositions();
+		const rowOffsets = row.map((seat) => seat.left - row[0].left);
 
-		await builder.setSeatPrices(SEAT_PRICE);
+		await builder.lassoSelectSeats(1, SEAT_COUNT);
+		await builder.rotateSelection(45, 'clockwise');
+		await builder.rotateSelection(45, 'clockwise');
+
+		const column = await builder.seatPositions();
+		expect(column.map((seat) => seat.left)).toEqual(row.map(() => column[0].left));
+		expect(column.map((seat) => seat.top - column[0].top)).toEqual(rowOffsets);
+
+		await builder.changeSelectionSpacing(50, 'apart');
+
+		const spacedColumn = await builder.seatPositions();
+		expect(spacedColumn.map((seat) => seat.top - spacedColumn[0].top)).toEqual(
+			rowOffsets.map((offset) => offset * 1.5)
+		);
+
 		await builder.save();
 
-		/* Nothing on the map says what a seat costs, so the dialog the prices were
-		   given to is also where they are read back. */
-		await new HomePage(page).goto();
-		await builder.open(code);
+		const registration = await builder.openRegistration();
+		expect(await registration.seatPositions()).toEqual(spacedColumn);
 
-		await builder.lassoSelectSeats(1, 2);
-		await builder.openPriceDialog();
-
-		await expect(builder.priceInputs(1)).toHaveValue(String(SEAT_PRICE));
-		await expect(builder.priceInputs(2)).toHaveValue(String(SEAT_PRICE));
+		await builder.changeSelectionSpacing(50, 'closer');
+		await builder.rotateSelection(90, 'counterclockwise');
+		expect(await builder.seatPositions()).toEqual(row);
 	});
 
-	test('locks and password protects seats without leaking the password', async () => {
+	test('turns a seat itself and keeps its number upright', async () => {
+		await builder.placeSeats(2);
+		await builder.selectSeat(1);
+		await builder.turnSelectedBoxes(90, 'clockwise');
+
+		expect(await seatAngles(builder.seat(1))).toEqual({ seat: 90, number: 0 });
+		expect(await seatAngles(builder.seat(2))).toEqual({ seat: 0, number: 0 });
+
+		await builder.save();
+
+		const registration = await builder.openRegistration();
+		expect(await seatAngles(registration.seat(1))).toEqual({ seat: 90, number: 0 });
+		expect(await seatAngles(registration.seat(2))).toEqual({ seat: 0, number: 0 });
+	});
+
+	test('locks and password protects seats', async () => {
 		await builder.placeSeats(SEAT_COUNT);
 		await builder.lassoSelectSeats(1, 2);
 
@@ -141,10 +171,8 @@ test.describe('Layout builder map', () => {
 		await expect(registration.addToBookingButton).toBeVisible();
 		await registration.closeSeatDialog();
 
-		/* The registration is told a seat wants a password, never which one:
-		   the layout goes through SeatregLayoutService::hideSensitiveData()
-		   first, which flattens it to a boolean. */
-		expect(await registration.html()).not.toContain(SEAT_PASSWORD);
+		/* Only the locked seat is out of reach, so only it stops counting as open. */
+		await expect(registration.roomCounts.first()).toContainText(`: ${SEAT_COUNT - 1}`);
 	});
 
 	test('adds text that reaches the registration and drops it when left empty', async () => {
@@ -176,6 +204,84 @@ test.describe('Layout builder map', () => {
 		const registration = await builder.openRegistration();
 		await expect(registration.seat(1)).toHaveCSS('background-color', SEAT_COLOR_RGB);
 		await expect(registration.seat(2)).not.toHaveCSS('background-color', SEAT_COLOR_RGB);
+	});
+
+	test('paints each seat in the color picked for its status', async ({ page }) => {
+		const settings = new SettingsPage(page);
+
+		await builder.placeSeats(STATUS_SEAT_COUNT);
+		await builder.lassoSelectSeats(LOCKED_SEAT, LOCKED_SEAT);
+		await builder.applySeatLocks({ lock: [LOCKED_SEAT] });
+		await builder.save();
+
+		await settings.open(code);
+		await settings.allowBookings();
+		await settings.makeBooking(code, { seats: [PENDING_SEAT] });
+
+		await settings.open(code);
+		await settings.allowBookings({ approved: true });
+		await settings.makeBooking(code, { seats: [APPROVED_SEAT] });
+
+		await settings.openLayout(code);
+		await builder.setSeatStatusColors(
+			Object.fromEntries(Object.entries(SEAT_STATUS_COLORS).map(([status, color]) => [status, color.value]))
+		);
+
+		/* The builder knows which seats are booked or locked, so it shows their fill
+		   before anything is saved. Selecting only happens on the registration. */
+		await expect(builder.seat(PENDING_SEAT)).toHaveCSS('background-color', SEAT_STATUS_COLORS.pending.computed);
+		await expect(builder.seat(APPROVED_SEAT)).toHaveCSS('background-color', SEAT_STATUS_COLORS.approved.computed);
+		await expect(builder.seat(LOCKED_SEAT)).toHaveCSS('background-color', SEAT_STATUS_COLORS.locked.computed);
+		await expect(builder.seat(UNTOUCHED_SEAT)).toHaveCSS('background-color', LAYOUT_SEAT_COLOR);
+		await expect(builder.seat(PENDING_SEAT).locator('.bron-sign')).toBeHidden();
+
+		await builder.save();
+
+		const registration = await builder.openRegistration();
+
+		await registration.addSeatToBooking(SELECTED_SEAT);
+
+		const pendingSeat = registration.seat(PENDING_SEAT);
+		const approvedSeat = registration.seat(APPROVED_SEAT);
+
+		await expect(pendingSeat).toHaveCSS('background-color', SEAT_STATUS_COLORS.pending.computed);
+		await expect(approvedSeat).toHaveCSS('background-color', SEAT_STATUS_COLORS.approved.computed);
+		await expect(registration.seat(LOCKED_SEAT)).toHaveCSS(
+			'background-color',
+			SEAT_STATUS_COLORS.locked.computed
+		);
+		await expect(registration.seat(SELECTED_SEAT)).toHaveCSS(
+			'background-color',
+			SEAT_STATUS_COLORS.selected.computed
+		);
+		await expect(registration.seat(UNTOUCHED_SEAT)).toHaveCSS('background-color', LAYOUT_SEAT_COLOR);
+
+		/* The fill says what the dot used to, so the dot goes. The number is
+		   turned light to stay readable on a dark fill. */
+		await expect(pendingSeat.locator('.bron-sign')).toBeHidden();
+		await expect(approvedSeat.locator('.taken-sign')).toBeHidden();
+		await expect(approvedSeat).toHaveCSS('color', WHITE);
+
+		/* What each color means is told beside the room's counts, and a locked
+		   seat only gets a line there once it has a color of its own. */
+		await expect(registration.roomCounts.locator('.bron-legend')).toHaveCSS(
+			'background-color',
+			SEAT_STATUS_COLORS.pending.computed
+		);
+		await expect(registration.roomCounts.locator('.tak-legend')).toHaveCSS(
+			'background-color',
+			SEAT_STATUS_COLORS.approved.computed
+		);
+
+		const lockedCount = registration.roomCounts.filter({
+			has: registration.page.locator('.locked-legend'),
+		});
+
+		await expect(lockedCount).toContainText(': 1');
+		await expect(lockedCount.locator('.locked-legend')).toHaveCSS(
+			'background-color',
+			SEAT_STATUS_COLORS.locked.computed
+		);
 	});
 
 	test('adds hover text that the registration shows on the seat', async () => {

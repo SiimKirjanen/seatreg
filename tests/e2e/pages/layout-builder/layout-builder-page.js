@@ -1,7 +1,9 @@
 const path = require('path');
+const { readFile } = require('fs/promises');
 const { expect } = require('@playwright/test');
 const { TIMEOUTS } = require('../../utils/timeouts');
 const { clickUntil, expectModalShown, expectModalHidden } = require('../../utils/interactions');
+const { seatPositions } = require('../../utils/seats');
 const { HomePage } = require('../home/home-page');
 const { RegistrationPage } = require('../registration/registration-page');
 
@@ -164,6 +166,48 @@ class LayoutBuilderPage {
 		return this.page.locator('.build-area .text-box');
 	}
 
+	/** In the order the seats were placed. */
+	async seatPositions() {
+		return seatPositions(this.seats);
+	}
+
+	/* Rotate dialog. It turns whatever is selected at the moment a button is clicked. */
+
+	get rotateDialogButton() {
+		return this.page.locator('.rotate-option');
+	}
+
+	get rotateDialog() {
+		return this.page.locator('#rotate-dialog');
+	}
+
+	get rotateDegreesInput() {
+		return this.page.locator('#rotate-degrees');
+	}
+
+	/** @param {string} direction clockwise or counterclockwise */
+	rotateButton(direction) {
+		return this.rotateDialog.locator(`[data-rotation="${direction}"]`);
+	}
+
+	get boxTurnDegreesInput() {
+		return this.page.locator('#box-turn-degrees');
+	}
+
+	/** @param {string} direction clockwise or counterclockwise */
+	boxTurnButton(direction) {
+		return this.rotateDialog.locator(`[data-box-rotation="${direction}"]`);
+	}
+
+	get spacingPercentInput() {
+		return this.page.locator('#spacing-percent');
+	}
+
+	/** @param {string} direction closer or apart */
+	spacingButton(direction) {
+		return this.rotateDialog.locator(`[data-spacing="${direction}"]`);
+	}
+
 	/* Seat numbering dialog. It reads the selection once, when it opens, and
 	   rebinds its buttons to exactly those seats. */
 
@@ -193,6 +237,10 @@ class LayoutBuilderPage {
 
 	get seatReorderInput() {
 		return this.page.locator('#seat-reorder');
+	}
+
+	get seatReorderDirectionSelect() {
+		return this.page.locator('#seat-reorder-direction');
 	}
 
 	get reorderSeatsButton() {
@@ -293,6 +341,34 @@ class LayoutBuilderPage {
 
 	get applyLocksButton() {
 		return this.page.locator('#set-seat-locks');
+	}
+
+	/* Seat status colors dialog. It belongs to the registration rather than to a
+	   selection, and every change is applied as it is made. */
+
+	get seatColorsButton() {
+		return this.page.locator('.seat-colors-option');
+	}
+
+	get seatColorsDialog() {
+		return this.page.locator('#seat-colors-dialog');
+	}
+
+	/**
+	 * @param {Object<string, string>} colors Hex color keyed by pending, approved,
+	 * selected or locked
+	 */
+	async setSeatStatusColors(colors) {
+		await this.seatColorsButton.click();
+		await expectModalShown(this.seatColorsDialog);
+
+		for (const [status, color] of Object.entries(colors)) {
+			await this.seatColorsDialog.locator(`.seat-color-toggle[data-status="${status}"]`).check();
+			await this.seatColorsDialog.locator(`.seat-color-input[data-status="${status}"]`).fill(color);
+		}
+
+		await this.seatColorsDialog.locator('.modal-footer button[data-dismiss="modal"]').click();
+		await expectModalHidden(this.seatColorsDialog);
 	}
 
 	/* Price dialog. Like the lock one it reads the selection when it opens.
@@ -479,9 +555,114 @@ class LayoutBuilderPage {
 	 * an ignored click. Safe to retry: the handler disables the button in flight.
 	 */
 	async open(code) {
+		await this.openRaw(code);
+
+		/* A registration with no layout yet is asked how it wants to start. Every
+		   test that is not about that dialog wants the empty layout it used to get. */
+		if (await this.startDialog.isVisible()) {
+			await this.startFromScratch();
+		}
+	}
+
+	/**
+	 * Open the builder and leave whatever it puts up alone - the start dialog for a
+	 * registration with no layout, the loaded rooms for one that has a saved one.
+	 * Settling on one of those is what says the layout finished loading.
+	 */
+	async openRaw(code) {
 		await clickUntil(this.homePage.layoutButton(code), this.popup, {
 			reaction: TIMEOUTS.DEFAULT,
 		});
+
+		/* Only one of these ever arrives, so the other is left to time out quietly. */
+		await Promise.race([
+			this.startDialog.waitFor({ state: 'visible', timeout: TIMEOUTS.NAVIGATION }).catch(() => {}),
+			this.roomSelections
+				.first()
+				.waitFor({ state: 'visible', timeout: TIMEOUTS.NAVIGATION })
+				.catch(() => {}),
+		]);
+	}
+
+	/* Start dialog, shown only while the registration has no saved layout */
+
+	get startDialog() {
+		return this.page.locator('#layout-start-dialog');
+	}
+
+	/** @param {string} choice 'scratch', 'registration' or 'file' */
+	startChoice(choice) {
+		return this.startDialog.locator(`.layout-start__choice[data-choice="${choice}"]`);
+	}
+
+	get startDialogSource() {
+		return this.page.locator('#layout-start-source');
+	}
+
+	get startDialogFileInput() {
+		return this.page.locator('#layout-start-file');
+	}
+
+	get startDialogMessage() {
+		return this.startDialog.locator('.layout-start__message');
+	}
+
+	get startDialogLoadButton() {
+		return this.startDialog.locator('.layout-start__load');
+	}
+
+	/** The room name dialog takes over from here, so its backdrop stays up. */
+	async startFromScratch() {
+		await this.startChoice('scratch').click();
+		await expect(this.startDialog).toBeHidden();
+		await this.waitForRoomNameDialog();
+	}
+
+	async copyLayoutFrom(sourceCode) {
+		await this.startChoice('registration').click();
+		await this.startDialogSource.selectOption(sourceCode);
+		await this.startDialogLoadButton.click();
+		await expectModalHidden(this.startDialog);
+	}
+
+	/* Export */
+
+	get exportButton() {
+		return this.page.locator('#export-layout');
+	}
+
+	/**
+	 * Download the layout as it was last saved.
+	 *
+	 * @param {boolean} options.discardingUnsavedChanges Answer the confirm the
+	 * builder puts up when there are changes the file will not hold.
+	 * @return {Promise<{contents: object, path: string}>} The parsed file and where
+	 * Playwright put it, so a test can hand the same artifact to importLayoutFile().
+	 */
+	async exportLayout({ discardingUnsavedChanges = false } = {}) {
+		const started = this.page.waitForEvent('download', { timeout: TIMEOUTS.NAVIGATION });
+
+		await this.exportButton.click();
+
+		if (discardingUnsavedChanges) {
+			await expect(this.confirmDialog).toBeVisible();
+			await this.confirmOkButton.click();
+		}
+
+		const download = await started;
+		const filePath = await download.path();
+
+		return { contents: JSON.parse(await readFile(filePath, 'utf8')), path: filePath };
+	}
+
+	/** A refused file leaves the dialog on its file step, ready for another try. */
+	async importLayoutFile(filePath) {
+		if (await this.startChoice('file').isVisible()) {
+			await this.startChoice('file').click();
+		}
+
+		await this.startDialogFileInput.setInputFiles(filePath);
+		await this.startDialogLoadButton.click();
 	}
 
 	async nameFirstRoom(roomName) {
@@ -504,7 +685,7 @@ class LayoutBuilderPage {
 		await expectModalShown(this.roomNameDialog);
 	}
 
-	/** The builder names it "<n> room" and opens the name dialog straight away. */
+	/** The builder names it "<n> <the registration's word for a room>" and opens the name dialog straight away. */
 	async addRoom(roomName) {
 		await this.addRoomButton.click();
 		await this.waitForRoomNameDialog();
@@ -574,7 +755,8 @@ class LayoutBuilderPage {
 
 	/**
 	 * The builder creates a seat on mousedown over a grid box and leaves the new
-	 * seat sitting on top of it, so each grid box is only ever used once.
+	 * seat sitting on top of it, so each grid box is only ever used once - the ones
+	 * the room already covered are skipped, letting a test place seats in rounds.
 	 */
 	async placeSeats(count) {
 		await this.seatTool.click();
@@ -582,7 +764,7 @@ class LayoutBuilderPage {
 		const placed = await this.seats.count();
 
 		for (let i = 0; i < count; i++) {
-			await this.gridBoxes.nth(i).click();
+			await this.gridBoxes.nth(placed + i).click();
 		}
 
 		await expect(this.seats).toHaveCount(placed + count);
@@ -635,6 +817,35 @@ class LayoutBuilderPage {
 		await expect(this.selectedSeats).toHaveCount(last - first + 1);
 	}
 
+	async rotateSelection(degrees, direction) {
+		await this.inRotateDialog(async () => {
+			await this.rotateDegreesInput.fill(String(degrees));
+			await this.rotateButton(direction).click();
+		});
+	}
+
+	async turnSelectedBoxes(degrees, direction) {
+		await this.inRotateDialog(async () => {
+			await this.boxTurnDegreesInput.fill(String(degrees));
+			await this.boxTurnButton(direction).click();
+		});
+	}
+
+	async changeSelectionSpacing(percent, direction) {
+		await this.inRotateDialog(async () => {
+			await this.spacingPercentInput.fill(String(percent));
+			await this.spacingButton(direction).click();
+		});
+	}
+
+	async inRotateDialog(action) {
+		await this.rotateDialogButton.click();
+		await expectModalShown(this.rotateDialog);
+		await action();
+		await this.rotateDialog.locator('.modal-footer button[data-dismiss="modal"]').click();
+		await expectModalHidden(this.rotateDialog);
+	}
+
 	async openSeatNumberingDialog() {
 		await this.numberingButton.click();
 		await expectModalShown(this.numberingDialog);
@@ -653,10 +864,15 @@ class LayoutBuilderPage {
 		await this.closeSeatNumberingDialog();
 	}
 
-	/** Same precondition as setSeatPrefix(). */
-	async reorderSeatsFrom(start) {
+	/**
+	 * Same precondition as setSeatPrefix().
+	 *
+	 * @param {string} options.direction leftToRight or rightToLeft
+	 */
+	async reorderSeatsFrom(start, { direction = 'leftToRight' } = {}) {
 		await this.openSeatNumberingDialog();
 		await this.seatReorderInput.fill(String(start));
+		await this.seatReorderDirectionSelect.selectOption(direction);
 		await this.reorderSeatsButton.click();
 		await this.closeSeatNumberingDialog();
 	}
@@ -830,12 +1046,16 @@ class LayoutBuilderPage {
 
 	/**
 	 * The builder marks itself as having unsaved changes as soon as it loads a
-	 * registration, so closing always asks for confirmation first.
+	 * registration, so closing asks for confirmation unless save() cleared that
+	 * first. Discards whatever is pending.
 	 */
 	async close() {
 		await this.closeButton.click();
-		await expect(this.confirmDialog).toBeVisible();
-		await this.confirmOkButton.click();
+
+		if (await this.confirmDialog.isVisible()) {
+			await this.confirmOkButton.click();
+		}
+
 		await expect(this.popup).toBeHidden();
 	}
 }

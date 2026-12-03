@@ -8,7 +8,6 @@ class SeatregBookingPDF extends tFPDF {
     private $_bookings;
     private $_bookingData;
     private $_payment;
-    private $_usingSeats;
     private $_customFields;
     private $_roomData;
     private $_logoPath;
@@ -177,9 +176,12 @@ class SeatregBookingPDF extends tFPDF {
     }
 
     protected function buildDocument() {
+        /* translators: %s: the word the admin uses for a seat, capitalized */
+        $placeNumberText = esc_html( sprintf( __('%s number', 'seatreg'), SeatregTerminologyService::getSeatNouns($this->_bookingData)->singularUpper ) );
+        /* translators: %s: the word the admin uses for a room, capitalized */
+        $roomNameText = esc_html( sprintf( __('%s name', 'seatreg'), SeatregTerminologyService::getRoomNouns($this->_bookingData)->singularUpper ) );
 
         foreach( $this->_bookings as $booking ) {
-            $placeNumberText = $this->_bookingData->using_seats ? esc_html__('Seat number', 'seatreg') : esc_html__('Place number', 'seatreg');
             $bookingDate = SeatregTimeService::getDateStringFromUnix($booking->booking_date);
             $status = $this->getStatus($booking->status);
             $paymentStatus = $this->_payment->payment_status ?? null;
@@ -188,7 +190,7 @@ class SeatregBookingPDF extends tFPDF {
             $seatLegend = SeatregRegistrationService::getSeatLegendFromLayout($this->_roomData, $booking->room_uuid, $booking->seat_id);
 
             $this->Cell(20, 6, $placeNumberText . ': ' . esc_html($booking->seat_nr), 0, 1, 'L');
-            $this->Cell(20, 6, esc_html__('Room name', 'seatreg') . ': ' . esc_html($booking->room_name), 0, 1, 'L');
+            $this->Cell(20, 6, $roomNameText . ': ' . esc_html($booking->room_name), 0, 1, 'L');
 
             if( $seatLegend ) {
                 $this->Cell(20, 6, esc_html__('Label', 'seatreg') . ': ' . esc_html($seatLegend), 0, 1, 'L');
@@ -233,9 +235,15 @@ class SeatregBookingPDF extends tFPDF {
 
         if( $this->_bookingData->send_approved_booking_email_qr_code ) {
             $qrContent = SeatregRegQRCodeService::getQRCodeContent( $this->_bookingId, $this->_bookingData->registration_code, $this->_bookingData->send_approved_booking_email_qr_code );
-            SeatregRegQRCodeService::generateQRCodeImage( $qrContent, $this->_bookingId );
-            
-            $this->image(SEATREG_TEMP_FOLDER_DIR. '/' . $this->_bookingId . '.png');
+            $qrFile = SeatregRegQRCodeService::generateQRCodeImage( $qrContent );
+
+            if( $qrFile ) {
+                try {
+                    $this->image($qrFile, null, null, 0, 0, 'PNG');
+                } finally {
+                    unlink($qrFile);
+                }
+            }
         }
     }
 
@@ -248,7 +256,7 @@ class SeatregBookingPDF extends tFPDF {
     protected function customFieldsWithValues($customField, $customData) {
         $cust_len = count(is_array($customData) ? $customData : []);
         $foundIt = false;
-	    $string = $customField['label'] . ': ';
+	    $string = SeatregCustomFieldService::translateLabel($customField['label']) . ': ';
 
         for($k = 0; $k < $cust_len; $k++) {
             if($customData[$k]['label'] == $customField['label'] ) {
@@ -259,6 +267,8 @@ class SeatregBookingPDF extends tFPDF {
                     }else if($customData[$k]['value'] === '0') {
                         $string .= esc_html__('Unchecked', 'seatreg');
                     }
+                }else if($customField['type'] === 'sel') {
+                    $string .= esc_html( SeatregCustomFieldService::translateOption($customField['label'], $customData[$k]['value']) );
                 }else {
                     $string .= esc_html($customData[$k]['value']);
                 }

@@ -148,7 +148,8 @@ class SeatregBookingService {
         $customFieldLabels = array_map(function($customField) {
             return $customField->label;
         }, is_array( $enteredCustomFieldData) ? $enteredCustomFieldData : [] );
-        $spotName = $registration->using_seats ? __('Seat', 'seatreg') : __('Place', 'seatreg');
+        $spotName = SeatregTerminologyService::getSeatNouns($registration)->singularUpper;
+        $roomName = SeatregTerminologyService::getRoomNouns($registration)->singularUpper;
         $hasCalendarDate = (boolean)$bookings[0]->calendar_date;
         $roomsLayout = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout ?? null);
         $seatLegends = array();
@@ -158,7 +159,7 @@ class SeatregBookingService {
         }
 
         $hasLegends = count(array_filter($seatLegends)) > 0;
-        $headers = array( __('Name', 'seatreg'), $spotName, __('Room', 'seatreg') );
+        $headers = array( __('Name', 'seatreg'), $spotName, $roomName );
 
         if($hasLegends) {
             $headers[] = __('Label', 'seatreg');
@@ -171,7 +172,7 @@ class SeatregBookingService {
         }
 
         foreach($customFieldLabels as $customFieldLabel) {
-            $headers[] = $customFieldLabel;
+            $headers[] = SeatregCustomFieldService::translateLabel($customFieldLabel);
         }
 
         $rows = array();
@@ -181,7 +182,7 @@ class SeatregBookingService {
             $row = array(
                 array( 'label' => __('Name', 'seatreg'), 'value' => $booking->first_name . ' ' . $booking->last_name ),
                 array( 'label' => $spotName, 'value' => $booking->seat_nr ),
-                array( 'label' => __('Room', 'seatreg'), 'value' => $booking->room_name ),
+                array( 'label' => $roomName, 'value' => $booking->room_name ),
             );
 
             if($hasLegends) {
@@ -204,9 +205,14 @@ class SeatregBookingService {
 
                     if( count($customFieldObject) > 0 && $customFieldObject[0]->type === 'check' ) {
                         $valueToDisplay = $bookingCustomField->value === '1' ? __('Yes', 'seatreg') : __('No', 'seatreg');
+                    }else if( count($customFieldObject) > 0 && $customFieldObject[0]->type === 'sel' ) {
+                        $valueToDisplay = SeatregCustomFieldService::translateOption($bookingCustomField->label, $bookingCustomField->value);
                     }
 
-                    $row[] = array( 'label' => $bookingCustomField->label, 'value' => $valueToDisplay );
+                    $row[] = array(
+                        'label' => SeatregCustomFieldService::translateLabel($bookingCustomField->label),
+                        'value' => $valueToDisplay
+                    );
                 }
             }
 
@@ -312,7 +318,7 @@ class SeatregBookingService {
         }
 
         return array(
-            'spotName' => $bookingData->using_seats ? __('Seat', 'seatreg') : __('Place', 'seatreg'),
+            'spotName' => SeatregTerminologyService::getSeatNouns($bookingData)->singularUpper,
             'rows' => $rows,
             'total' => ( $couponsEnabled ? self::applyCouponDiscountToTotalCost($totalCost, $appliedCoupon) : $totalCost ) . ' ' . $bookingData->paypal_currency_code,
         );
@@ -420,7 +426,36 @@ class SeatregBookingService {
         return false;
     }
 
-    public static function checkIfSeatAlreadyBooked($seatId, $seatNr, $existingBookings) {	
+    /**
+     *
+     * Count a request to send the booking receipt again and say whether it may go out. Counted
+     * under a lock, as requests sent at the same moment would otherwise all read the same count.
+     *
+     */
+    public static function claimReceiptResend($bookingId) {
+        $lockName = 'receipt_' . $bookingId;
+
+        if( !SeatregLockService::lock($lockName) ) {
+            return false;
+        }
+
+        try {
+            $transientName = 'seatreg_receipt_resends_' . $bookingId;
+            $resends = (int) get_transient($transientName);
+
+            if( $resends >= SEATREG_RECEIPT_RESEND_LIMIT ) {
+                return false;
+            }
+
+            set_transient($transientName, $resends + 1, SEATREG_RECEIPT_RESEND_WINDOW_SECONDS);
+
+            return true;
+        } finally {
+            SeatregLockService::unlock($lockName);
+        }
+    }
+
+    public static function checkIfSeatAlreadyBooked($seatId, $seatNr, $existingBookings) {
             $statusReport = (object) ['is_valid' => true, 'messages' => []];
             $bookingsLength = count($existingBookings);
     
@@ -428,7 +463,7 @@ class SeatregBookingService {
             
                 if( $existingBookings[$i]->seat_id == $seatId) {
                     $statusReport->is_valid = false;
-                    $statusReport->messages[] = 'Seat '. esc_html($seatNr) . ' with ID ' . $seatId . ' is already booked';
+                    $statusReport->messages[] = 'Seat '. esc_html($seatNr) . ' with ID ' . esc_html($seatId) . ' is already booked';
     
                     break;
                 }

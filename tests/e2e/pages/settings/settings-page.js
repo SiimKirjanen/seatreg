@@ -30,6 +30,10 @@ const FIELDS = {
 	requireWpLogin: { tab: 'general', selector: '#require-wp-login', kind: 'checkbox' },
 	maxSeats: { tab: 'general', selector: '#registration-max-seats', kind: 'text' },
 	usingSeats: { tab: 'general', selector: '#using-seats', kind: 'checkbox' },
+	roomNounSingular: { tab: 'general', selector: '#room-noun-singular', kind: 'text' },
+	roomNounPlural: { tab: 'general', selector: '#room-noun-plural', kind: 'text' },
+	seatNounSingular: { tab: 'general', selector: '#seat-noun-singular', kind: 'text' },
+	seatNounPlural: { tab: 'general', selector: '#seat-noun-plural', kind: 'text' },
 	wpUserBookingLimit: { tab: 'general', selector: '#wp-user-booking-limit', kind: 'text' },
 	wpUserSeatLimit: { tab: 'general', selector: '#wp-user-bookings-seat-limit', kind: 'text' },
 	bookingEmailLimit: { tab: 'general', selector: '#bookings-email-limit', kind: 'text' },
@@ -67,12 +71,6 @@ const FIELDS = {
 	},
 	requireName: { tab: 'booking-flow', selector: '#require-name', kind: 'checkbox' },
 	gmailRequired: { tab: 'booking-flow', selector: '#gmail-required', kind: 'checkbox' },
-	zoomOnTop: { tab: 'booking-flow', selector: '#zoom-on-top', kind: 'checkbox' },
-	seatSelectionBtnText: {
-		tab: 'booking-flow',
-		selector: '#seat-selection-btn-text',
-		kind: 'text',
-	},
 	customFooterText: {
 		tab: 'booking-flow',
 		selector: '#customFooterTextEditor',
@@ -89,6 +87,7 @@ const FIELDS = {
 	},
 	approvedBookingEmail: { tab: 'emails', selector: '#approved-booking-email', kind: 'checkbox' },
 	adminBookingNotification: { tab: 'emails', selector: '#booking-notification', kind: 'checkbox' },
+	notificationEmail: { tab: 'emails', selector: '#notification-email', kind: 'text' },
 	customizeEmailColors: { tab: 'emails', selector: '#customize-email-colors', kind: 'checkbox' },
 	emailBackgroundColor: { tab: 'emails', selector: '#email-background-color', kind: 'text' },
 	emailHeadingColor: { tab: 'emails', selector: '#email-heading-color', kind: 'text' },
@@ -124,6 +123,7 @@ const FIELDS = {
 	pageHeadingColor: { tab: 'pages', selector: '#page-heading-color', kind: 'text' },
 	pageTextColor: { tab: 'pages', selector: '#page-text-color', kind: 'text' },
 	bookingNotFoundText: { tab: 'pages', selector: '#bookingNotFoundTextEditor', kind: 'richText' },
+	registrationStyles: { tab: 'pages', selector: '#custom-styles', kind: 'text' },
 	bookingStatusStyles: {
 		tab: 'pages',
 		selector: 'textarea[name="booking-status-custom-styles"]',
@@ -135,7 +135,6 @@ const FIELDS = {
 		kind: 'text',
 	},
 
-	customStyles: { tab: 'advanced', selector: '#custom-styles', kind: 'text' },
 	publicApi: { tab: 'advanced', selector: '#public-api', kind: 'checkbox' },
 };
 
@@ -206,11 +205,6 @@ class SettingsPage {
 			.filter({ has: this.page.getByText(title, { exact: true }) });
 	}
 
-	/** @param {string} target The setting's selector, as the link names it */
-	summaryJumpLink(target) {
-		return this.bookingFlowSummary.locator(`.flow-jump[data-target="${target}"]`);
-	}
-
 	/* Sections */
 
 	sectionTab(tab) {
@@ -219,10 +213,6 @@ class SettingsPage {
 
 	sectionPanel(tab) {
 		return this.form.locator(`.settings-tab-panel[data-tab-panel="${tab}"]`);
-	}
-
-	get activeSectionPanel() {
-		return this.form.locator('.settings-tab-panel--active');
 	}
 
 	/* Settings */
@@ -260,10 +250,6 @@ class SettingsPage {
 
 	registrationDateValue(which) {
 		return this.page.locator(`#${which}-timestamp`);
-	}
-
-	get calendarDatesGroup() {
-		return this.form.locator('.form-group').filter({ has: this.page.locator('#calendar-dates') });
 	}
 
 	/** Part of the form, unlike the registration dates' popup picker. */
@@ -442,7 +428,8 @@ class SettingsPage {
 
 	/**
 	 * Create a registration on Home and open its settings. Goes through the Home
-	 * card because the menu opens the oldest registration rather than this one.
+	 * card because the menu opens the newest registration, which another worker
+	 * may have made since.
 	 *
 	 * @return {Promise<string>} The registration's code
 	 */
@@ -683,7 +670,7 @@ class SettingsPage {
 	 * @param {string[]} field.options The choices a select field offers
 	 */
 	async #fillNewCustomField({ label, type, options = [] }) {
-		await this.openSection('advanced');
+		await this.openSection('booking-flow');
 
 		await this.newCustomFieldLabel.fill(label);
 		await this.newCustomFieldType.selectOption({ label: CUSTOM_FIELD_TYPES[type] });
@@ -806,7 +793,7 @@ class SettingsPage {
 	}
 
 	async openEditOptions(label) {
-		await this.openSection('advanced');
+		await this.openSection('booking-flow');
 		await this.customField(label).locator('.edit-options').click();
 
 		await expect(this.editOptionsDialog).toBeVisible();

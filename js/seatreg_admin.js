@@ -1,5 +1,4 @@
 (function($) {
-	var canvasSupport = ($('html').hasClass('no-canvas') ? false : true);
 	var bookingOrderInManager = null;
 	var bookingManagerActiveAddBookingIdLookupIndex = 0;
 	var validCurrencyCodes = [
@@ -36,12 +35,9 @@
 	window.seatreg = {
 		builder: null,
 		selectedRegistration: null,
-		bookings: []
+		bookings: [],
+		uploadedImages: []
 	};
-
-	$('.time-stamp').each(function() {
-		$(this).text(timeStampToDateString($(this).text()));
-	});
 
 	function seaterg_admin_ajax(action, code, data) {
 		return $.ajax({
@@ -177,18 +173,9 @@
 	function seatreg_clear_builder_data() {
 		window.seatreg.builder.clearRegistrationData();
 		window.seatreg.bookings = [];
+		window.seatreg.uploadedImages = [];
 		window.seatreg.selectedRegistration = null;
 		window.seatreg.selectedRegistrationName = null;
-	}
-
-	function timeStampToDateString(timeStampText) {
-		if(!isNaN(timeStampText)) {
-			var date = new Date(parseInt(timeStampText));
-
-			return date.format("d.M.Y H:i");
-		}
-		
-		return timeStampText;
 	}
 
 	function generateUniqueString() {
@@ -250,25 +237,25 @@
 					}
 				}
 
-				if(data._response.data.uploadedImages.length > 0) {
-					window.seatreg.uploadedImages = data._response.data.uploadedImages;
-				}
+				window.seatreg.uploadedImages = data._response.data.uploadedImages;
 				$('.reg-title-name').text(registrationName);
-				
+
+				window.seatreg.selectedRegistration = code;
+				window.seatreg.settings = {
+					paypal_payments: data._response.data.registration[0].paypal_payments,
+					paypal_rest_payments: data._response.data.registration[0].paypal_rest_payments,
+					stripe_payments: data._response.data.registration[0].stripe_payments,
+					custom_payment: data._response.data.registration[0].custom_payment,
+					using_seats: data._response.data.registration[0].using_seats
+				};
+				window.seatreg.roomNouns = data._response.data.roomNouns;
+				window.seatreg.seatNouns = data._response.data.seatNouns;
+				seatregApplyNouns();
+
 				if(data._response.data.registration[0].registration_layout == null) {
-					window.seatreg.selectedRegistration = code;				
 					$('.seatreg-builder-popup').css({'display': 'block'});
 					window.seatreg.builder.syncData(null);
 				}else {
-					window.seatreg.selectedRegistration = code;
-					window.seatreg.settings = {
-						paypal_payments: data._response.data.registration[0].paypal_payments,
-						paypal_rest_payments: data._response.data.registration[0].paypal_rest_payments,
-						stripe_payments: data._response.data.registration[0].stripe_payments,
-						custom_payment: data._response.data.registration[0].custom_payment,
-						using_seats: data._response.data.registration[0].using_seats
-					};
-				
 					$('.seatreg-builder-popup').css({'display': 'block'});
 					window.seatreg.builder.syncData( $.parseJSON(data._response.data.registration[0].registration_layout) );
 				}
@@ -290,7 +277,7 @@ $('.builder-popup-close').on('click', function() {
 		alertify.confirm(translator.translate('unsavedChanges'),function(e) {
 			if (e) {
 				$('.seatreg-builder-popup').css({'display':'none'});
-				window.seatreg.builder.clearRegistrationData();
+				seatreg_clear_builder_data();
 			} 
 		});
 	}else {
@@ -356,19 +343,182 @@ function initOverviewCalendarDatePicker() {
 		altFormat: 'yy-mm-dd',
 		dateFormat: 'yy-mm-dd',
 		onSelect: function(dateText) {
-			$('#overview-calendar-date').val( seatregFormatCalendarDateForDisplay(dateText, WP_Seatreg.SITE_LANGUAGE) );
-			$('#existing-regs .room-list-item[data-active="true"]').trigger('click');
+			setCalendarDateUrlParam(dateText);
+			$('#overview-calendar-date').val( seatregFormatCalendarDateForDisplay(dateText, WP_Seatreg.SEATREG_SITE_LANGUAGE) );
+			alertify.success(translator.translate('reloadingPage'));
+			location.reload();
 		}
 	});
 
 	var initialInternal = $('#overview-calendar-date-value').val();
     if (initialInternal) {
         $('#overview-calendar-date').val(
-            seatregFormatCalendarDateForDisplay(initialInternal, WP_Seatreg.SITE_LANGUAGE)
+            seatregFormatCalendarDateForDisplay(initialInternal, WP_Seatreg.SEATREG_SITE_LANGUAGE)
         );
     }
 }
 initOverviewCalendarDatePicker();
+
+var seatregOverviewChartColors = {
+	confirmed: '#2e7d32',
+	pending: '#dba617',
+	open: '#2271b1'
+};
+
+//Column and bar are the same Chart.js type, told apart by which axis the categories run along
+var seatregOverviewChartTypes = {
+	doughnut: { type: 'doughnut' },
+	pie: { type: 'pie' },
+	column: { type: 'bar', indexAxis: 'x' },
+	bar: { type: 'bar', indexAxis: 'y' }
+};
+
+function seatregOverviewChartConfig(canvas, chartType) {
+	var shape = seatregOverviewChartTypes[chartType] || seatregOverviewChartTypes.doughnut;
+	var isBar = shape.type === 'bar';
+	var values = ['confirmed', 'pending', 'open'].map(function(part) {
+		return parseInt($(canvas).attr('data-' + part), 10) || 0;
+	});
+
+	return {
+		type: shape.type,
+		data: {
+			labels: [
+				translator.translate('overviewConfirmed'),
+				translator.translate('overviewPending'),
+				translator.translate('overviewOpen')
+			],
+			datasets: [{
+				data: values,
+				backgroundColor: [
+					seatregOverviewChartColors.confirmed,
+					seatregOverviewChartColors.pending,
+					seatregOverviewChartColors.open
+				],
+				borderWidth: isBar ? 0 : 2,
+				borderColor: '#fff'
+			}]
+		},
+		options: {
+			indexAxis: shape.indexAxis,
+			responsive: true,
+			maintainAspectRatio: false,
+			animation: false,
+			//The screen has its own legend beside the chart, with the percentages Chart.js does not show
+			plugins: { legend: { display: false } },
+			scales: isBar ? {
+				x: { beginAtZero: true, ticks: { precision: 0 }, grid: { display: shape.indexAxis === 'y' } },
+				y: { beginAtZero: true, ticks: { precision: 0 }, grid: { display: shape.indexAxis === 'x' } }
+			} : {}
+		}
+	};
+}
+
+//Every room's numbers are rendered up front, so switching is only a matter of which panel is shown.
+//A chart is drawn the first time its panel is shown, because Chart.js cannot size a hidden canvas
+function initOverviewRoomTabs() {
+	var $tabs = $('.seatreg-overview__rooms [role="tab"]');
+
+	if( $tabs.length === 0 ) {
+		return;
+	}
+
+	var charts = {};
+	var chartType = $('.seatreg-overview__chart-type[aria-pressed="true"]').first().attr('data-chart-type') || 'doughnut';
+
+	function drawChart($panel) {
+		var canvas = $panel.find('.seatreg-overview__canvas').get(0);
+
+		if( !canvas || typeof Chart === 'undefined' ) {
+			return;
+		}
+
+		var panelId = $panel.attr('id');
+
+		if( charts[panelId] ) {
+			charts[panelId].resize();
+
+			return;
+		}
+
+		charts[panelId] = new Chart(canvas.getContext('2d'), seatregOverviewChartConfig(canvas, chartType));
+	}
+
+	function selectTab($tab, moveFocus) {
+		$tabs.attr('aria-selected', 'false').attr('tabindex', '-1');
+		$('.seatreg-overview__panel').prop('hidden', true);
+
+		$tab.attr('aria-selected', 'true').attr('tabindex', '0');
+
+		var $panel = $('#' + $tab.attr('aria-controls'));
+		$panel.prop('hidden', false);
+		drawChart($panel);
+
+		if( moveFocus ) {
+			$tab.trigger('focus');
+		}
+	}
+
+	$tabs.on('click', function() {
+		selectTab($(this), false);
+	});
+
+	$tabs.on('keydown', function(event) {
+		var index = $tabs.index(this);
+		var nextIndex = null;
+
+		switch(event.key) {
+			case 'ArrowDown':
+			case 'ArrowRight':
+				nextIndex = (index + 1) % $tabs.length;
+				break;
+			case 'ArrowUp':
+			case 'ArrowLeft':
+				nextIndex = (index - 1 + $tabs.length) % $tabs.length;
+				break;
+			case 'Home':
+				nextIndex = 0;
+				break;
+			case 'End':
+				nextIndex = $tabs.length - 1;
+				break;
+			default:
+				return;
+		}
+
+		event.preventDefault();
+		selectTab($tabs.eq(nextIndex), true);
+	});
+
+	//Every panel carries its own set of buttons, so the pressed one is kept in step across all of them
+	$('.seatreg-overview__panels').on('click', '.seatreg-overview__chart-type', function() {
+		var picked = $(this).attr('data-chart-type');
+
+		if( picked === chartType ) {
+			return;
+		}
+
+		chartType = picked;
+
+		$('.seatreg-overview__chart-type').each(function() {
+			$(this).attr('aria-pressed', $(this).attr('data-chart-type') === chartType ? 'true' : 'false');
+		});
+
+		Object.keys(charts).forEach(function(panelId) {
+			charts[panelId].destroy();
+			delete charts[panelId];
+		});
+
+		drawChart($('.seatreg-overview__panel:not([hidden])'));
+	});
+
+	drawChart($('.seatreg-overview__panel:not([hidden])'));
+}
+
+//Chart.js is enqueued on this screen only, so wait for every footer script to have run
+$(function() {
+	initOverviewRoomTabs();
+});
 
 function initBookingManagerCalendarDatePicer() {
 	$('#booking-manager-calendar-date').datepicker({
@@ -377,7 +527,7 @@ function initBookingManagerCalendarDatePicer() {
 		dateFormat: 'yy-mm-dd',
 		onSelect: function(dateText) {
 			setCalendarDateUrlParam(dateText);
-			$('#booking-manager-calendar-date').val( seatregFormatCalendarDateForDisplay(dateText, WP_Seatreg.SITE_LANGUAGE) );
+			$('#booking-manager-calendar-date').val( seatregFormatCalendarDateForDisplay(dateText, WP_Seatreg.SEATREG_SITE_LANGUAGE) );
 			alertify.success(translator.translate('reloadingPage'));
 			location.reload(); 
 		}
@@ -385,7 +535,7 @@ function initBookingManagerCalendarDatePicer() {
 	var initialInternal = $('#booking-manager-calendar-date').val();
     if (initialInternal) {
         $('#booking-manager-calendar-date').val(
-            seatregFormatCalendarDateForDisplay(initialInternal, WP_Seatreg.SITE_LANGUAGE)
+            seatregFormatCalendarDateForDisplay(initialInternal, WP_Seatreg.SEATREG_SITE_LANGUAGE)
         );
     }
 }
@@ -476,77 +626,6 @@ $('#seatreg-booking-manager').on('easytabs:after', '.tab-container', function(e,
 	if(targetPanel && targetPanel.attr('id') && window.history && window.history.replaceState) {
 		window.history.replaceState(null, '', '#' + targetPanel.attr('id'));
 	}
-});
-
-$('#existing-regs-wrap').on('click', '.room-list-item', function() {
-	var code = $('#seatreg-reg-code').val();
-	var target = $(this).attr('data-stats-target');
-	var calendarDate = $('#overview-calendar-date-value').val() || null;
-	var overViewContainer = $(this).closest('.reg-overview');
-	overViewContainer.append($('<img>').attr('src', WP_Seatreg.plugin_dir_url + 'img/ajax_loader.gif').addClass('ajax_loader'));
-
-	var promise = seaterg_admin_ajax2('seatreg_get_room_stats', code, {
-		target: target, 
-		calendarDate: calendarDate
-	});
-
-	promise.done(function(data) {
-		overViewContainer.replaceWith(data).promise().done(function() {
-			$('#existing-regs-wrap .reg-overview').find('.time-stamp').each(function() {
-				$(this).text(timeStampToDateString($(this).text()));
-			});
-
-			var donutWrapper = $('#existing-regs-wrap').find('.reg-overview-donuts');		
-			var doughnutData = [
-				{
-					value: parseInt(donutWrapper.find('.seats-open-don').val()),
-					color:"#61B329"
-				},
-				{
-					value : parseInt(donutWrapper.find('.seats-bron-don').val()),
-					color : "#FFFF00"
-				},
-				{
-					value : parseInt(donutWrapper.find('.seats-taken-don').val()),
-					color : "red"
-				}
-			
-			];
-
-			if( canvasSupport) {
-				var ctx = donutWrapper.find('.stats-doughnut').get(0).getContext("2d");
-				var myNewChart = new Chart(ctx).Doughnut(doughnutData,{animation: false});
-			}
-
-		});
-		initOverviewCalendarDatePicker();
-		
-	});
-	promise.fail = seatreg_admin_ajax_error;
-});
-
-$('.reg-overview-donuts').each(function() {
-	var donutWrapper = $(this);
-	var doughnutData = [
-		{
-			value: parseInt(donutWrapper.find('.seats-open-don').val()),
-			color:"#61B329"
-		},
-		{
-			value : parseInt(donutWrapper.find('.seats-bron-don').val()),
-			color : "#FFFF00"
-		},
-		{
-			value : parseInt(donutWrapper.find('.seats-taken-don').val()),
-			color : "red"
-		}
-	
-	];
-
-	if(canvasSupport) {
-		var ctx = donutWrapper.find('.stats-doughnut').get(0).getContext("2d");
-		var myNewChart = new Chart(ctx).Doughnut(doughnutData,{animation: false});
-	}			
 });
 
 /*
@@ -683,7 +762,7 @@ $(document).on('shown.bs.modal', '#booking-activity-modal', function () {
 
 		if(Array.isArray(logs) && logs.length > 0) {
 			logs.forEach(function(log) {
-				logsWrap.append('<div>'+ log.log_date +'</div>').append('<div>'+ log.log_message +'</div>');
+				logsWrap.append($('<div>').text(log.log_date)).append($('<div>').text(log.log_message));
 			});
 		}else {
 			logsWrap.append(translator.translate('noActivityLogged'));
@@ -712,7 +791,7 @@ $('#registration-activity-modal').on('shown.bs.modal', function () {
 
 		if(Array.isArray(logs) && logs.length > 0) {
 			logs.forEach(function(log) {
-				logsWrap.append('<div>'+ log.log_date +'</div>').append('<div>'+ log.log_message +'</div>');
+				logsWrap.append($('<div>').text(log.log_date)).append($('<div>').text(log.log_message));
 			});
 		}else {
 			logsWrap.append(translator.translate('noActivityLogged'));
@@ -1020,6 +1099,12 @@ $('#seatreg-booking-manager').on('click', '#add-modal-remove-seat', function() {
 });
 
 $('#seatreg-booking-manager').on('click', '.add-booking', function() {
+	if (!$(this).data('has-seats')) {
+		alertify.error(seatregFormat(seatregAgree(translator.translate('noSeatsToBook'), seatregSeatNouns()), [seatregSeatNouns().plural]));
+
+		return;
+	}
+
 	var customFields = $(this).data('custom-fields') || [];
 	var registrationCode = $(this).data('registration-code');
 	var modal = $('#add-booking-modal');
@@ -1030,20 +1115,31 @@ $('#seatreg-booking-manager').on('click', '.add-booking', function() {
 	customFields.forEach(function(customField) {
 		var type = customField.type;
 		var label = customField.label;
+		var $input;
 
 		if(type === "check") {
-			modalCutsom.append('<div class="modal-custom" data-type="check"><label for="'+ label +'" class="modal-custom-l"><h5>'+ label +'</h5></label><br><input type="checkbox" id="'+ label +'" class="modal-custom-v" /></div>');
+			$input = $('<input type="checkbox" />');
 		}else if(type === "sel") {
 			var selectOptions = customField.options;
 
-			if(Array.isArray(selectOptions)) {
-				modalCutsom.append('<div class="modal-custom"><label class="modal-custom-l" for="'+ label +'"><h5>'+ label+ '</h5></label><br><select id="'+ label +'" class="modal-custom-v">' +  selectOptions.map((option) => {
-					return '<option>' + option + '</option>';
-				})  + '</select>' + '</div>');
+			if(!Array.isArray(selectOptions)) {
+				return;
 			}
+
+			$input = $('<select>').append(selectOptions.map(function(option) {
+				return $('<option>').text(option);
+			}));
 		}else {
-			modalCutsom.append('<div class="modal-custom"><label class="modal-custom-l" for="'+ label +'"><h5>'+ label +'</h5></label><br><input type="text" id="'+ label +'" class="modal-custom-v" /></div>');
+			$input = $('<input type="text" />');
 		}
+
+		modalCutsom.append(
+			$('<div class="modal-custom">').attr('data-type', type === "check" ? type : null).append(
+				$('<label class="modal-custom-l">').attr('for', label).append($('<h5>').text(label)),
+				'<br>',
+				$input.attr('id', label).addClass('modal-custom-v')
+			)
+		);
 	});
 	modal.modal('show');
 });
@@ -1150,39 +1246,24 @@ function seatregGenerateImportBookingBox(bookingData, validationData) {
 		$bookingWrap.attr('data-is-valid', 'true');
 	}
 	
-	$bookingWrap.append('<div><b>Name: </b>' + bookingData.first_name + ',</div>');
-	$bookingWrap.append('<div>' + bookingData.last_name + ',</div>');
-	$bookingWrap.append('<div><b>Seat: </b>' + bookingData.seat_nr + '</div>');
+	$bookingWrap.append($('<div>').append('<b>Name: </b>', document.createTextNode(bookingData.first_name + ',')));
+	$bookingWrap.append($('<div>').text(bookingData.last_name + ','));
+	$bookingWrap.append($('<div>').append($('<b>').text(seatregSeatNouns().singularUpper + ': '), document.createTextNode(bookingData.seat_nr)));
 
 	if(validationData.room_name) {
-		$bookingWrap.append('<div><b>Room: </b>' + validationData.room_name + '</div>');
+		$bookingWrap.append($('<div>').append($('<b>').text(seatregRoomNouns().singularUpper + ': '), document.createTextNode(validationData.room_name)));
 	}
 
 	if( !validationData.is_valid ) {
-		$bookingWrap.append('<i class="fa fa-exclamation-triangle import-bookings-finalization-modal__warning-icon" aria-hidden="true" data-powertip="' +  validationData.messages.join(', ')  + '"></i>');
+		$bookingWrap.append($('<i class="fa fa-exclamation-triangle import-bookings-finalization-modal__warning-icon" aria-hidden="true"></i>').attr('data-powertip', validationData.messages.join(', ')));
 	}else {
 		$bookingWrap.append('<i class="fa fa-trash-o import-bookings-finalization-modal__trash-icon" data-action="remove-row" aria-hidden="true" data-powertip="Remove from the import"></i>');
 	}
 
-	var hiddenInputs = [
-		'<input type="hidden" data-name="first_name" value="' + bookingData.first_name + '" />',
-		'<input type="hidden" data-name="last_name" value="' + bookingData.last_name + '" />',
-		'<input type="hidden" data-name="email" value="' + bookingData.email + '" />',
-		'<input type="hidden" data-name="seat_id" value="' + bookingData.seat_id + '" />',
-		'<input type="hidden" data-name="seat_nr" value="' + bookingData.seat_nr + '" />',
-		'<input type="hidden" data-name="room_uuid" value="' + bookingData.room_uuid + '" />',
-		'<input type="hidden" data-name="booking_date" value="' + bookingData.booking_date + '" />',
-		'<input type="hidden" data-name="booking_confirm_date" value="' + bookingData.booking_confirm_date + '" />',
-		'<input type="hidden" data-name="custom_field_data" value=\'' + bookingData.custom_field_data + '\' />',
-		'<input type="hidden" data-name="status" value="' + bookingData.status + '" />',
-		'<input type="hidden" data-name="booking_id" value="' + bookingData.booking_id + '" />',
-		'<input type="hidden" data-name="booker_email" value="' + bookingData.booker_email + '" />',
-		'<input type="hidden" data-name="multi_price_selection" value="' + bookingData.multi_price_selection + '" />',
-		'<input type="hidden" data-name="logged_in_user_id" value="' + bookingData.logged_in_user_id + '" />'
-	].join('');
-	
-	$bookingWrap.append(hiddenInputs);
-        	
+	Object.keys(bookingData).forEach(function(name) {
+		$bookingWrap.append($('<input type="hidden" />').attr('data-name', name).val(bookingData[name]));
+	});
+
 	return $bookingWrap;
 }
 
@@ -1295,43 +1376,56 @@ $('#seatreg-booking-manager').on('click', '.edit-btn', function() {
 	modal.find('#edit-booking-seat-nr').val(info.find('.seat-nr-box').text());
 
 	if(isSingleBooking) {
-		modalEmail.append('<label for="booker-email-change-field"><h5>'+ translator.translate('email') +'</h5></label><br><input type="email" id="booker-email-change-field" name="booker-email" class="modal-email-input" value="'+ info.data('booker-email') +'" />');
+		modalEmail.append(
+			'<label for="booker-email-change-field"><h5>'+ translator.translate('email') +'</h5></label><br>',
+			$('<input type="email" id="booker-email-change-field" name="booker-email" class="modal-email-input" />').val(info.data('booker-email'))
+		);
 	}else {
 		modalEmail.append(
 			'<label for="email-change-field"><h5>' +
 				translator.translate('email') +
-			'</h5></label><br>' +
-			'<input type="email" id="email-change-field" name="email" class="modal-email-input" style="margin-bottom:12px" value="'+ info.data('email') +'" /><br>' +
+			'</h5></label><br>',
+			$('<input type="email" id="email-change-field" name="email" class="modal-email-input" style="margin-bottom:12px" />').val(info.data('email')),
+			'<br>' +
 			'<label for="booker-email-change-field"><h5>' +
 				translator.translate('bookingMainEmail') +
-			'</h5></label> <i class="fa fa-question-circle seatreg-ui-tooltip" aria-hidden="true" title="' + translator.translate('multiBookingMailEmailEditDesc') + '"></i><br>' +
-			'<input type="email" id="booker-email-change-field" name="booker-email" class="modal-email-input" value="'+ info.data('booker-email') +'" />'
+			'</h5></label> ',
+			$('<i class="fa fa-question-circle seatreg-ui-tooltip" aria-hidden="true"></i>').attr('title', seatregFormat(seatregAgree(translator.translate('multiBookingMailEmailEditDesc'), seatregSeatNouns()), [seatregSeatNouns().singular])),
+			'<br>',
+			$('<input type="email" id="booker-email-change-field" name="booker-email" class="modal-email-input" />').val(info.data('booker-email'))
 		);
 	}
 
 	info.find('.custom-field').each(function() {
 		var type = $(this).data('type');
+		var label = $(this).find('.custom-field-label').text();
+		var $value = $(this).find('.custom-field-value');
+		var $input;
 
 		if(type === "check") {
-			var isChecked = $(this).find('.custom-field-value').data('checked') === true ? 'checked' : '';
-
-			modalCutsom.append('<div class="modal-custom" data-type="check"><label for="'+ $(this).find('.custom-field-label').text() +'" class="modal-custom-l"><h5>'+ $(this).find('.custom-field-label').text() +'</h5></label><br><input type="checkbox" id="'+ $(this).find('.custom-field-label').text() +'" class="modal-custom-v" ' + isChecked +' /></div>');
+			$input = $('<input type="checkbox" />').prop('checked', $value.data('checked') === true);
 		}else if(type === "sel") {
-			var selectOptions = $(this).find('.custom-field-value').data('options');
-			var selectedOption = $(this).find('.custom-field-value').text().trim();
+			var selectOptions = $value.data('options');
+			var selectedOption = $value.text().trim();
 
-			if(Array.isArray(selectOptions)) {
-				modalCutsom.append('<div class="modal-custom"><label class="modal-custom-l" for="'+ $(this).find('.custom-field-label').text() +'"><h5>'+ $(this).find('.custom-field-label').text() + '</h5></label><br><select id="'+ $(this).find('.custom-field-label').text() +'" class="modal-custom-v">' +  selectOptions.map((option) => {
-					if(option === selectedOption) {
-						return '<option selected>' + option + '</option>';
-					}
-					return '<option>' + option + '</option>';
-				})  + '</select>' + '</div>');
+			if(!Array.isArray(selectOptions)) {
+				return;
 			}
 
+			$input = $('<select>').append(selectOptions.map(function(option) {
+				return $('<option>').text(option).prop('selected', option === selectedOption);
+			}));
 		}else {
-			modalCutsom.append('<div class="modal-custom"><label class="modal-custom-l" for="'+ $(this).find('.custom-field-label').text() +'"><h5>'+ $(this).find('.custom-field-label').text() +'</h5></label><br><input type="text" id="'+ $(this).find('.custom-field-label').text() +'" class="modal-custom-v" value="'+ $(this).find('.custom-field-value').text() +'" /></div>');
+			$input = $('<input type="text" />').val($value.text());
 		}
+
+		modalCutsom.append(
+			$('<div class="modal-custom">').attr('data-type', type === "check" ? type : null).append(
+				$('<label class="modal-custom-l">').attr('for', label).append($('<h5>').text(label)),
+				'<br>',
+				$input.attr('id', label).addClass('modal-custom-v')
+			)
+		);
 	});
 
 	$('#edit-room-error, #edit-seat-error').text('');
@@ -1385,21 +1479,23 @@ $('#seatreg-booking-manager').on('change keyup', '#add-booking-modal-form input[
 	$modalBodyItem.find('input[name="seat-multi-price[]"]').remove();
 
 	if(Array.isArray(seatPrice)) {
-		$modalBodyItem.find('.add-modal-input-wrap').last().after(`
-			<div class="add-modal-input-wrap" data-type="price-selection">
-				<label>
-					<h5>
-						${translator.translate('price')}
-					</h5>
-					<select name="seat-multi-price[]">
-						${seatPrice.map((price) => {
-							return `<option value="${price.uuid}">${price.price} (${price.description})</option>`;
-						}).join('')}
-					</select>
-					<div class="input-error"></div>
-				</label>
-			</div>
-		`);
+		const $priceSelect = $('<select>').attr('name', 'seat-multi-price[]');
+
+		seatPrice.forEach((price) => {
+			$priceSelect.append(
+				$('<option>').val(price.uuid).text(`${price.price} (${price.description})`)
+			);
+		});
+
+		$modalBodyItem.find('.add-modal-input-wrap').last().after(
+			$('<div>').addClass('add-modal-input-wrap').attr('data-type', 'price-selection').append(
+				$('<label>').append(
+					$('<h5>').text(translator.translate('price')),
+					$priceSelect,
+					$('<div>').addClass('input-error')
+				)
+			)
+		);
 	}else {
 		$modalBodyItem.find('.add-modal-input-wrap').last().after(`
 			<input type="hidden" name="seat-multi-price[]" value="" />			
@@ -1505,16 +1601,16 @@ $('#seatreg-booking-manager').on('click', '#add-booking-btn', function() {
 			var data = resp.data;
 
 			if(data.status === 'room-searching') {
-				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="room[]"]').closest('.add-modal-input-wrap').find('.input-error').text(translator.translate('roomNotExist'));
-				alertify.error(translator.translate('roomNotExist'));
+				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="room[]"]').closest('.add-modal-input-wrap').find('.input-error').text(seatregFormat(translator.translate('roomNotExist'), [seatregRoomNouns().singularUpper]));
+				alertify.error(seatregFormat(translator.translate('roomNotExist'), [seatregRoomNouns().singularUpper]));
 			}
 			if(data.status === 'seat-id-searching') {
-				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="seat-id[]"]').closest('.add-modal-input-wrap').find('.input-error').text(translator.translate('seatIdNotExist'));
-				alertify.error(translator.translate('seatIdNotExist'));
+				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="seat-id[]"]').closest('.add-modal-input-wrap').find('.input-error').text(seatregFormat(translator.translate('seatIdNotExist'), [seatregSeatNouns().singularUpper]));
+				alertify.error(seatregFormat(translator.translate('seatIdNotExist'), [seatregSeatNouns().singularUpper]));
 			}
 			if(data.status === 'seat-booked') {
-				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="seat-id[]"]').closest('.add-modal-input-wrap').find('.input-error').text(translator.translate('seatAlreadyBookedPending'));
-				alertify.error(translator.translate('seatAlreadyBookedPending'));
+				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="seat-id[]"]').closest('.add-modal-input-wrap').find('.input-error').text(seatregFormat(seatregAgree(translator.translate('seatAlreadyBookedPending'), seatregSeatNouns()), [seatregSeatNouns().singularUpper]));
+				alertify.error(seatregFormat(seatregAgree(translator.translate('seatAlreadyBookedPending'), seatregSeatNouns()), [seatregSeatNouns().singularUpper]));
 			}
 			if(data.status === 'create failed') {
 				alert(translator.translate('errorBookingUpdate'));
@@ -1527,14 +1623,21 @@ $('#seatreg-booking-manager').on('click', '#add-booking-btn', function() {
 				}
 			}
 			if(data.status === 'duplicate-seat') {
-				alertify.error(translator.translate('duplicateSeatDetected'));
+				alertify.error(seatregFormat(seatregAgree(translator.translate('duplicateSeatDetected'), seatregSeatNouns()), [seatregSeatNouns().singular]));
 			}
 			if(data.status === 'seat-price-not-found') {
 				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="seat-multi-price[]"]').closest('.add-modal-input-wrap').find('.input-error').text(translator.translate('priceNotFound'));
 			}
+			if(data.status === 'email-validation-failed') {
+				$('#add-booking-modal-form .modal-body-item').eq(data.index).find('[name="email[]"]').closest('.add-modal-input-wrap').find('.input-error').text(translator.translate('editEmailNotValid'));
+				alertify.error(translator.translate('editEmailNotValid'));
+			}
 			if(data.status === 'primary-email-validation-failed') {
 				$('#multi-booking-primary-email .bottom-action-item__input-error').text(translator.translate('primaryEmailValidationFailed'));
 				alertify.error(translator.translate('primaryEmailValidationFailed'));
+			}
+			if(data.status === 'date not correct') {
+				alertify.error(translator.translate('dateNotCorrect'));
 			}
 		}
 	});
@@ -1640,7 +1743,7 @@ $('#seatreg-booking-manager').on('click', '#edit-update-btn', function() {
 			bookingInfo.find('.seat-name-box').attr('title', first_name + ' ' + last_name).find('.full-name').text(first_name + ' ' + last_name);
 			bookingInfo.find('.f-name').val(first_name);
 			bookingInfo.find('.l-name').val(last_name);
-			bookingInfo.attr('data-email', editInfo.email);
+			bookingInfo.attr('data-email', editInfo.email).data('email', editInfo.email);
 
 			if (editInfo.email) {
 				bookingInfo.find('[data-more-info="email"]').text(editInfo.email);
@@ -1689,16 +1792,16 @@ $('#seatreg-booking-manager').on('click', '#edit-update-btn', function() {
 
 		}else {
 			if(data.status == 'room-searching') {
-				$('#edit-room-error').text(translator.translate('roomNotExist'));
-				alertify.error(translator.translate('roomNotExist'));
+				$('#edit-room-error').text(seatregFormat(translator.translate('roomNotExist'), [seatregRoomNouns().singularUpper]));
+				alertify.error(seatregFormat(translator.translate('roomNotExist'), [seatregRoomNouns().singularUpper]));
 			}
 			if(data.status == 'seat-id-searching') {
-				$('#edit-seat-error').text(translator.translate('seatIdNotExist'));
-				alertify.error(translator.translate('seatIdNotExist'));
+				$('#edit-seat-error').text(seatregFormat(translator.translate('seatIdNotExist'), [seatregSeatNouns().singularUpper]));
+				alertify.error(seatregFormat(translator.translate('seatIdNotExist'), [seatregSeatNouns().singularUpper]));
 			}
 			if(data.status == 'seat-booked') {
-				$('#edit-seat-error').text(translator.translate('seatAlreadyBookedPending'));
-				alertify.error(translator.translate('seatAlreadyBookedPending'));
+				$('#edit-seat-error').text(seatregFormat(seatregAgree(translator.translate('seatAlreadyBookedPending'), seatregSeatNouns()), [seatregSeatNouns().singularUpper]));
+				alertify.error(seatregFormat(seatregAgree(translator.translate('seatAlreadyBookedPending'), seatregSeatNouns()), [seatregSeatNouns().singularUpper]));
 			}
 			if(data.status == 'update failed') {
 				alert(translator.translate('errorBookingUpdate'));
@@ -1815,31 +1918,32 @@ $('.seatreg_page_seatreg-options .apply-custom-field').on('click', function(e) {
 });
 
 function seatreg_insert_custom_field(label,type,options, placeToPut) {
-		var containerDiv = $('<div class="custom-container" data-label="'+ label +'"></div>');
+		var containerDiv = $('<div class="custom-container"></div>').attr('data-label', label);
 		var move_up = $('<i class="custom-container-move custom-container-move-up">▲</i>');
 		var move_down = $('<i class="custom-container-move custom-container-move-down">▼</i>');
 		containerDiv.append(move_up);
 		containerDiv.append(move_down);
 
 		if(type == 'field') {
-			var cusLabel = $('<label><span class="l-text">'+ label +'</span><input type="text"/></label> <div class="custom-container-controls"><span class="seatreg-ui-tooltip" title="' + translator.translate("preventsBookingWhenSameInputValueProvided") +'">'+ translator.translate("unique") +'</span> <input type="checkbox" class="unique-input" /> <span class="seatreg-ui-tooltip" title="'+ translator.translate("makeFieldOptional") +'">'+ translator.translate("optional") +'</span> <input type="checkbox" class="optional-input" /> <i class="fa fa-times-circle remove-cust-item"></i></div>'); 
+			var cusLabel = $('<label><span class="l-text"></span><input type="text"/></label> <div class="custom-container-controls"><span class="seatreg-ui-tooltip" title="' + translator.translate("preventsBookingWhenSameInputValueProvided") +'">'+ translator.translate("unique") +'</span> <input type="checkbox" class="unique-input" /> <span class="seatreg-ui-tooltip" title="'+ translator.translate("makeFieldOptional") +'">'+ translator.translate("optional") +'</span> <input type="checkbox" class="optional-input" /> <i class="fa fa-times-circle remove-cust-item"></i></div>'); 
 			containerDiv.attr('data-type','text').append(cusLabel);
 		}else if(type == 'checkbox') {
-			var cusLabel = $('<label><span class="l-text">'+ label +'</span><input type="checkbox"/></label><div class="custom-container-controls"><i class="fa fa-times-circle remove-cust-item"></i></div>'); 
+			var cusLabel = $('<label><span class="l-text"></span><input type="checkbox"/></label><div class="custom-container-controls"><i class="fa fa-times-circle remove-cust-item"></i></div>'); 
 			containerDiv.attr('data-type','check').append(cusLabel);
 
 		}else if(type == 'select') {
-			var lab = $('<label><span class="l-text">'+ label + '</span></label>'); 
+			var lab = $('<label><span class="l-text"></span></label>');
 			var sel = $('<select></select>');
 			var arrlen = options.length;
 
 			for(var i = 0; i < arrlen;i++) {
-				sel.append('<option>' + options[i] + '</option>');
+				sel.append($('<option>').text(options[i]));
 			}
 			var remBtn = '<div class="custom-container-controls"><i class="fa fa-times-circle remove-cust-item"></i></div>';
 			lab.append(sel,remBtn);
 			containerDiv.attr('data-type','sel').append(lab);
-		}	
+		}
+		containerDiv.find('.l-text').text(label);
 		placeToPut.append(containerDiv);
 		initTooltips();
 }
@@ -1867,7 +1971,10 @@ $('.seatreg_page_seatreg-options .add-select-option').on('click', function(e) {
 			return;
 		}
 
-		$(this).prev().prev().append('<li class="select-option"><span class="option-value">'+ $(this).prev().find('.option-name').val() +'</span><i class="fa fa-times-circle remove-cust-item"></i></li>');
+		var $selectOption = $('<li class="select-option"><span class="option-value"></span><i class="fa fa-times-circle remove-cust-item"></i></li>');
+
+		$selectOption.find('.option-value').text(selectOptionValue);
+		$(this).prev().prev().append($selectOption);
 });
 
 $('.seatreg_page_seatreg-options .existing-custom-fields').on('click','.remove-cust-item', function() {
@@ -1918,17 +2025,23 @@ $('.seatreg_page_seatreg-options .existing-custom-fields').on('click', '.edit-op
         <button id="save-options" class="btn btn-success mt-2 w-100">Save Changes and Close</button>
     `;
 
+    function appendOptionRow(optionText) {
+        var $row = $('<li class="d-flex"><input type="text"><button class="remove-option btn btn-danger ml-2 w-100">Remove</button></li>');
+
+        $row.find('input').val(optionText);
+        $('#options-list', dialog).append($row);
+    }
+
     // Populate the dialog with existing options
     options.each(function() {
-        var optionText = $(this).text();
-        $('#options-list', dialog).append('<li class="d-flex"><input type="text" value="' + optionText + '"><button class="remove-option btn btn-danger ml-2 w-100">Remove</button></li>');
+        appendOptionRow($(this).text());
     });
 
     // Add event listeners for adding, removing, and saving options
     dialog.querySelector('#add-option').addEventListener('click', function() {
         var newOptionText = dialog.querySelector('#new-option').value;
         if (newOptionText !== '') {
-            $('#options-list', dialog).append('<li class="d-flex"><input type="text" value="' + newOptionText + '"><button class="remove-option btn btn-danger ml-2 w-100">Remove</button></li>');
+            appendOptionRow(newOptionText);
             dialog.querySelector('#new-option').value = ''; // Clear the input field
         }
     });
@@ -1956,7 +2069,7 @@ $('.seatreg_page_seatreg-options .existing-custom-fields').on('click', '.edit-op
         // Update the select element with new options
         selectElement.empty();
         $.each(newOptions, function(index, option) {
-            selectElement.append('<option><span class="option-value">' + option + '</span></option>');
+            selectElement.append($('<option>').text(option));
         });
 
         dialog.close();
@@ -2693,24 +2806,6 @@ initTooltips();
 	============================================
 */
 
-// Lightweight printf-style replace supporting %s, %d and positional %1$d, %2$s tokens.
-function seatregFlowFormat(template, args) {
-	if (!args || !args.length) {
-		return template;
-	}
-
-	return template
-		.replace(/%(\d+)\$[ds]/g, function(match, position) {
-			return args[parseInt(position, 10) - 1];
-		})
-		.replace(/%[ds]/g, (function() {
-			var index = 0;
-			return function() {
-				return args[index++];
-			};
-		})());
-}
-
 // Appends a titled, bulleted group to the summary box (skipped when it has no items).
 function seatregAppendFlowGroup($box, title, items) {
 	if (!items.length) {
@@ -2754,16 +2849,27 @@ function seatregRenderBookingFlowSummary() {
 		var closedText = t('flowClosed');
 		var closeReason = ($form.find('#registration-close-reason').val() || '').trim();
 		if (closeReason !== '') {
-			closedText += ' ' + seatregFlowFormat(t('flowClosedReason'), [closeReason]);
+			closedText += ' ' + seatregFormat(t('flowClosedReason'), [closeReason]);
 		}
 		$box.text(closedText);
 
 		return;
 	}
 
+	// The summary follows the form as it is typed, so it reads the noun fields rather than the
+	// saved nouns, and falls back to the checkbox the same way the server does.
+	var typedSingular = ($form.find('#seat-noun-singular').val() || '').trim();
+	var typedPlural = ($form.find('#seat-noun-plural').val() || '').trim();
+	var renamed = typedSingular !== '' && typedPlural !== '';
 	var usingSeats = $form.find('#using-seats').is(':checked');
-	var nounSingular = usingSeats ? t('flowSeatSingular') : t('flowPlaceSingular');
-	var nounPlural = usingSeats ? t('flowSeatPlural') : t('flowPlacePlural');
+	var nounSingular = renamed ? typedSingular : (usingSeats ? t('flowSeatSingular') : t('flowPlaceSingular'));
+	var nounPlural = renamed ? typedPlural : (usingSeats ? t('flowSeatPlural') : t('flowPlacePlural'));
+	var nouns = {
+		gender: renamed ? $form.find('#seat-noun-gender').val() : (usingSeats ? t('flowSeatGender') : t('flowPlaceGender'))
+	};
+	var agreeing = function(key) {
+		return seatregAgree(t(key), nouns);
+	};
 
 	// Each item carries its sentence and the selector of the setting it describes (for the jump link).
 	var item = function(text, target) {
@@ -2793,11 +2899,11 @@ function seatregRenderBookingFlowSummary() {
 
 		var wpBookingLimit = parseInt($form.find('#wp-user-booking-limit').val(), 10);
 		if (!isNaN(wpBookingLimit) && wpBookingLimit > 0) {
-			beforeBooking.push(item(seatregFlowFormat(t('flowWpBookingLimit'), [wpBookingLimit, nounPlural]), '#wp-user-booking-limit'));
+			beforeBooking.push(item(seatregFormat(agreeing('flowWpBookingLimit'), [wpBookingLimit, nounPlural]), '#wp-user-booking-limit'));
 		}
 		var wpSeatLimit = parseInt($form.find('#wp-user-bookings-seat-limit').val(), 10);
 		if (!isNaN(wpSeatLimit) && wpSeatLimit > 0) {
-			beforeBooking.push(item(seatregFlowFormat(t('flowWpSeatLimit'), [wpSeatLimit, nounPlural]), '#wp-user-bookings-seat-limit'));
+			beforeBooking.push(item(seatregFormat(t('flowWpSeatLimit'), [wpSeatLimit, nounPlural]), '#wp-user-bookings-seat-limit'));
 		}
 	}
 
@@ -2834,9 +2940,9 @@ function seatregRenderBookingFlowSummary() {
 	// --- Making a booking: selection & checkout ---
 	var maxSeats = parseInt($form.find('#registration-max-seats').val(), 10);
 	if (!isNaN(maxSeats) && maxSeats > 0) {
-		makingBooking.push(item(seatregFlowFormat(t('flowSelectMax'), [nounPlural, maxSeats]), '#registration-max-seats'));
+		makingBooking.push(item(seatregFormat(agreeing('flowSelectMax'), [nounPlural, maxSeats]), '#registration-max-seats'));
 	} else {
-		makingBooking.push(item(seatregFlowFormat(t('flowSelect'), [nounPlural]), '#using-seats'));
+		makingBooking.push(item(seatregFormat(agreeing('flowSelect'), [nounPlural]), '#using-seats'));
 	}
 	// Booking data shown publicly on the map for already-booked seats/places.
 	var shownBookingDetails = [];
@@ -2845,21 +2951,21 @@ function seatregRenderBookingFlowSummary() {
 		shownBookingDetails.push(value === 'name' ? t('flowShowBookingDataFullName') : value);
 	});
 	if (shownBookingDetails.length > 0) {
-		makingBooking.push(item(seatregFlowFormat(t('flowShowBookingData'), [nounPlural, shownBookingDetails.join(', ')]), 'input[name="show-booking-data-registration[]"]'));
+		makingBooking.push(item(seatregFormat(agreeing('flowShowBookingData'), [nounPlural, shownBookingDetails.join(', ')]), 'input[name="show-booking-data-registration[]"]'));
 	}
 	if ($form.find('#automatic-booking-confirm-dialog').is(':checked')) {
-		makingBooking.push(item(seatregFlowFormat(t('flowAutoDialog'), [nounSingular]), '#automatic-booking-confirm-dialog'));
+		makingBooking.push(item(seatregFormat(agreeing('flowAutoDialog'), [nounSingular]), '#automatic-booking-confirm-dialog'));
 	} else {
-		makingBooking.push(item(seatregFlowFormat(t('flowManualDialog'), [nounPlural]), '#automatic-booking-confirm-dialog'));
+		makingBooking.push(item(seatregFormat(agreeing('flowManualDialog'), [nounPlural]), '#automatic-booking-confirm-dialog'));
 	}
 	// Coupons are applied in the cart (only shown when payment is enabled) before entering details.
 	if (paymentsEnabled && $form.find('.existing-coupons .coupon-box').length > 0) {
 		makingBooking.push(item(t('flowCoupons'), '#coupon-management'));
 	}
 	if ($form.find('#one-person-checkout').is(':checked')) {
-		makingBooking.push(item(seatregFlowFormat(t('flowOnePersonCheckout'), [nounSingular]), '#one-person-checkout'));
+		makingBooking.push(item(seatregFormat(agreeing('flowOnePersonCheckout'), [nounSingular]), '#one-person-checkout'));
 	} else {
-		makingBooking.push(item(seatregFlowFormat(t('flowPerSeatCheckout'), [nounSingular]), '#one-person-checkout'));
+		makingBooking.push(item(seatregFormat(agreeing('flowPerSeatCheckout'), [nounSingular]), '#one-person-checkout'));
 	}
 	if ($form.find('#require-name').is(':checked')) {
 		makingBooking.push(item(t('flowRequireName'), '#require-name'));
@@ -2869,7 +2975,7 @@ function seatregRenderBookingFlowSummary() {
 	}
 	var emailLimit = parseInt($form.find('#bookings-email-limit').val(), 10);
 	if (!isNaN(emailLimit) && emailLimit > 0) {
-		makingBooking.push(item(seatregFlowFormat(t('flowEmailLimit'), [emailLimit, nounPlural]), '#bookings-email-limit'));
+		makingBooking.push(item(seatregFormat(agreeing('flowEmailLimit'), [emailLimit, nounPlural]), '#bookings-email-limit'));
 	}
 	var $customFields = $form.find('.existing-custom-fields .custom-container');
 	if ($customFields.length > 0) {
@@ -2907,7 +3013,7 @@ function seatregRenderBookingFlowSummary() {
 		}
 		var pendingExpiration = parseInt($form.find('#pending-expiration').val(), 10);
 		if (!isNaN(pendingExpiration) && pendingExpiration > 0) {
-			var expirationText = seatregFlowFormat(t('flowPendingExpiration'), [pendingExpiration]);
+			var expirationText = seatregFormat(t('flowPendingExpiration'), [pendingExpiration]);
 
 			// Payment statuses that don't block deletion of an expired pending booking.
 			var deletableStatusLabels = [];
@@ -2915,7 +3021,7 @@ function seatregRenderBookingFlowSummary() {
 				deletableStatusLabels.push($(this).closest('label').text().trim());
 			});
 			if (deletableStatusLabels.length > 0) {
-				expirationText += ' ' + seatregFlowFormat(t('flowPendingExpirationStatuses'), [deletableStatusLabels.join(', ')]);
+				expirationText += ' ' + seatregFormat(t('flowPendingExpirationStatuses'), [deletableStatusLabels.join(', ')]);
 			}
 
 			afterBooking.push(item(expirationText, '#pending-expiration'));

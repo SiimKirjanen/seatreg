@@ -2,6 +2,9 @@
 @import 'modal/skeleton';
 @import 'modal/color';
 @import 'modal/legends';
+@import 'modal/layout-start';
+@import 'modal/seat-colors';
+@import 'modal/rotate';
 
 .seatreg-map-builder-page .seatreg-builder-popup .fa-times-circle {
 	color: red;
@@ -33,6 +36,7 @@
 	box-sizing: border-box;
 	padding:20px 40px 0px 40px;
 	height: 100%;
+	overflow-y: auto;
 	border: 1px solid #cacaca;
 }
 
@@ -723,6 +727,21 @@
 .seatreg-map-builder-page .seat-number {
 	text-align: center;
 }
+.seatreg-map-builder-page #seat-reorder {
+	width: 80px;
+	padding-right: 4px;
+}
+.seatreg-map-builder-page .drag-box.turned-box {
+	transform: rotate(var(--box-turn));
+}
+.seatreg-map-builder-page .drag-box.turned-box .seat-number {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	transform: rotate(calc(-1 * var(--box-turn)));
+}
 /*scrollbar*/
 
 
@@ -950,6 +969,21 @@
 	background-color: #418ac6;
 	color: #fff !important;
 	text-decoration: none;
+}
+
+.seatreg-map-builder-page #export-layout {
+	padding: 10px 20px;
+	background-color: #6c757d;
+	color: #fff;
+	cursor: pointer;
+}
+
+.seatreg-map-builder-page #export-layout:hover {
+	background-color: #5a6268;
+}
+
+.seatreg-map-builder-page #export-layout-form {
+	display: none;
 }
 
 .seatreg-map-builder-page #server-response {

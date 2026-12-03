@@ -1,10 +1,6 @@
 (function($) {
 	var translator = createSeatregTranslator(window.seatregTranslations);
 
-	function capitalizeFirstLetter(string) {
-	    return string.charAt(0).toUpperCase() + string.slice(1);
-	}
-
 	$('.time').each(function() {
 		var date = new Date(parseInt($(this).text()));
 		$(this).text(date.format("d.M.Y"));
@@ -34,18 +30,6 @@
 	    }
 	    return size;
 	};
-
-	var qs = (function(a) {
-	    if (a == "") return {};
-	    var b = {};
-	    for (var i = 0; i < a.length; ++i)
-	    {
-	        var p=a[i].split('=');
-	        if (p.length != 2) continue;
-	        b[p[0]] = decodeURIComponent(p[1].replace(/\+/g, " "));
-	    }
-	    return b;
-	})(window.location.search.substr(1).split('&'));
 
 	function deepCopyObject(object) {
 		return JSON.parse(JSON.stringify(object))
@@ -109,10 +93,11 @@
 		this.wooCommerceEnabled = window.wooCommerceEnabled === '1' ? true : false;
 		this.payPalCurrencyCode = window.payPalCurrencyCode;
 		this.enteredSeatPasswords = {};
-		this.usingSeats = usingSeats === '1';
+
 		this.usingCalendar = window.usingCalendar === '1' ? true : false;
 		this.enabledCalendarDates = window.calendarDates ? window.calendarDates.split(',') : [];
-		this.spotName =  this.usingSeats ? translator.translate('seat') : translator.translate('place');
+		this.roomNouns = seatregRoomNouns();
+		this.seatNouns = seatregSeatNouns();
 		this.activeCalendarDate = window.activeCalendarDate;
 		this.siteLanguage = window.siteLanguage;
 		this.controlledScrollEnabled = window.controlledScroll === '1';
@@ -125,6 +110,7 @@
 		this.automaticBookingConfirmDialog = window.automaticBookingConfirmDialog === '1';
 		this.couponsEnabled = window.seatregCouponsEnabled === '1';
 		this.zoomControlsOnTop = window.zoomControlsOnTop === '1';
+		this.lockedSeatColorEnabled = window.lockedSeatColorEnabled === '1';
 		this.initialRoomUuid = window.seatregInitialRoomUuid || null;
 		this.appliedCoupon = null;
 	}
@@ -209,9 +195,15 @@
 			seatReg.fillCustom(custF);
 		}
 
+		var lockedSeats = 0;
+
+		for(var r = 0; r < this.rooms.length; r++) {
+			lockedSeats += this.countLockedSeats(this.rooms[r].boxes);
+		}
+
 		//fill extra info
 		$('.total-rooms').text(roomsInfo.roomCount);
-		$('.total-open').text(roomsInfo.openSeats);
+		$('.total-open').text(roomsInfo.openSeats - lockedSeats);
 		$('.total-bron').text(roomsInfo.bronSeats);
 		$('.total-tak').text(roomsInfo.takenSeats);
 		
@@ -301,11 +293,12 @@
 		$('#calendar-date-change-loading').css('display', 'block');
 
 		$.ajax({
-			type: 'GET',
+			type: 'POST',
 			url: window.ajaxUrl,
 			data: {
 				date: this.activeCalendarDate,
 				'registration-code': getRegistrationCode(),
+				pw: $('#sub-pwd').val(),
 				action: 'seatreg_fetch_bookings_and_info'
 			},
 			success: function(response) {
@@ -394,19 +387,24 @@
 			box.style.width = loc[i].width + 'px';
 			box.style.height = loc[i].height + 'px';
 
+			if(Number(loc[i].rotation)) {
+				box.classList.add('turned-box');
+				box.style.setProperty('--box-turn', Number(loc[i].rotation) + 'deg');
+			}
+
 			if(loc[i].type === 'text-box') {
 				box.className = box.className + ' text-box';
 				box.style.color = loc[i].fontColor;
 				box.style.fontSize = loc[i].inputSize + 'px';
 				box.style.pointerEvents = 'none';
-				box.innerHTML = loc[i].input;
+				box.textContent = loc[i].input;
 			}
 
 			if(legend !== 'noLegend') {
 				box.setAttribute('data-legend',legend);
 				box.setAttribute('data-leg',legend.replace(/\s+/g, '_').toLowerCase());
 				box.classList.add( sanitizeClassName( legend ) );
-				tooltipContent = '<div class="seatreg-tooltip-row">' + legend + '</div>';
+				tooltipContent = '<div class="seatreg-tooltip-row">' + escapeHtml(legend) + '</div>';
 				clickable = true;
 			}
 
@@ -425,7 +423,7 @@
 			}
 
 			if(loc[i].hoverText !== "nohover") {
-				tooltipContent += '<div class="seatreg-tooltip-row">' + loc[i].hoverText.replace(/\^/g,'<br>') + '</div>';
+				tooltipContent += '<div class="seatreg-tooltip-row">' + hoverTextHtml(loc[i].hoverText) + '</div>';
 				box.className = box.className +' bubble-text';
 				clickable = true;
 
@@ -452,7 +450,7 @@
 			}
 
 			if(loc[i].hasOwnProperty('registrantName')) {
-				tooltipContent += '<div class="seatreg-tooltip-row">' + loc[i].registrantName + '</div>';
+				tooltipContent += '<div class="seatreg-tooltip-row">' + escapeHtml(loc[i].registrantName) + '</div>';
 			}
 
 			if(loc[i].hasOwnProperty('customFieldData')) {
@@ -466,9 +464,11 @@
 
 						if(createdCustomField.type === 'check') {
 							customFieldValue = customFieldValue === '1' ? translator.translate('yes') : translator.translate('no');
-						}	
+						}else if(createdCustomField.type === 'sel') {
+							customFieldValue = customFieldOptionText(createdCustomField, customFieldValue);
+						}
 
-						tooltipContent += '<div class="seatreg-tooltip-row">' + userEnteredCustomFieldData.label + ': ' + customFieldValue + '</div>';
+						tooltipContent += '<div class="seatreg-tooltip-row">' + escapeHtml(customFieldLabelText(createdCustomField)) + ': ' + escapeHtml(customFieldValue) + '</div>';
 					}
 				});
 			}
@@ -498,10 +498,6 @@
 			}
 					
 			if (!this.ie8){
-				box.addEventListener('touchstart',function(e) {
-					e.preventDefault();
-					scope.openSeatDialog(this);
-				});
 				box.addEventListener('click',function() {
 					scope.openSeatDialog(this);
 				});
@@ -535,7 +531,9 @@
 		$('#boxes').html(documentFragment);
 
 		if(this.rooms[this.currentRoom].room.backgroundImage !== null && this.rooms[this.currentRoom].room.backgroundImage.indexOf('.') !== -1) {  //dose room have a background image?
-			$('#boxes').append('<img class="room-image" src="' + WP_Seatreg.uploads_url + '/room_images/' + qs['c'] + '/' + this.rooms[this.currentRoom].room.backgroundImage + '" />');
+			$('#boxes').append(
+				$('<img class="room-image" />').attr('src', WP_Seatreg.uploads_url + '/room_images/' + getRegistrationCode() + '/' + this.rooms[this.currentRoom].room.backgroundImage)
+			);
 		}
 
 		$('#boxes .box[data-powertip]').powerTip({
@@ -558,19 +556,30 @@ SeatReg.prototype.paintRoomInfo = function() {
 	//room-nav-info
 	$('#current-room-name').text(this.rooms[this.currentRoom].room.name);
 	var infoLoc = this.rooms[this.currentRoom].room;
+	var roomLockedSeats = this.countLockedSeats(this.rooms[this.currentRoom].boxes);
 	var documentFragment = $(document.createDocumentFragment());
-	var text = this.usingSeats ? translator.translate('openSeatsInRoom_') : translator.translate('openPlacesInRoom_');
-
 	documentFragment.append(
-		'<div class="info-item open-seats">' + 
-		'<span>' + 
-		text +
-		'</span>' + 
-		infoLoc.roomOpenSeats + 
-		'</div>', 
-		'<div class="info-item"><span class="bron-legend"></span> <span>'+ translator.translate('pendingSeatInRoom_') +'</span>' + infoLoc.roomBronSeats +'</div>', '<div class="info-item"><span class="tak-legend"></span> <span>'+ translator.translate('confirmedSeatInRoom_') +'</span>' + infoLoc.roomTakenSeats +'</div>');
+		'<div class="info-item open-seats">' +
+		'<span>' +
+		seatregFormat(seatregAgree(translator.translate('openSpotsInRoom'), this.seatNouns), [this.seatNouns.plural, infoLoc.roomOpenSeats - roomLockedSeats]) +
+		'</span>' +
+		'</div>',
+		'<div class="info-item"><span class="bron-legend"></span> <span>'+ seatregFormat(translator.translate('pendingBookingsInRoom'), [infoLoc.roomBronSeats]) +'</span></div>', '<div class="info-item"><span class="tak-legend"></span> <span>'+ seatregFormat(translator.translate('approvedBookingsInRoom'), [infoLoc.roomTakenSeats]) +'</span></div>');
+
+	if (this.lockedSeatColorEnabled && roomLockedSeats > 0) {
+		documentFragment.append(
+			'<div class="info-item"><span class="locked-legend"></span> <span>'+ seatregFormat(seatregAgree(translator.translate('lockedSpotsInRoom'), this.seatNouns), [this.seatNouns.plural, roomLockedSeats]) +'</span></div>'
+		);
+	}
 
 	$('#room-nav-info-inner').html(documentFragment);
+};
+
+//Locked seats that are still free. A booked one already counts as pending or approved
+SeatReg.prototype.countLockedSeats = function(boxes) {
+	return boxes.filter(function(box) {
+		return box.canRegister == "true" && String(box.lock) === 'true' && box.status === 'noStatus';
+	}).length;
 };
 
 SeatReg.prototype.paintRoomLegends = function() {
@@ -593,7 +602,12 @@ SeatReg.prototype.paintRoomLegends = function() {
 	var documentFragment = $(document.createDocumentFragment());
 
 	for(var i = 0; i < legendsCount; i++) {
-		documentFragment.append($('<div class="legend-div" data-target-legend='+ this.rooms[this.currentRoom].room.legends[i].text.replace(/\s+/g, '_').toLowerCase() +'></div>').append('<div class="legend-box" style="background-color:'+ this.rooms[this.currentRoom].room.legends[i].color +'"></div>', '<div class="legend-name">'+ this.rooms[this.currentRoom].room.legends[i].text +'</div>'));
+		var roomLegend = this.rooms[this.currentRoom].room.legends[i];
+
+		documentFragment.append($('<div class="legend-div"></div>').attr('data-target-legend', roomLegend.text.replace(/\s+/g, '_').toLowerCase()).append(
+			$('<div class="legend-box"></div>').css('background-color', roomLegend.color),
+			$('<div class="legend-name"></div>').text(roomLegend.text)
+		));
 	}
 
 	$('#legends').append(documentFragment);
@@ -748,9 +762,9 @@ SeatReg.prototype.addSeatToCart = function() {
 
 	//add to seat cart popup
 	var cartItem = $('<div class="cart-item" data-cart-id="' + seatId + '" data-room-uuid="'+ roomUUID +'"></div>');
-	var seatNumberDiv = $('<div class="cart-item-nr">' + seatNr + '</div>');
+	var seatNumberDiv = $('<div class="cart-item-nr"></div>').text(seatNr);
 	var legendDiv = $('<div class="cart-item-label"></div>').text(legend);
-	var roomNameDiv = $('<div class="cart-item-room">' + roomName + '</div>');
+	var roomNameDiv = $('<div class="cart-item-room"></div>').text(roomName);
 	var delItem = $('<div class="remove-cart-item"><i class="fa fa-times-circle"></i><span style="padding-left:6px">'+ translator.translate('remove') +'</span></div>').on('click', function() {
 		var item = $(this).closest('.cart-item');
 		var removeId = item.attr('data-cart-id');
@@ -769,7 +783,7 @@ SeatReg.prototype.addSeatToCart = function() {
 		$('#boxes .box[data-seat="'+ removeId +'"]').removeAttr('data-selectedbox').removeClass('selected-box');
 
 		if(scope.selectedSeats.length == 0) {
-			$('#seat-cart-info').html('<h3>'+ translator.translate('selectionIsEmpty') +'</h3><p>' + translator.translate('youCanAdd_') + scope.spotName + translator.translate('_toCartClickTab') + '</p>');
+			$('#seat-cart-info').html('<h3>'+ seatregFormat(translator.translate('selectionIsEmpty'), [scope.seatNouns.singularUpper]) +'</h3><p>' + seatregFormat(translator.translate('youCanAddToSelection'), [scope.seatNouns.plural]) + '</p>');
 			$('#checkout').css('display','none');
 			$('#seat-cart-rows').css('display','none');
 			scope.resetCouponMarkup();
@@ -779,11 +793,7 @@ SeatReg.prototype.addSeatToCart = function() {
 			var selected = scope.selectedSeats.length;
 			var infoText;
 
-			if( selected > 1 ) {
-				infoText = selected + (this.usingSeats ? translator.translate('_seatsSelected') : translator.translate('_placesSelected') );
-			}else {
-				infoText = selected + (this.usingSeats ? translator.translate('_seatSelected') : translator.translate('_placeSelected') );
-			}
+			infoText = seatregFormat(seatregAgree(translator.translate('spotsSelected'), scope.seatNouns), [selected, selected > 1 ? scope.seatNouns.plural : scope.seatNouns.singular]);
 			$('#seat-cart-info').text(infoText);
 			let totalPrice = scope.calculateBookingCost();
 			let discountPrice = 0;
@@ -819,8 +829,8 @@ SeatReg.prototype.hasFailedTimeRestrictions = function() {
 
 SeatReg.prototype.openSeatCart = function() {
 	var selected = this.selectedSeats.length;
-	var cartHeaderText = this.usingSeats ? translator.translate('selectionIsEmpty') : translator.translate('selectionIsEmptyPlace');
-	var cartEmptyText = this.usingSeats ? translator.translate('selectingGuide') : translator.translate('selectingGuidePlace');
+	var cartHeaderText = seatregFormat(translator.translate('selectionIsEmpty'), [this.seatNouns.singularUpper]);
+	var cartEmptyText = seatregFormat(seatregAgree(translator.translate('selectingGuide'), this.seatNouns), [this.seatNouns.singular]);
 	this.resetCouponMarkup();
 
 	if(selected == 0) {	
@@ -838,12 +848,7 @@ SeatReg.prototype.openSeatCart = function() {
 		$('#seat-cart-rows').css('display','block');
 		var infoText;
 
-		if(selected > 1) {
-			infoText = selected + ( this.usingSeats ? translator.translate('_seatsSelected') : translator.translate('_placesSelected') );
-		}else {
-			infoText = selected + translator.translate('_seatSelected');
-			infoText = selected + ( this.usingSeats ? translator.translate('_seatSelected') : translator.translate('_placeSelected') );
-		}
+		infoText = seatregFormat(seatregAgree(translator.translate('spotsSelected'), this.seatNouns), [selected, selected > 1 ? this.seatNouns.plural : this.seatNouns.singular]);
 		$('#seat-cart-info').text(infoText);
 
 		if (this.couponsEnabled) {
@@ -905,7 +910,7 @@ SeatReg.prototype.generateCheckout = function(arrLen) {
 
 	for(var i = 0; i < arrLen; i++) {
 		var checkItem = $('<div class="check-item"></div>');
-		var checkItemHeader = $('<div class="check-item-head">No. <span>' + this.selectedSeats[i].nr + '</span><br><span>' + this.selectedSeats[i].room + '</span></div>');
+		var checkItemHeader = $('<div class="check-item-head">No. <span>' + escapeHtml(this.selectedSeats[i].nr) + '</span><br><span>' + escapeHtml(this.selectedSeats[i].room) + '</span></div>');
 		var documentFragment2 = $(document.createDocumentFragment());
 		var arrLen2 = this.selectedSeats[i].defFields.length;
 		var isLastCheckItem = i === arrLen - 1 || this.onePersonCheckout;
@@ -949,7 +954,7 @@ SeatReg.prototype.generateCheckout = function(arrLen) {
 		}
 
 		var seatId = $('<input type="hidden" class="item-id" name="item-id[]" value="' + this.selectedSeats[i].id + '" />');
-		var seatNr = $('<input type="hidden" class="item-nr" name="item-nr[]" value="' + this.selectedSeats[i].nr + '" />');
+		var seatNr = $('<input type="hidden" class="item-nr" name="item-nr[]" />').val(this.selectedSeats[i].nr);
 		var roomUUID = $('<input type="hidden" name="room-uuid[]" value="' + this.selectedSeats[i].roomUUID + '" />');
 		var multiPriceUUID = $('<input type="hidden" name="multi-price-uuid[]" value="' + this.selectedSeats[i].multiPriceUUID + '" />');
 		var selectedCalendarDate = null;
@@ -1010,14 +1015,40 @@ SeatReg.prototype.generateField = function(fieldName, isLastCheckItem) {
 };
 
 SeatReg.prototype.generateCustomFooterFextField = function (customFooterText) {
-	var decodedcustomFooterText = $("<div/>").html(customFooterText).text();
-	var div = $('<div class="field-label custom-footer-text">'+ decodedcustomFooterText + '</div>');
+	var div = $('<div class="field-label custom-footer-text"></div>').html(customFooterText);
 	div.find('script').remove();
 	return div;
 };
 
+//For the places that build markup as a string. A translator is not always an administrator
+function escapeHtml(text) {
+	return $('<span></span>').text(text).html();
+}
+
+//The builder stores line breaks in hover text as <br>, older layouts as ^
+function hoverTextHtml(hoverText) {
+	return escapeHtml(hoverText).replace(/&lt;br\s*\/?&gt;|\^/gi, '<br>');
+}
+
+function customFieldLabelText(custom) {
+	return custom.labelTranslated || custom.label;
+}
+
+function customFieldOptionText(custom, option) {
+	var index = Array.isArray(custom.options) ? custom.options.indexOf(option) : -1;
+
+	if(index === -1 || !Array.isArray(custom.optionsTranslated)) {
+		return option;
+	}
+
+	return custom.optionsTranslated[index] || option;
+}
+
 SeatReg.prototype.generateCustomField = function(custom) {
-	var label = $('<label class="field-label custom-input" data-label="' + custom.label + '"><span class="l-text">' + custom.label +  '</span></label>');
+	//Shown translated, sent back as the admin wrote it, which is what the booking is stored under
+	var label = $('<label class="field-label custom-input"></label>')
+		.attr('data-label', custom.label)
+		.append( $('<span class="l-text"></span>').text(customFieldLabelText(custom)) );
 
 	if(custom.type == 'text') {
 		var optional = custom.optional === true ? true : false;
@@ -1029,7 +1060,7 @@ SeatReg.prototype.generateCustomField = function(custom) {
 		var arrLen = custom.options.length;
 
 		for(var i = 0; i < arrLen; i++) {
-			fieldInput.append('<option value="'+ custom.options[i] +'">' + custom.options[i] + '</option>');
+			fieldInput.append( $('<option></option>').attr('value', custom.options[i]).text(customFieldOptionText(custom, custom.options[i])) );
 		}
 	}
 
@@ -1129,7 +1160,7 @@ SeatReg.prototype.paintSeatDialog = function(clickBox) {
 		$('#confirm-dialog-bottom').append('<div class="multi-price-title">Price selction</div><div class="multi-price-wrap"></div>');
 
 		price.forEach(function(price) {
-			$('#confirm-dialog-bottom .multi-price-wrap').append('<div><strong>'+ getCurrencySymbolFromISO(this.payPalCurrencyCode) + price.price + '</strong> <span class="mullti-price-description">' + price.description  + '</span></div><div class="seatreg-btn green-btn add-to-cart" data-price="' + price.price + '" data-price-uuid="' + price.uuid + '">' + translator.translate('addToBooking') + '</div>');
+			$('#confirm-dialog-bottom .multi-price-wrap').append('<div><strong>'+ getCurrencySymbolFromISO(this.payPalCurrencyCode) + price.price + '</strong> <span class="mullti-price-description">' + escapeHtml(price.description) + '</span></div><div class="seatreg-btn green-btn add-to-cart" data-price="' + price.price + '" data-price-uuid="' + price.uuid + '">' + translator.translate('addToBooking') + '</div>');
 		});
 	}else {
 		//Fallback
@@ -1139,7 +1170,7 @@ SeatReg.prototype.paintSeatDialog = function(clickBox) {
 	if(type != 'box') {
 		if(!isSelected) {
 			if(isLocked) {
-				var text = this.usingSeats ? translator.translate('seatIsLocked') : translator.translate('placeIsLocked');
+				var text = seatregFormat(seatregAgree(translator.translate('spotIsLocked'), this.seatNouns), [this.seatNouns.singularUpper]);
 
 				$('#confirm-dialog-bottom').empty();
 				$('#confirm-dialog-mob-text').html('<div class="seat-taken-notify">' + text + '</div>');
@@ -1158,32 +1189,32 @@ SeatReg.prototype.paintSeatDialog = function(clickBox) {
 					$('#confirm-dialog-bottom').empty();
 					$('#confirm-dialog-mob-text').html('<div class="seat-taken-notify">' + text + '</div>');
 				}else if( this.status == 'run' && !this.hasFailedTimeRestrictions() ) {
-					var maxPlacesText = this.usingSeats ? translator.translate('maxSeatsToAdd') : translator.translate('maxPlacesToAdd');
-					
-					$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>'+ translator.translate('add_') + ' ' + this.spotName + ' ' + seatPrefix + nr + translator.translate('_fromRoom_') + ' ' + room + translator.translate('_toSelection') +'</h5><p>'+ maxPlacesText + ' ' + this.seatLimit +'</p>' + '</div>');
+					var maxPlacesText = seatregFormat(seatregAgree(translator.translate('maxSpotsToAdd'), this.seatNouns), [this.seatNouns.plural, this.seatLimit]);
+
+					$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>'+ seatregFormat(seatregAgree(translator.translate('addSpotFromRoomToBooking'), this.seatNouns), [this.seatNouns.singular, escapeHtml(seatPrefix + nr), escapeHtml(room)]) +'</h5><p>'+ maxPlacesText +'</p>' + '</div>');
 
 					if(this.isPaymentEnabled() && this.payPalCurrencyCode && price > 0) {
-						var placeCostText = this.usingSeats ? translator.translate('seatCosts_') : translator.translate('placeCosts_');
+						var placeCostText = seatregFormat(seatregAgree(translator.translate('spotCosts'), this.seatNouns), [this.seatNouns.singular, '<strong>' + getCurrencySymbolFromISO(this.payPalCurrencyCode) + price + '</strong>']);
 
-						$('#confirm-dialog-mob-text .add-seat-text').append('<p>' + placeCostText + '<strong>' +  getCurrencySymbolFromISO(this.payPalCurrencyCode) + price + '</strong></p>');
+						$('#confirm-dialog-mob-text .add-seat-text').append('<p>' + placeCostText + '</p>');
 					}
 				}else {
-					$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>' + this.spotName + ' ' + seatPrefix + nr + translator.translate('_fromRoom_')  + room + '</h5></div>');
+					$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>' + seatregFormat(translator.translate('spotFromRoom'), [this.seatNouns.singular, escapeHtml(seatPrefix + nr), escapeHtml(room)]) + '</h5></div>');
 				}
 
 			}else if(type == 'tak') {
 				$('#confirm-dialog-bottom').empty();
-				$('#confirm-dialog-mob-text').html('<div class="seat-taken-notify"><h5>'+ translator.translate('this_') + this.spotName + translator.translate('_isOccupied') + '</h5></div>');
+				$('#confirm-dialog-mob-text').html('<div class="seat-taken-notify"><h5>'+ seatregFormat(seatregAgree(translator.translate('spotIsOccupied'), this.seatNouns), [this.seatNouns.singular]) + '</h5></div>');
 			}else if(type == 'bron') {
 				$('#confirm-dialog-bottom').empty();
-				$('#confirm-dialog-mob-text').html('<div class="seat-bron-notify"><h5>' + translator.translate('this_') +  ' ' + this.spotName + translator.translate('_isPendingState') +'</h5>'+ translator.translate('regOwnerNotConfirmed') +'</div>');
+				$('#confirm-dialog-mob-text').html('<div class="seat-bron-notify"><h5>' + seatregFormat(seatregAgree(translator.translate('spotIsPendingState'), this.seatNouns), [this.seatNouns.singular]) +'</h5>'+ translator.translate('regOwnerNotConfirmed') +'</div>');
 			}else if(type == 'rbox' && this.selectedSeats.length >= this.seatLimit ) {
 				$('#confirm-dialog-bottom').empty();
 				$('#confirm-dialog-mob-text').html('<div class="seat-taken-notify">'+ translator.translate('selectionIsFull') +'</div>');
 			}
 		}else {
 			$('#confirm-dialog-bottom').empty();
-			$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>' + capitalizeFirstLetter(this.spotName)  + ' ' + nr + translator.translate('_isAlreadySelected') +'</h5></div>');
+			$('#confirm-dialog-mob-text').html('<div class="add-seat-text"><h5>' + seatregFormat(seatregAgree(translator.translate('spotAlreadySelected'), this.seatNouns), [this.seatNouns.singularUpper, nr]) +'</h5></div>');
 		}	
 	}
 	if(showDialog) {
@@ -1436,6 +1467,8 @@ function initScroll(needHorizScroll, needVerticScroll) {
 				zoomMax: 30,
 				zoomMin: 0.1,
 				mouseWheelSpeed: 20,
+				// Pinch zoom only reads touch events, which pointer events would otherwise take over from
+				disablePointer: true,
 			});
 
 			if(needToZoom) {
@@ -1629,7 +1662,7 @@ function sendData(customFieldBack, registrationCode) {
 	$.ajax({
 		type: 'POST',
 		url: ajaxUrl,
-		data: $('#checkoput-area-inner').serialize() + '&custom=' + encodeURIComponent(customFieldBack) +'&action=' + 'seatreg_booking_submit' + '&c=' + registrationCode + '&em=' + mailToSend + '&pw=' + $('#sub-pwd').val() + '&passwords=' + encodeURIComponent(seatPasswords) + '&coupon=' +  (seatReg.appliedCoupon ? encodeURIComponent(seatReg.appliedCoupon.couponCode) : ''),
+		data: $('#checkoput-area-inner').serialize() + '&custom=' + encodeURIComponent(customFieldBack) +'&action=' + 'seatreg_booking_submit' + '&c=' + registrationCode + '&em=' + encodeURIComponent(mailToSend) + '&pw=' + encodeURIComponent($('#sub-pwd').val()) + '&passwords=' + encodeURIComponent(seatPasswords) + '&coupon=' +  (seatReg.appliedCoupon ? encodeURIComponent(seatReg.appliedCoupon.couponCode) : ''),
 		success: function(data) {
 			var is_JSON = true;
 			
@@ -1731,7 +1764,7 @@ function bookingsConfirmedInfo(data, status) {
 }
 
 function getRegistrationCode() {
-	return qs['c'];
+	return WP_Seatreg.registrationCode;
 }
 
 function sanitizeClassName(inputString) {
@@ -1795,7 +1828,7 @@ $('#seat-cart-popup').on('click', '#apply-coupon-btn', function() {
 		data: {
 			action: 'seatreg_check_coupon',
 			coupon: couponCode,
-			'registration-code': qs['c'],
+			'registration-code': getRegistrationCode(),
 		},
 		success: function(data) {
 			if (data.success) {
@@ -1875,7 +1908,7 @@ $('#confirm-dialog-mob-text').on('click', '#password-check', function() {
 		data: {
 			action: 'seatreg_seat_password_check',
 			password: $('#seat-password').val(),
-			'registration-code': qs['c'],
+			'registration-code': getRegistrationCode(),
 			'seat-id': seatId
 		},
 		success: function(data) {

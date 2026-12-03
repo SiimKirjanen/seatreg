@@ -19,11 +19,12 @@
 	}
 
 	$registrationName = esc_html(wp_unslash($data->registration_name));
-	$showPwdForm = false;
+	$showPwdForm = !SeatregAuthService::registrationPasswordMatches($data->registration_password, $_POST['reg_pwd'] ?? null);
 	$registrationTime = seatreg_registration_time_status( $data->registration_start_timestamp,  $data->registration_end_timestamp );
 	$registrationTimeRestoriction = SeatregTimeRepository::getTimeInfoForRegistrationView($data->registration_start_time, $data->registration_end_time);
 	$hasFailedTimeRestriction = !$registrationTimeRestoriction->registrationStartCheck  || !$registrationTimeRestoriction->registrationEndCheck;
-	$usingSeats = $data->using_seats === '1';
+	$roomNouns = SeatregTerminologyService::getRoomNouns($data);
+	$seatNouns = SeatregTerminologyService::getSeatNouns($data);
 	$requireWPLogin = $data->require_wp_login === '1';
 	$showInfoButton = $data->show_info_button === '1';
 	$requireName = $data->require_name === '1';
@@ -31,23 +32,9 @@
 	$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($data->registration_code);
 	
 	$needsToLogIn = $requireWPLogin && !SeatregAuthService::isLoggedIn();
-
-	if($data->registration_password != null ) {
-		//registration password is set
-		if(empty($_POST['reg_pwd'])) {
-			//need to ask pwd
-			$showPwdForm = true;
-
-		}else if(!empty($_POST['reg_pwd'])) {
-			//ok pwd is entered
-			if($_POST['reg_pwd'] != $data->registration_password ) {
-				$showPwdForm = true;
-			}
-		}
-	}
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html <?php language_attributes(); ?>>
 <head>
 	<meta charset="UTF-8">
 	<title><?php echo esc_html($registrationName); ?></title>
@@ -129,7 +116,10 @@
 						<div id="current-room-name"></div>
 						<?php if( SeatregLayoutService::getRoomsLength( SeatregLayoutService::getRoomDataFromLayout($data->registration_layout) ) > 1 ): ?>
 							<div id="room-nav-btn">
-								<?php esc_html_e('Change room', 'seatreg'); ?>
+								<?php
+									/* translators: %s: the word the admin uses for a room */
+									echo esc_html( sprintf( __('Change %s', 'seatreg'), $roomNouns->singular ) );
+								?>
 							</div>
 						<?php endif; ?>	
 					</div>
@@ -162,7 +152,19 @@
 						</div>
 						<div id="room-is-empty" class="dont-display">
 							<p class="room-is-empty-text">
-								<?php esc_html_e('Room is empty', 'seatreg'); ?>
+								<?php
+									echo esc_html( sprintf( SeatregTerminologyService::agree(
+										$roomNouns,
+										/* translators: %s: the word the admin uses for a room, capitalized */
+										__('%s is empty', 'seatreg'),
+										/* translators: %s: the word the admin uses for a room, capitalized. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s is empty', 'room word is masculine', 'seatreg'),
+										/* translators: %s: the word the admin uses for a room, capitalized. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s is empty', 'room word is feminine', 'seatreg'),
+										/* translators: %s: the word the admin uses for a room, capitalized. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s is empty', 'room word is neuter', 'seatreg')
+									), $roomNouns->singularUpper ) );
+								?>
 							</p>
 						</div>	
 						<div id="registration-message" class="dont-display">
@@ -185,7 +187,19 @@
 							<div class="seat-cart-left">
 								<div id="cart-text">
 									<div class="seats-in-cart">0</div>
-									<div><?php $usingSeats ? esc_html_e('seats selected', 'seatreg') : esc_html_e('places selected', 'seatreg'); ?></div> 
+									<div><?php
+									echo esc_html( sprintf( SeatregTerminologyService::agree(
+										$seatNouns,
+										/* translators: %s: the word the admin uses for seats, plural */
+										__('%s selected', 'seatreg'),
+										/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s selected', 'seat word is masculine', 'seatreg'),
+										/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s selected', 'seat word is feminine', 'seatreg'),
+										/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+										_x('%s selected', 'seat word is neuter', 'seatreg')
+									), $seatNouns->plural ) );
+								?></div> 
 								</div>
 							</div>
 
@@ -261,10 +275,25 @@
 							}
 						?>
 						<div>
-							<?php esc_html_e('Total rooms', 'seatreg'); ?>: <span class="total-rooms"></span>
+							<?php
+								/* translators: %s: the word the admin uses for rooms, plural */
+								echo esc_html( sprintf( __('Total %s', 'seatreg'), $roomNouns->plural ) );
+							?>: <span class="total-rooms"></span>
 						</div>
 						<div>
-							<?php $usingSeats ? esc_html_e('Total open seats', 'seatreg') : esc_html_e('Total open places', 'seatreg') ; ?>: <span class="total-open"></span>
+							<?php
+								echo esc_html( sprintf( SeatregTerminologyService::agree(
+									$seatNouns,
+									/* translators: %s: the word the admin uses for seats, plural */
+									__('Total open %s', 'seatreg'),
+									/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+									_x('Total open %s', 'seat word is masculine', 'seatreg'),
+									/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+									_x('Total open %s', 'seat word is feminine', 'seatreg'),
+									/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+									_x('Total open %s', 'seat word is neuter', 'seatreg')
+								), $seatNouns->plural ) );
+							?>: <span class="total-open"></span>
 						</div>
 						<div>
 							<?php esc_html_e('Total pending bookings', 'seatreg'); ?>: <span class="total-bron"></span>
@@ -351,7 +380,7 @@
 							</div>
 							<div class="row-room">
 								<?php
-									esc_html_e('Room', 'seatreg');
+									echo esc_html($roomNouns->singularUpper);
 								?>
 							</div>
 							<div class="row-label">
@@ -432,8 +461,18 @@
 				<div class="mobile-cart">
 					<div class="cart-icon-text">
 						<span class="seats-in-cart">0</span> 
-						<?php 
-							$usingSeats ? esc_html_e('seats selected', 'seatreg') : esc_html_e('places selected', 'seatreg');
+						<?php
+							echo esc_html( sprintf( SeatregTerminologyService::agree(
+								$seatNouns,
+								/* translators: %s: the word the admin uses for seats, plural */
+								__('%s selected', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('%s selected', 'seat word is masculine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('%s selected', 'seat word is feminine', 'seatreg'),
+								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('%s selected', 'seat word is neuter', 'seatreg')
+							), $seatNouns->plural ) );
 						?>
 					</div>
 					<div class="bottom-btn-wrap">

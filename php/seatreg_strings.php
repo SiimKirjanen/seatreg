@@ -9,59 +9,148 @@ function seatreg_generate_registration_strings() {
 	$translations->illegalCharactersDetec = esc_html__('Illegal characters detected', 'seatreg');
 	$translations->emailNotCorrect = esc_html__('Email address is not correct', 'seatreg');
 	$translations->somethingWentWrong = esc_html__('Something went wrong. Please try again', 'seatreg');
-	$translations->selectionIsEmpty = esc_html__('Seat selection is empty', 'seatreg');
-    $translations->selectionIsEmptyPlace = esc_html__('Place selection is empty', 'seatreg');
-    $translations->youCanAdd_ = esc_html__('You can add ', 'seatreg');
-    $translations->_toCartClickTab = esc_html__(' to selection by selecting boxes', 'seatreg');
-	$translations->toCartClickTab = esc_html__(' to selection by clicking/tabbing them', 'seatreg');
+	/* translators: %s: the word the admin uses for a seat, capitalized */
+	$translations->selectionIsEmpty = esc_html__('%s selection is empty', 'seatreg');
+	/* translators: %s: the word the admin uses for seats, plural */
+	$translations->youCanAddToSelection = esc_html__('You can add %s to selection by selecting boxes', 'seatreg');
 	$translations->regClosedAtMoment = esc_html__('Registration is closed at the moment', 'seatreg');
 	$translations->confWillBeSentTo = esc_html__('Confirmation will be sent to:', 'seatreg');
 	$translations->confWillBeSentTogmail = esc_html__('Confirmation will be sent to (Gmail):', 'seatreg');
 	$translations->gmailReq = esc_html__('Email (Gmail required)', 'seatreg');
-	$translations->_fromRoom_ = esc_html__(' from room ', 'seatreg');
-	$translations->_toSelection = esc_html__(' to booking?', 'seatreg');
-	$translations->_isOccupied = esc_html__(' is occupied', 'seatreg');
-	$translations->_isPendingState = esc_html__(' is in pending state', 'seatreg');
+	$translations->addSpotFromRoomToBooking = SeatregTerminologyService::variants(
+		/* translators: %1$s: the word the admin uses for a seat, %2$s: the seat number, %3$s: the room name */
+		esc_html__('Add %1$s %2$s from %3$s to booking?', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for a seat, %2$s: the seat number, %3$s: the room name. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Add %1$s %2$s from %3$s to booking?', 'seat word is masculine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for a seat, %2$s: the seat number, %3$s: the room name. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Add %1$s %2$s from %3$s to booking?', 'seat word is feminine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for a seat, %2$s: the seat number, %3$s: the room name. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Add %1$s %2$s from %3$s to booking?', 'seat word is neuter', 'seatreg')
+	);
+	/* translators: %1$s: the word the admin uses for a seat, %2$s: the seat number, %3$s: the room name */
+	$translations->spotFromRoom = esc_html__('%1$s %2$s from %3$s', 'seatreg');
+	$translations->spotIsOccupied = SeatregTerminologyService::variants(
+		/* translators: %s: the word the admin uses for a seat */
+		esc_html__('This %s is occupied', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is occupied', 'seat word is masculine', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is occupied', 'seat word is feminine', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is occupied', 'seat word is neuter', 'seatreg')
+	);
+	$translations->spotIsPendingState = SeatregTerminologyService::variants(
+		/* translators: %s: the word the admin uses for a seat */
+		esc_html__('This %s is in pending state', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is in pending state', 'seat word is masculine', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is in pending state', 'seat word is feminine', 'seatreg'),
+		/* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('This %s is in pending state', 'seat word is neuter', 'seatreg')
+	);
 	$translations->regOwnerNotConfirmed = esc_html__('(registration admin has not confirmed it)', 'seatreg');
 	$translations->selectionIsFull = esc_html__('Booking is full', 'seatreg');
-    $translations->_isAlreadySelected = esc_html__(' is already selected!', 'seatreg');
+    $translations->spotAlreadySelected = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: the seat number */
+        esc_html__('%1$s %2$s is already selected!', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: the seat number. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s is already selected!', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: the seat number. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s is already selected!', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: the seat number. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s is already selected!', 'seat word is neuter', 'seatreg')
+    );
 	$translations->_regUnderConstruction = esc_html__('Under construction', 'seatreg');
 	$translations->emptyField = esc_html__('Empty field', 'seatreg');
 	$translations->remove = esc_html__('Remove', 'seatreg');
-	$translations->add_ = esc_html__('Add ', 'seatreg');
 	$translations->addToBooking = esc_html__('Add to Booking', 'seatreg');
-	$translations->openSeatsInRoom_ = esc_html__('Open seats in the room: ', 'seatreg');
-    $translations->openPlacesInRoom_ = esc_html__('Open places in the room: ', 'seatreg');
-	$translations->pendingSeatInRoom_ = esc_html__('Pending bookings in the room: ', 'seatreg');
-	$translations->confirmedSeatInRoom_ = esc_html__('Approved bookings in the room: ', 'seatreg');
-	$translations->seat = esc_html__('seat', 'seatreg');
-    $translations->place = esc_html__('place', 'seatreg');
+	$translations->openSpotsInRoom = SeatregTerminologyService::variants(
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of open seats in the room on screen */
+		esc_html__('Open %1$s: %2$s', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of open seats in the room on screen. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Open %1$s: %2$s', 'seat word is masculine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of open seats in the room on screen. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Open %1$s: %2$s', 'seat word is feminine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of open seats in the room on screen. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Open %1$s: %2$s', 'seat word is neuter', 'seatreg')
+	);
+	/* translators: %s: number of pending bookings in the room on screen */
+	$translations->pendingBookingsInRoom = esc_html__('Pending bookings: %s', 'seatreg');
+	/* translators: %s: number of approved bookings in the room on screen */
+	$translations->approvedBookingsInRoom = esc_html__('Approved bookings: %s', 'seatreg');
+	$translations->lockedSpotsInRoom = SeatregTerminologyService::variants(
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of locked seats in the room on screen */
+		esc_html__('Locked %1$s: %2$s', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of locked seats in the room on screen. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Locked %1$s: %2$s', 'seat word is masculine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of locked seats in the room on screen. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Locked %1$s: %2$s', 'seat word is feminine', 'seatreg'),
+		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of locked seats in the room on screen. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+		esc_html_x('Locked %1$s: %2$s', 'seat word is neuter', 'seatreg')
+	);
 	$translations->firstName = esc_html__('Firstname', 'seatreg');
 	$translations->lastName = esc_html__('Lastname', 'seatreg');
 	$translations->eMail = esc_html__('Email', 'seatreg');
-	$translations->this_ = esc_html__('This ', 'seatreg');
-    $translations->_selected = esc_html__(' selected', 'seatreg');
-    $translations->_seatSelected = esc_html__(' seat selected', 'seatreg');
-    $translations->_seatsSelected = esc_html__(' seats selected', 'seatreg');
-    $translations->_placeSelected = esc_html__(' place selected', 'seatreg');
-    $translations->_placesSelected = esc_html__(' places selected', 'seatreg');
+    $translations->spotsSelected = SeatregTerminologyService::variants(
+        /* translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number */
+        esc_html__('%1$s %2$s selected', 'seatreg'),
+        /* translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s selected', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s selected', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%1$s %2$s selected', 'seat word is neuter', 'seatreg')
+    );
     $translations->bookingsConfirmed = esc_html__('Your booking is approved', 'seatreg');
     $translations->bookingsConfirmedPending = esc_html__('Your booking is now in pending state. Registration admin needs to approve it', 'seatreg');
-    $translations->selectingGuide = esc_html__('Select a seat you want to add to booking', 'seatreg');
-    $translations->selectingGuidePlace = esc_html__('Select a place you want to add to booking', 'seatreg');
+    $translations->selectingGuide = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Select a %s you want to add to booking', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Select a %s you want to add to booking', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Select a %s you want to add to booking', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Select a %s you want to add to booking', 'seat word is neuter', 'seatreg')
+    );
     $translations->Booked = esc_html__('Booked', 'seatreg');
     $translations->Pending = esc_html__('Pending', 'seatreg');
-    $translations->maxSeatsToAdd = esc_html__('Total seats you can add to booking is ', 'seatreg');
-    $translations->maxPlacesToAdd = esc_html__('Total places you can add to booking is ', 'seatreg');
-    $translations->seatCosts_ = esc_html__('Booking this seat costs ', 'seatreg');
-    $translations->placeCosts_ = esc_html__('Booking this place costs ', 'seatreg');
+    $translations->maxSpotsToAdd = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: the maximum number */
+        esc_html__('Total %1$s you can add to booking is %2$s', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: the maximum number. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Total %1$s you can add to booking is %2$s', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: the maximum number. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Total %1$s you can add to booking is %2$s', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: the maximum number. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Total %1$s you can add to booking is %2$s', 'seat word is neuter', 'seatreg')
+    );
+    $translations->spotCosts = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for a seat, %2$s: the price */
+        esc_html__('Booking this %1$s costs %2$s', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, %2$s: the price. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking this %1$s costs %2$s', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, %2$s: the price. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking this %1$s costs %2$s', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a seat, %2$s: the price. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking this %1$s costs %2$s', 'seat word is neuter', 'seatreg')
+    );
     $translations->bookingTotalCostIs_ = esc_html__('Booking total cost is ', 'seatreg');
     $translations->receiptSent = esc_html__('Booking receipt has been sent to your email', 'seatreg');
     $translations->payForBookingLink = esc_html__('Click the following link to pay for the booking', 'seatreg');
     $translations->yes = esc_html__('Yes', 'seatreg');
     $translations->no = esc_html__('No', 'seatreg');
-    $translations->seatIsLocked = esc_html__('Seat is locked', 'seatreg');
-    $translations->placeIsLocked = esc_html__('Place is locked', 'seatreg');
+    $translations->spotIsLocked = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat, capitalized */
+        esc_html__('%s is locked', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is locked', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is locked', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is locked', 'seat word is neuter', 'seatreg')
+    );
     $translations->pleaseEnterPassword = esc_html__('Please enter password', 'seatreg');
     $translations->passwordNotCorrect = esc_html__('Password is not correct', 'seatreg');
     $translations->closedPleaseChooseNewDate = esc_html__('Registration not open for today. Please choose another date', 'seatreg');
@@ -80,17 +169,50 @@ function seatreg_generate_registration_strings() {
 
 function seatreg_generate_admin_strings() {
     $translations = new stdClass();
+    $translations->overviewConfirmed = esc_html__('Confirmed', 'seatreg');
+    $translations->overviewPending = esc_html__('Pending', 'seatreg');
+    $translations->overviewOpen = esc_html__('Open', 'seatreg');
     $translations->hoverDeleteSuccess = esc_html__('Hover text deleted', 'seatreg');
     $translations->hoverTextAdded = esc_html__('Hover text added', 'seatreg');
     $translations->legendNameChanged = esc_html__('Legend name changed', 'seatreg');
     $translations->legendColorChanged = esc_html__('Legend color changed', 'seatreg');
     $translations->buildingGridUpdated = esc_html__('Building grid updated', 'seatreg');
-    $translations->roomNameChanged = esc_html__('Room name changed', 'seatreg');
-    $translations->roomNameSet = esc_html__('New room added', 'seatreg');
-    $translations->roomNotExist = esc_html__('Room does not exist', 'seatreg');
-    $translations->seatNotExist = esc_html__('Seat does not exist', 'seatreg');
-    $translations->seatIdNotExist = esc_html__('Seat id dose not exist', 'seatreg');
-    $translations->seatAlreadyBookedPending = esc_html__('Seat is already booked/pending', 'seatreg');
+    /* translators: %s: the word the admin uses for a room, capitalized */
+    $translations->roomNameChanged = esc_html( _x('%s name changed', 'layout builder confirmation after renaming a room', 'seatreg') );
+    $translations->roomNameSet = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html__('New %s added', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('New %s added', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('New %s added', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('New %s added', 'room word is neuter', 'seatreg')
+    );
+    /* translators: %s: the word the admin uses for a room, capitalized */
+    $translations->roomNotExist = esc_html( _x('%s does not exist', 'booking manager error when the given room name matches nothing', 'seatreg') );
+    $translations->noSeatsToBook = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for seats, plural */
+        esc_html__('This registration has no %s yet. Add them to its layout before adding bookings.', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('This registration has no %s yet. Add them to its layout before adding bookings.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('This registration has no %s yet. Add them to its layout before adding bookings.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('This registration has no %s yet. Add them to its layout before adding bookings.', 'seat word is neuter', 'seatreg')
+    );
+    /* translators: %s: the word the admin uses for a seat, capitalized */
+    $translations->seatIdNotExist = esc_html__('%s id does not exist', 'seatreg');
+    $translations->seatAlreadyBookedPending = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat, capitalized */
+        esc_html__('%s is already booked/pending', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is already booked/pending', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is already booked/pending', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat, capitalized. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('%s is already booked/pending', 'seat word is neuter', 'seatreg')
+    );
     $translations->errorBookingUpdate = esc_html__('Error updating booking', 'seatreg');
     $translations->hoverError = esc_html__('Error while creating hover', 'seatreg');
     $translations->legendChangeError = esc_html__('Error while changing legend', 'seatreg');
@@ -98,18 +220,55 @@ function seatreg_generate_admin_strings() {
     $translations->lagendNameMissing = esc_html__('Legend name missing!', 'seatreg');
     $translations->legendColorTaken = esc_html__('Legend color is taken. Choose another', 'seatreg');
     $translations->legendAddedTo = esc_html__('Legend added to', 'seatreg');
-    $translations->oneRoomNeeded = esc_html__('You must have at least one room', 'seatreg');
-    $translations->alreadyInRoom = esc_html__('Already in this room', 'seatreg');
-    $translations->allRoomsNeedName = esc_html__('All rooms must have name', 'seatreg');
+    $translations->oneRoomNeeded = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html__('You must have at least one %s', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You must have at least one %s', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You must have at least one %s', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You must have at least one %s', 'room word is neuter', 'seatreg')
+    );
+    $translations->alreadyInRoom = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html__('Already in this %s', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already in this %s', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already in this %s', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already in this %s', 'room word is neuter', 'seatreg')
+    );
+    $translations->allRoomsNeedName = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for rooms, plural */
+        esc_html__('All %s must have name', 'seatreg'),
+        /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('All %s must have name', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('All %s must have name', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('All %s must have name', 'room word is neuter', 'seatreg')
+    );
     $translations->illegalCharactersDetec = esc_html__('Illegal characters detected', 'seatreg');
     $translations->illegalCharactersDetecCouponCode = esc_html__('Illegal characters detected in coupon code', 'seatreg');
     $translations->couponCodeLengthLimitExceeded = esc_html__('Coupon code cant be longer than 20 characters', 'seatreg');
     $translations->illegalCharactersDetecDiscount = esc_html__('Illegal characters detected in discount value', 'seatreg');
     $translations->missingName = esc_html__('Name missing', 'seatreg');
-    $translations->cantDelRoom_ = esc_html__('You can\'t delete room ', 'seatreg');
-    $translations->_cantDelRoomBecause = esc_html__(' because it contains pending or confirmed seats. You must remove them with manager first.', 'seatreg');
-    $translations->roomNameMissing = esc_html__('Room name is missing', 'seatreg');
-    $translations->roomNameExists = esc_html__('Room name already exists. You must choose another', 'seatreg');
+    $translations->cantDeleteRoom = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name */
+        esc_html__('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is neuter', 'seatreg')
+    );
+    /* translators: %s: the word the admin uses for a room, capitalized */
+    $translations->roomNameMissing = esc_html( _x('%s name is missing', 'layout builder, empty room name field', 'seatreg') );
+    /* translators: %s: the word the admin uses for a room, capitalized */
+    $translations->roomNameExists = esc_html( _x('%s name already exists. You must choose another', 'layout builder, duplicate room name', 'seatreg') );
     $translations->youHaveSelected = esc_html__('You have selected', 'seatreg');
     $translations->_boxesSpanLi = esc_html__(' box/boxes</span></li>', 'seatreg');
     $translations->toSelectOneBox_ = esc_html__('To select one box use ', 'seatreg');
@@ -122,7 +281,16 @@ function seatreg_generate_admin_strings() {
     $translations->noLegendsCreated = esc_html__('You have not made and legends yet', 'seatreg');
     $translations->_noSelectBoxToAddLegend = esc_html__(' You have not selected any box/boxes to add legends', 'seatreg');
     $translations->_charRemaining = esc_html__(' characters remaining', 'seatreg');
-    $translations->deleteRoom_ = esc_html__('Are you sure you want to delete room ', 'seatreg');
+    $translations->deleteRoomConfirm = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name */
+        esc_html__('Are you sure you want to delete %1$s %2$s?', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Are you sure you want to delete %1$s %2$s?', 'room word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Are you sure you want to delete %1$s %2$s?', 'room word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Are you sure you want to delete %1$s %2$s?', 'room word is neuter', 'seatreg')
+    );
     $translations->unsavedChanges = esc_html__('Unsaved changes. You sure you want to leave?', 'seatreg');
     $translations->createLegend = esc_html__('Create new legend', 'seatreg');
     $translations->cancelLegendCreation = esc_html__('Cancel legend creation', 'seatreg');
@@ -134,14 +302,29 @@ function seatreg_generate_admin_strings() {
     $translations->boxes = esc_html__('boxes', 'seatreg');
     $translations->box = esc_html__('box', 'seatreg');
     $translations->noBoxesSelected = esc_html__('No boxes selected', 'seatreg');
-    $translations->pendingSeat = esc_html__('Pending seat', 'seatreg');
-    $translations->pendingPlace = esc_html__('Pending place', 'seatreg');
-    $translations->confirmedSeat = esc_html__('Approved seat', 'seatreg');
-    $translations->confirmedPlace= esc_html__('Approved place', 'seatreg');
+    $translations->pendingSeat = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Pending %s', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Pending %s', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Pending %s', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Pending %s', 'seat word is neuter', 'seatreg')
+    );
+    $translations->confirmedSeat = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Approved %s', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Approved %s', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Approved %s', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Approved %s', 'seat word is neuter', 'seatreg')
+    );
     $translations->save = esc_html__('Save', 'seatreg');
     $translations->saving = esc_html__('Saving...', 'seatreg');
     $translations->saved = esc_html__('Saved', 'seatreg');
-    $translations->room = esc_html__('room', 'seatreg');
     $translations->bookingUpdated = esc_html__('Booking updated', 'seatreg');
     $translations->notSet = esc_html__('Not set', 'seatreg');
     $translations->enterRegistrationName = esc_html__('Please enter registration name', 'seatreg');
@@ -151,11 +334,38 @@ function seatreg_generate_admin_strings() {
     $translations->areYouSure = esc_html__('Are you sure?', 'seatreg');
     $translations->pleaseAddAtLeastOneOption = esc_html__('Please add at least one option', 'seatreg');
     $translations->nameAlreadyUsed = esc_html__('Name already used', 'seatreg');
-    $translations->noBgImageInRoom = esc_html__('Current room does not have background image', 'seatreg');
-    $translations->removeFromRoom = esc_html__('Remove from room', 'seatreg');
+    $translations->noBgImageInRoom = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html__('Current %s does not have background image', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Current %s does not have background image', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Current %s does not have background image', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Current %s does not have background image', 'room word is neuter', 'seatreg')
+    );
+    $translations->removeFromRoom = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html_x('Remove from %s', 'layout builder, remove the background image from the room', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Remove from %s', 'layout builder, remove the background image from the room; room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Remove from %s', 'layout builder, remove the background image from the room; room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Remove from %s', 'layout builder, remove the background image from the room; room word is neuter', 'seatreg')
+    );
     $translations->choosePictureToUpload = esc_html__('Choose a picture to upload', 'seatreg');
     $translations->imageNameIllegalChar = esc_html__('Image name contains illegal characters', 'seatreg');
-    $translations->addToRoomBackground = esc_html__('Add to room background', 'seatreg');
+    $translations->addToRoomBackground = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a room */
+        esc_html__('Add to %s background', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Add to %s background', 'room word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Add to %s background', 'room word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Add to %s background', 'room word is neuter', 'seatreg')
+    );
     $translations->remove = esc_html__('Remove', 'seatreg');
     $translations->showPendingBookings = esc_html__('Show pending bookings', 'seatreg');
     $translations->showApprovedBookings = esc_html__('Show approved bookings', 'seatreg');
@@ -174,7 +384,16 @@ function seatreg_generate_admin_strings() {
     $translations->pleaseEnterStripeApiKey = esc_html__('Please enter Stripe API key', 'seatreg');
     $translations->pleaseProvideStripeApiSecretKey = esc_html__('Please provide Stripe API secret key', 'seatreg');
     $translations->pricesAdded = esc_html__('Prices added', 'seatreg');
-    $translations->noSeatsSelected = esc_html__('No seats/places selected!', 'seatreg');
+    $translations->noSeatsSelected = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for seats, plural */
+        esc_html__('No %s selected!', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('No %s selected!', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('No %s selected!', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('No %s selected!', 'seat word is neuter', 'seatreg')
+    );
     $translations->emailNotCorrect = esc_html__('Email address is not correct', 'seatreg');
     $translations->emailFromNotCorrect = esc_html__('Email FROM address is not correct', 'seatreg');
     $translations->checkEmailAddress = esc_html__('Check your email address', 'seatreg');
@@ -187,12 +406,22 @@ function seatreg_generate_admin_strings() {
     $translations->permanentlyDeleteBookingConfirm = esc_html__('This will permanently delete the selected bookings. This cannot be undone. Are you sure?', 'seatreg');
     $translations->bookingPermanentlyDeleted = esc_html__('Booking permanently deleted', 'seatreg');
     $translations->newBookingWasAddedRefreshingThaPage = esc_html__('Booking was added. Page will refresh in a second', 'seatreg');
-    $translations->duplicateSeatDetected = esc_html__('Duplicate seat detected!', 'seatreg');
+    $translations->duplicateSeatDetected = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Duplicate %s detected!', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Duplicate %s detected!', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Duplicate %s detected!', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Duplicate %s detected!', 'seat word is neuter', 'seatreg')
+    );
     $translations->emailTemplateNotCorrect = esc_html__('Email template is missing required keywords', 'seatreg');
     $translations->approvedBookingEmailTemplateIllegalCharacter = esc_html__('The approved booking email template contains disallowed characters.', 'seatreg');
     $translations->pendingBookingEmailTemplateIllegalCharacter = esc_html__('The pending booking email template contains disallowed characters.', 'seatreg');
     $translations->emailVerificationEmailTemplateIllegalCharacter = esc_html__('The email verification template contains disallowed characters.', 'seatreg');
-    $translations->lockSeat = esc_html__('Lock seat', 'seatreg');
+    /* translators: %s: the word the admin uses for a seat */
+    $translations->lockSeat = esc_html__('Lock %s', 'seatreg');
     $translations->setPassword = esc_html__('Set password', 'seatreg');
     $translations->changesApplied = esc_html__('Changes applied', 'seatreg');
     $translations->addPriceDescription = esc_html__('Please add price description', 'seatreg');
@@ -226,8 +455,18 @@ function seatreg_generate_admin_strings() {
     $translations->email = esc_html__('Email', 'seatreg');
     $translations->bookingMainEmail = esc_html__('Booking main email', 'seatreg');
     $translations->editEmailNotValid = esc_html__('Provided email address is not valid', 'seatreg');
-    $translations->multiBookingMailEmailEditDesc = esc_html__('Primary contact email if more than one seat is booked', 'seatreg');
-    $translations->roomDescriptionSet = esc_html__('Room description changed', 'seatreg');
+    $translations->multiBookingMailEmailEditDesc = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Primary contact email if more than one %s is booked', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Primary contact email if more than one %s is booked', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Primary contact email if more than one %s is booked', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Primary contact email if more than one %s is booked', 'seat word is neuter', 'seatreg')
+    );
+    /* translators: %s: the word the admin uses for a room, capitalized */
+    $translations->roomDescriptionSet = esc_html( _x('%s description changed', 'layout builder confirmation after editing a room description', 'seatreg') );
     $translations->primaryEmailValidationFailed = esc_html__('Booking primary email validation failed', 'seatreg');
     $translations->pleaseEnterBookingPrimaryEmail = esc_html__('Please enter booking primary email', 'seatreg');
     $translations->preventsBookingWhenSameInputValueProvided = esc_html__('Prevents booking when same input value provided', 'seatreg');
@@ -240,18 +479,29 @@ function seatreg_generate_admin_strings() {
     $translations->flowGroupBooking = esc_html__('Making a booking', 'seatreg');
     $translations->flowGroupAfter = esc_html__('After submitting', 'seatreg');
     $translations->flowJumpToSetting = esc_html__('Go to this setting', 'seatreg');
+    //The summary previews the form as it is typed, so it needs the words the seats checkbox would pick
     $translations->flowSeatSingular = esc_html__('seat', 'seatreg');
     $translations->flowSeatPlural = esc_html__('seats', 'seatreg');
     $translations->flowPlaceSingular = esc_html__('place', 'seatreg');
     $translations->flowPlacePlural = esc_html__('places', 'seatreg');
+    $translations->flowSeatGender = SeatregTerminologyService::getSeatNouns( (object) array('using_seats' => '1') )->gender;
+    $translations->flowPlaceGender = SeatregTerminologyService::getSeatNouns( (object) array('using_seats' => '0') )->gender;
     $translations->flowClosed = esc_html__('Your registration is currently closed, so visitors cannot make a booking.', 'seatreg');
     /* translators: %s: the close reason text entered by the admin */
     $translations->flowClosedReason = esc_html__('Visitors are shown the following reason: %s', 'seatreg');
     $translations->flowPassword = esc_html__('Visitors must enter the access password to view it.', 'seatreg');
     $translations->flowRequireLogin = esc_html__('Only visitors logged in to your site can book.', 'seatreg');
-    /* translators: %1$d: number of bookings, %2$s: seats or places */
-    $translations->flowWpBookingLimit = esc_html__('Each logged-in user can make at most %1$d separate bookings (a single booking can include several %2$s).', 'seatreg');
-    /* translators: %1$d: number of seats, %2$s: seats or places */
+    $translations->flowWpBookingLimit = SeatregTerminologyService::variants(
+        /* translators: %1$d: number of bookings, %2$s: the word the admin uses for seats, plural */
+        esc_html__('Each logged-in user can make at most %1$d separate bookings (a single booking can include several %2$s).', 'seatreg'),
+        /* translators: %1$d: number of bookings, %2$s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Each logged-in user can make at most %1$d separate bookings (a single booking can include several %2$s).', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$d: number of bookings, %2$s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Each logged-in user can make at most %1$d separate bookings (a single booking can include several %2$s).', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$d: number of bookings, %2$s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Each logged-in user can make at most %1$d separate bookings (a single booking can include several %2$s).', 'seat word is neuter', 'seatreg')
+    );
+    /* translators: %1$d: number of seats, %2$s: the word the admin uses for seats, plural */
     $translations->flowWpSeatLimit = esc_html__('Across all their bookings, each logged-in user can book at most %1$d %2$s.', 'seatreg');
     $translations->flowDateWindowBoth = esc_html__('Bookings can only be made within the registration\'s scheduled start and end dates.', 'seatreg');
     $translations->flowDateWindowStart = esc_html__('Bookings can only be made once the registration\'s scheduled start date is reached.', 'seatreg');
@@ -264,25 +514,89 @@ function seatreg_generate_admin_strings() {
     $translations->calendarSelectedDates = esc_html__('Selected dates', 'seatreg');
     $translations->calendarNoDatesSelected = esc_html__('No dates selected yet', 'seatreg');
     $translations->calendarRemoveDate = esc_html__('Remove date', 'seatreg');
-    /* translators: %s: seats or places */
-    $translations->flowSelect = esc_html__('Visitors select %s on the map.', 'seatreg');
-    /* translators: %1$s: seats or places, %2$d: maximum number per booking */
-    $translations->flowSelectMax = esc_html__('Visitors select %1$s on the map, up to %2$d per booking.', 'seatreg');
-    /* translators: %1$s: seats or places, %2$s: comma-separated list of shown details */
-    $translations->flowShowBookingData = esc_html__('Already-booked %1$s publicly display the booking details you have chosen to show (%2$s).', 'seatreg');
+    $translations->flowSelect = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for seats, plural */
+        esc_html__('Visitors select %s on the map.', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %s on the map.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %s on the map.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %s on the map.', 'seat word is neuter', 'seatreg')
+    );
+    $translations->flowSelectMax = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$d: maximum number per booking */
+        esc_html__('Visitors select %1$s on the map, up to %2$d per booking.', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$d: maximum number per booking. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %1$s on the map, up to %2$d per booking.', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$d: maximum number per booking. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %1$s on the map, up to %2$d per booking.', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$d: maximum number per booking. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Visitors select %1$s on the map, up to %2$d per booking.', 'seat word is neuter', 'seatreg')
+    );
+    $translations->flowShowBookingData = SeatregTerminologyService::variants(
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: comma-separated list of shown details */
+        esc_html__('Already-booked %1$s publicly display the booking details you have chosen to show (%2$s).', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: comma-separated list of shown details. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already-booked %1$s publicly display the booking details you have chosen to show (%2$s).', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: comma-separated list of shown details. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already-booked %1$s publicly display the booking details you have chosen to show (%2$s).', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$s: the word the admin uses for seats, plural, %2$s: comma-separated list of shown details. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Already-booked %1$s publicly display the booking details you have chosen to show (%2$s).', 'seat word is neuter', 'seatreg')
+    );
     $translations->flowShowBookingDataFullName = esc_html__('full name', 'seatreg');
-    /* translators: %s: seat or place */
-    $translations->flowAutoDialog = esc_html__('The booking form opens automatically as soon as a %s is selected.', 'seatreg');
-    /* translators: %s: seats or places */
-    $translations->flowManualDialog = esc_html__('After choosing %s, visitors open the selection menu to complete their booking.', 'seatreg');
-    /* translators: %s: seat or place */
-    $translations->flowOnePersonCheckout = esc_html__('Booking details are entered once and applied to every %s.', 'seatreg');
-    /* translators: %s: seat or place */
-    $translations->flowPerSeatCheckout = esc_html__('Booking details are entered for each %s.', 'seatreg');
+    $translations->flowAutoDialog = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('The booking form opens automatically as soon as a %s is selected.', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('The booking form opens automatically as soon as a %s is selected.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('The booking form opens automatically as soon as a %s is selected.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('The booking form opens automatically as soon as a %s is selected.', 'seat word is neuter', 'seatreg')
+    );
+    $translations->flowManualDialog = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for seats, plural */
+        esc_html__('After choosing %s, visitors open the selection menu to complete their booking.', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('After choosing %s, visitors open the selection menu to complete their booking.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('After choosing %s, visitors open the selection menu to complete their booking.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('After choosing %s, visitors open the selection menu to complete their booking.', 'seat word is neuter', 'seatreg')
+    );
+    $translations->flowOnePersonCheckout = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Booking details are entered once and applied to every %s.', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered once and applied to every %s.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered once and applied to every %s.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered once and applied to every %s.', 'seat word is neuter', 'seatreg')
+    );
+    $translations->flowPerSeatCheckout = SeatregTerminologyService::variants(
+        /* translators: %s: the word the admin uses for a seat */
+        esc_html__('Booking details are entered for each %s.', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered for each %s.', 'seat word is masculine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered for each %s.', 'seat word is feminine', 'seatreg'),
+        /* translators: %s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('Booking details are entered for each %s.', 'seat word is neuter', 'seatreg')
+    );
     $translations->flowRequireName = esc_html__('A full name (first and last) is required.', 'seatreg');
     $translations->flowGmailRequired = esc_html__('A Gmail address is required.', 'seatreg');
-    /* translators: %1$d: maximum number of bookings per email, %2$s: seats or places */
-    $translations->flowEmailLimit = esc_html__('A booking\'s main contact email can be used for at most %1$d bookings (a single booking can include several %2$s).', 'seatreg');
+    $translations->flowEmailLimit = SeatregTerminologyService::variants(
+        /* translators: %1$d: maximum number of bookings per email, %2$s: the word the admin uses for seats, plural */
+        esc_html__('A booking\'s main contact email can be used for at most %1$d bookings (a single booking can include several %2$s).', 'seatreg'),
+        /* translators: %1$d: maximum number of bookings per email, %2$s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('A booking\'s main contact email can be used for at most %1$d bookings (a single booking can include several %2$s).', 'seat word is masculine', 'seatreg'),
+        /* translators: %1$d: maximum number of bookings per email, %2$s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('A booking\'s main contact email can be used for at most %1$d bookings (a single booking can include several %2$s).', 'seat word is feminine', 'seatreg'),
+        /* translators: %1$d: maximum number of bookings per email, %2$s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+        esc_html_x('A booking\'s main contact email can be used for at most %1$d bookings (a single booking can include several %2$s).', 'seat word is neuter', 'seatreg')
+    );
     $translations->flowCustomFields = esc_html__('Bookers also fill in the custom fields you have created, which are required by default.', 'seatreg');
     $translations->flowCustomFieldsOptional = esc_html__('Some custom fields are optional and can be left blank.', 'seatreg');
     $translations->flowCustomFieldsUnique = esc_html__('Some custom fields must contain a value that no other booking has used.', 'seatreg');
@@ -304,6 +618,19 @@ function seatreg_generate_admin_strings() {
     $translations->flowPayment = esc_html__('Payment is requested on the booking status page after the booking is made.', 'seatreg');
     $translations->flowCoupons = esc_html__('In the cart, bookers can apply a coupon code to receive a discount.', 'seatreg');
     $translations->flowRedirectStatus = esc_html__('Afterward, visitors are redirected to their booking status page.', 'seatreg');
+    $translations->exportUnsavedChanges = esc_html__('The file holds the layout as it was last saved, so your unsaved changes will not be in it. Export anyway?', 'seatreg');
+    $translations->layoutSourcesLoadFailed = esc_html__('Could not load the registrations to copy from', 'seatreg');
+    $translations->noLayoutsToCopy = esc_html__('No other registration on this site has a layout yet.', 'seatreg');
+    $translations->chooseLayoutFile = esc_html__('Choose a layout file', 'seatreg');
+    $translations->invalidLayoutFile = esc_html__('That is not a SeatReg layout file.', 'seatreg');
+    $translations->layoutFileFromNewerVersion = esc_html__('That file was made by a newer version of SeatReg. Update the plugin and try again.', 'seatreg');
+    $translations->layoutFileUnreadable = esc_html__('That file could not be read.', 'seatreg');
+    $translations->layoutImported = esc_html__('Layout loaded. Press Save to keep it.', 'seatreg');
+    $translations->layoutImportFailed = esc_html__('That layout could not be loaded.', 'seatreg');
+    $translations->layoutCopyFailed = esc_html__('Could not copy that layout', 'seatreg');
+    $translations->roomImagesCopyFailed = esc_html__('The layout was copied, but its background images could not be. Upload them again.', 'seatreg');
+    /* translators: %s: comma-separated list of room names */
+    $translations->layoutImportDescriptionWarning = esc_html__('These descriptions use characters that are no longer allowed and have to be edited before saving: %s', 'seatreg');
 
     return $translations;
 }

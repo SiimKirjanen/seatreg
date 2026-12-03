@@ -22,6 +22,44 @@ class SeatregOptionsRepository {
 			$registrationCode
 		) );
     }
+    /**
+     *
+     * Return the code and nouns of every registration that renamed its rooms or its seats
+     *
+     */
+    public static function getCustomNouns() {
+        global $wpdb;
+        global $seatreg_db_table_names;
+
+        return $wpdb->get_results(
+            "SELECT b.registration_code, b.room_noun_singular, b.room_noun_plural, b.seat_noun_singular, b.seat_noun_plural
+            FROM $seatreg_db_table_names->table_seatreg AS a
+            INNER JOIN $seatreg_db_table_names->table_seatreg_options AS b ON a.registration_code = b.registration_code
+            WHERE a.is_deleted = 0
+            AND ( b.room_noun_singular IS NOT NULL OR b.room_noun_plural IS NOT NULL
+                OR b.seat_noun_singular IS NOT NULL OR b.seat_noun_plural IS NOT NULL )"
+        );
+    }
+
+    /**
+     *
+     * Return the custom fields of every registration that has any
+     *
+     */
+    public static function getCustomFields() {
+        global $wpdb;
+        global $seatreg_db_table_names;
+
+        return $wpdb->get_results(
+            "SELECT b.custom_fields
+            FROM $seatreg_db_table_names->table_seatreg AS a
+            INNER JOIN $seatreg_db_table_names->table_seatreg_options AS b ON a.registration_code = b.registration_code
+            WHERE a.is_deleted = 0
+            AND b.custom_fields IS NOT NULL
+            AND b.custom_fields NOT IN ('', '[]')"
+        );
+    }
+
      /**
      *
      * Return options by confirmation code

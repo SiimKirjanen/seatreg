@@ -6,7 +6,7 @@
 	Author: Siim Kirjanen
 	Author URI: https://github.com/SiimKirjanen
 	Text Domain: seatreg
-	Version: 1.77.0
+	Version: 1.81.0
 	Requires at least: 5.3
 	Requires PHP: 7.2.28
 	License: GPLv2 or later
@@ -42,13 +42,16 @@ require( 'php/repositories/SeatregCouponRepository.php' );
 require( 'php/repositories/SeatregCompanionAppRepository.php' );
 require( 'php/services/SeatregRegistrationService.php' );
 require( 'php/services/SeatregBookingService.php' );
+require( 'php/services/SeatregLockService.php' );
 require( 'php/services/SeatregPaymentService.php' );
 require( 'php/services/SeatregPaymentLogService.php' );
 require( 'php/services/SeatregJobService.php' );
 require( 'php/services/SeatregTemplateService.php' );
 require( 'php/services/SeatregEmailTemplateService.php' );
 require( 'php/services/SeatregPublicPageService.php' );
+require( 'php/services/SeatregSeatColorService.php' );
 require( 'php/services/SeatregLayoutService.php' );
+require( 'php/services/SeatregLayoutExportService.php' );
 require( 'php/services/StripeWebhooksService.php' );
 require( 'php/services/SeatregPayPalApiService.php' );
 require( 'php/services/SeatregPayPalWebhooksService.php' );
@@ -73,8 +76,11 @@ require( 'php/services/SeatregCouponService.php' );
 require( 'php/services/SeatregCompanionAppService.php' );
 require( 'php/services/SeatregRegistrationStatusService.php' );
 require( 'php/services/SeatregWooCommerceService.php' );
+require( 'php/services/SeatregTerminologyService.php' );
+require( 'php/services/SeatregStringTranslationService.php' );
 require( 'php/migrations/SeatregEncryptStripeCredentialsMigration.php' );
 require( 'php/migrations/SeatregBackfillStripeWebhookUrlMigration.php' );
+require( 'php/migrations/SeatregRemoveQrCodeImagesMigration.php' );
 require( 'php/migrations/SeatregMigrationsRunner.php' );
 
 require( 'php/emails.php' );

@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const { TIMEOUTS } = require('../../utils/timeouts');
+const { seatPositions } = require('../../utils/seats');
 
 /**
  * Page object for the public registration view
@@ -114,17 +115,6 @@ class RegistrationPage {
 		return this.page.locator('#seat-cart .seats-in-cart');
 	}
 
-	/* Zoom. The same controller is rendered either above the map or below it with
-	   the cart, so where it is, is the whole setting. */
-
-	get zoomController() {
-		return this.page.locator('#zoom-controller');
-	}
-
-	get zoomControllerBelowMap() {
-		return this.page.locator('#controls-wrapper #zoom-controller');
-	}
-
 	/* Seats */
 
 	get seats() {
@@ -133,6 +123,11 @@ class RegistrationPage {
 
 	seat(number) {
 		return this.page.locator(`#boxes .box[data-seat-nr="${number}"]`);
+	}
+
+	/** In the order the seats were placed in the builder. */
+	async seatPositions() {
+		return seatPositions(this.seats);
 	}
 
 	get textBoxes() {
@@ -298,6 +293,16 @@ class RegistrationPage {
 		return this.page.locator('#request-error');
 	}
 
+	/** Where a booking the server could not make says why, a seat taken meanwhile among them. */
+	get bookingError() {
+		return this.page.locator('#error-text');
+	}
+
+	/** Whichever of the confirmation and the error the server's answer put on screen. Both are always in the page. */
+	get bookingOutcome() {
+		return this.bookingConfirmed.or(this.bookingError).filter({ visible: true });
+	}
+
 	/* Nothing else on the page ever shows the new booking's address, so this
 	   dialog is the only way a test can learn it. */
 
@@ -365,6 +370,70 @@ class RegistrationPage {
 		await expect(this.seatDialog).toBeVisible();
 	}
 
+	/** Needs a context with hasTouch. */
+	async tapSeat(number) {
+		await this.seat(number).tap();
+		await expect(this.seatDialog).toBeVisible();
+	}
+
+	/** iScroll zooms the map by scaling the seats' container. */
+	async mapScale() {
+		return this.page
+			.locator('#boxes')
+			.evaluate((boxes) => new DOMMatrix(getComputedStyle(boxes).transform).a);
+	}
+
+	/* Playwright can tap but not drag a finger, so the gestures below go through
+	   Chromium's DevTools protocol. They start on a seat, where a visitor's
+	   fingers mostly land on a crowded map. */
+
+	async swipeFromSeat(number, { distance = 120, steps = 6 } = {}) {
+		const { x, y } = await this.seatCentre(number);
+
+		await this.touchGesture(
+			Array.from({ length: steps + 1 }, (_, step) => [
+				{ x: x - (distance * step) / steps, y },
+			])
+		);
+	}
+
+	/** Spread two fingers apart, the first of them on the seat. */
+	async pinchOutFromSeat(number, { spread = 80, steps = 8 } = {}) {
+		const { x, y } = await this.seatCentre(number);
+
+		await this.touchGesture(
+			Array.from({ length: steps + 1 }, (_, step) => {
+				const offset = (spread * step) / steps;
+
+				return [
+					{ id: 0, x: x - offset, y: y - offset },
+					{ id: 1, x: x + 20 + offset, y: y + 20 + offset },
+				];
+			})
+		);
+	}
+
+	async seatCentre(number) {
+		const seat = await this.seat(number).boundingBox();
+
+		return { x: seat.x + seat.width / 2, y: seat.y + seat.height / 2 };
+	}
+
+	/** @param {Array<Array<{x: number, y: number}>>} frames Where the fingers are, the first frame putting them down */
+	async touchGesture([start, ...moves]) {
+		const cdp = await this.page.context().newCDPSession(this.page);
+		const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+
+		await touch('touchStart', start);
+
+		for (const frame of moves) {
+			await touch('touchMove', frame);
+		}
+
+		await touch('touchEnd', []);
+		await cdp.detach();
+	}
+
 	async closeSeatDialog() {
 		await this.seatDialogCloseButton.click();
 		await expect(this.seatDialog).toBeHidden();
@@ -374,62 +443,6 @@ class RegistrationPage {
 		await this.roomLink(name).click();
 
 		await expect(this.roomLink(name)).toHaveClass(/active-nav-link/);
-	}
-
-	/**
-	 * Where the zoom and move buttons have put the map. Between them they do one
-	 * thing - write a transform onto the seats - so this is the whole of it.
-	 *
-	 * @return {Promise<{scale: number, x: number, y: number}>}
-	 */
-	async mapPosition() {
-		return this.page.locator('#boxes').evaluate((boxes) => {
-			const transform = getComputedStyle(boxes).transform;
-			/* A map nothing has moved yet carries no transform at all. */
-			const matrix = new DOMMatrixReadOnly(transform === 'none' ? '' : transform);
-
-			return { scale: matrix.a, x: matrix.e, y: matrix.f };
-		});
-	}
-
-	/** @param {string} direction 'in' or 'out' */
-	async zoomMap(direction) {
-		await this.#moveTheMap(this.zoomController.locator(`.zoom-action[data-zoom="${direction}"]`));
-	}
-
-	/**
-	 * Only the directions that move it back toward where it started do anything,
-	 * and what is waited for is the map having moved - so a map already at its
-	 * corner must not be asked to go further up or left.
-	 *
-	 * @param {string} direction up, down, left or right
-	 */
-	async moveMap(direction) {
-		await this.#moveTheMap(this.zoomController.locator(`.move-action[data-move="${direction}"]`));
-	}
-
-	/**
-	 * Every zoom and pan is animated, so a reading taken when the click returns is
-	 * of somewhere the map was only passing through - and one taken before the
-	 * animation has started is of where it has not left yet. Having moved off the
-	 * position it began at says it started; two readings the same say it arrived.
-	 */
-	async #moveTheMap(control) {
-		const start = JSON.stringify(await this.mapPosition());
-		let previous = null;
-
-		await control.click();
-
-		await expect
-			.poll(async () => {
-				const current = JSON.stringify(await this.mapPosition());
-				const settled = current !== start && current === previous;
-
-				previous = current;
-
-				return settled;
-			})
-			.toBe(true);
 	}
 
 	/** @param {number} number The seat's number, as the cart lists it */
@@ -477,6 +490,37 @@ class RegistrationPage {
 		this.page.once('dialog', (dialog) => dialog.accept());
 
 		await this.page.locator('#checkout-confirm-btn').click();
+	}
+
+	/**
+	 * Keep the booking this page submits from reaching the server until released,
+	 * so the bookings of several pages can be let go at the same moment.
+	 *
+	 * @return {Promise<{held: Promise<void>, release: Function}>} held settles once the booking is caught
+	 */
+	async holdBookingRequest() {
+		let caught;
+		let release;
+		const held = new Promise((resolve) => {
+			caught = resolve;
+		});
+		const released = new Promise((resolve) => {
+			release = resolve;
+		});
+
+		await this.page.route('**/admin-ajax.php', async (route) => {
+			if (!(route.request().postData() ?? '').includes('action=seatreg_booking_submit')) {
+				await route.fallback();
+
+				return;
+			}
+
+			caught();
+			await released;
+			await route.continue();
+		});
+
+		return { held, release };
 	}
 
 	/**
@@ -618,15 +662,6 @@ class RegistrationPage {
 
 		await expect(this.checkoutArea).toBeVisible();
 		await expect(this.checkoutItems.first()).toBeVisible();
-	}
-
-	/**
-	 * For asserting that something never reached a visitor. The layout arrives as
-	 * JSON in the markup, so a value that leaked shows up here even when no
-	 * element renders it.
-	 */
-	async html() {
-		return this.page.content();
 	}
 }
 

@@ -47,13 +47,31 @@ class SeatregBooking {
 	protected $_wp_user_bookings_seat_limit = null;
 	protected $_require_name = true; //require full name from registrants
 	protected $_couponsEnabled = false;
-	
+	protected $_paymentEnabled = false;
+	protected $_roomNouns = null;
+	protected $_seatNouns = null;
+
+	//Only one request at a time may check a registration's seats and book them, or two could both find a seat free and both take it
+	protected function lockRegistrationSeats() {
+		return SeatregLockService::lock('seats_' . $this->_registrationCode);
+	}
+
+	protected function unlockRegistrationSeats() {
+		SeatregLockService::unlock('seats_' . $this->_registrationCode);
+	}
+
     protected function generateSeatString() {
     	$dataLen = count($this->_bookings);
     	$seatsString = '';
 
     	for($i = 0; $i < $dataLen; $i++) {
-    		$seatsString .= esc_html__('Seat nr', 'seatreg') . ': <b>' . esc_html($this->_bookings[$i]->seat_nr) . '</b> ' . esc_html__('from room', 'seatreg') . ': <b>' . esc_html($this->_bookings[$i]->room_name) . '</b><br/>'; 
+    		$seatsString .= sprintf(
+    			/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name */
+    			wp_kses( __('%1$s nr: <b>%2$s</b> from <b>%3$s</b>', 'seatreg'), array( 'b' => array() ) ),
+    			esc_html($this->_seatNouns->singularUpper),
+    			esc_html($this->_bookings[$i]->seat_nr),
+    			esc_html($this->_bookings[$i]->room_name)
+    		) . '<br/>';
 		}
 		
     	return $seatsString;
@@ -68,10 +86,25 @@ class SeatregBooking {
 		for($i = 0; $i < $bookingsLength; $i++) {
 			for($j = 0; $j < $bookedBookingsLength; $j++) {
 				if($this->_bookings[$i]->seat_id == $bookedBookings[$j]->seat_id) {
-					$statusReport = 'Seat <b>'. esc_html($this->_bookings[$i]->seat_nr) . '</b> in room <b>' . esc_html($this->_bookings[$i]->room_name) . '</b > is already confirmed';
+					$statusReport = sprintf(
+						wp_kses( SeatregTerminologyService::agree(
+							$this->_seatNouns,
+							/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name */
+							__('%1$s <b>%2$s</b> in <b>%3$s</b> is already confirmed', 'seatreg'),
+							/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%1$s <b>%2$s</b> in <b>%3$s</b> is already confirmed', 'seat word is masculine', 'seatreg'),
+							/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%1$s <b>%2$s</b> in <b>%3$s</b> is already confirmed', 'seat word is feminine', 'seatreg'),
+							/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number, %3$s: Room name. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+							_x('%1$s <b>%2$s</b> in <b>%3$s</b> is already confirmed', 'seat word is neuter', 'seatreg')
+						), array( 'b' => array() ) ),
+						esc_html($this->_seatNouns->singularUpper),
+						esc_html($this->_bookings[$i]->seat_nr),
+						esc_html($this->_bookings[$i]->room_name)
+					);
 
 					if( $calendarDate ) {
-						$statusReport .= ' for <b>' . $calendarDate . '<b>';
+						$statusReport .= ' for <b>' . esc_html($calendarDate) . '</b>';
 					}
 					break 2;
 				}
@@ -86,8 +119,17 @@ class SeatregBooking {
 
 		foreach( $this->_bookings as $booking ) {
 			if( SeatregLayoutService::checkIfSeatLocked($this->_registrationLayoutFull, $booking->seat_id) ) {
-				/* translators: %s: Seat number */
-				$statusReport = sprintf(esc_html__('Seat %s is locked', 'seatreg'),  $booking->seat_nr);
+				$statusReport = sprintf(SeatregTerminologyService::agree(
+					$this->_seatNouns,
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number */
+					esc_html__('%1$s %2$s is locked', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s is locked', 'seat word is masculine', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s is locked', 'seat word is feminine', 'seatreg'),
+					/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+					esc_html_x('%1$s %2$s is locked', 'seat word is neuter', 'seatreg')
+				), esc_html($this->_seatNouns->singularUpper), esc_html($booking->seat_nr));
 
 				break;
 			}
@@ -104,9 +146,18 @@ class SeatregBooking {
 				$enteredSeatPasswords = get_object_vars($this->_seatPasswords);
 				$enteredPassword = array_key_exists($booking->seat_id, $enteredSeatPasswords) ? $enteredSeatPasswords[$booking->seat_id] : '';
 
-				if( SeatregLayoutService::getSeatPassword($this->_registrationLayoutFull, $booking->seat_id) !== $enteredPassword ) {
-					/* translators: %s: Seat number */
-					$statusReport = sprintf(esc_html__('Seat %s password is not correct', 'seatreg'),  $booking->seat_nr);
+				if( !SeatregLayoutService::seatPasswordMatches($this->_registrationLayoutFull, $booking->seat_id, $enteredPassword) ) {
+					$statusReport = sprintf(SeatregTerminologyService::agree(
+						$this->_seatNouns,
+						/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number */
+						esc_html__('%1$s %2$s password is not correct', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s password is not correct', 'seat word is masculine', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s password is not correct', 'seat word is feminine', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a seat, capitalized, %2$s: Seat number. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s password is not correct', 'seat word is neuter', 'seatreg')
+					), esc_html($this->_seatNouns->singularUpper), esc_html($booking->seat_nr));
 
 					break;
 				}
@@ -121,9 +172,14 @@ class SeatregBooking {
 
 		foreach( $this->_bookings as $booking ) {
 			if( $booking->multi_price_selection ) {
-				if( SeatregLayoutService::checkIfMultiPriceUUIDExists($booking, $this->_registrationLayout) === false ) {
-					$statusReport = esc_html__('Selected price not found', 'seatreg');
-				}
+				$priceFound = SeatregLayoutService::checkIfMultiPriceUUIDExists($booking, $this->_registrationLayout) !== false;
+			}else {
+				//Without payments the registration page books a multi-price seat with no price choice
+				$priceFound = !$this->_paymentEnabled || !SeatregLayoutService::seatHasMultiplePrices($booking, $this->_registrationLayout);
+			}
+
+			if( !$priceFound ) {
+				$statusReport = esc_html__('Selected price not found', 'seatreg');
 			}
 		}
 
@@ -166,7 +222,7 @@ class SeatregBooking {
 	protected function calendarDateFormatCheck($bookingSelectedDate) {
 		$statusReport = 'ok';
 
-		if( !preg_match('/^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/', $bookingSelectedDate ) ) {
+		if( !is_string($bookingSelectedDate) || !preg_match(CALENDAR_DATE_PICKER_REGEX, $bookingSelectedDate ) ) {
 			$statusReport = esc_html__('Selected calendar date is not valid', 'seatreg');
 		}
 
@@ -214,7 +270,7 @@ class SeatregBooking {
 								$searchStatus = 'seat-nr-check';
 								$seatPrefix = property_exists($this->_registrationLayout[$j]->boxes[$k], 'prefix') ? $this->_registrationLayout[$j]->boxes[$k]->prefix : '';
 							
-								if($seatPrefix . $this->_registrationLayout[$j]->boxes[$k]->seat == $this->_bookings[$i]->seat_nr) {
+								if(sanitize_text_field($seatPrefix . $this->_registrationLayout[$j]->boxes[$k]->seat) === (string)$this->_bookings[$i]->seat_nr) {
 									$searchStatus = 'seat-ok';
 								}
 
@@ -232,7 +288,21 @@ class SeatregBooking {
 			}//end of room loop
 
 			if($searchStatus == 'room-searching') {
-				$status = 'Room '. esc_html($this->_bookings[$i]->room_name) . ' was not found';
+				$status = sprintf(
+					SeatregTerminologyService::agree(
+						$this->_roomNouns,
+						/* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name */
+						esc_html__('%1$s %2$s was not found', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s was not found', 'room word is masculine', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s was not found', 'room word is feminine', 'seatreg'),
+						/* translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+						esc_html_x('%1$s %2$s was not found', 'room word is neuter', 'seatreg')
+					),
+					esc_html($this->_roomNouns->singularUpper),
+					esc_html($this->_bookings[$i]->room_name)
+				);
 				$allCorrect = false;
 
 				break;
@@ -336,6 +406,9 @@ class SeatregBooking {
 		$this->_wp_user_bookings_seat_limit = $result->wp_user_bookings_seat_limit ? (int)$result->wp_user_bookings_seat_limit: null;
 		$this->_require_name = $result->require_name === '1';
 		$this->_couponsEnabled = $result->enable_coupons === '1';
+		$this->_paymentEnabled = SeatregPaymentRepository::hasPaymentEnabled($result);
+		$this->_roomNouns = SeatregTerminologyService::getRoomNouns($result);
+		$this->_seatNouns = SeatregTerminologyService::getSeatNouns($result);
 		
         if($result->gmail_required == '1') {
 			$this->_gmailNeeded = true;

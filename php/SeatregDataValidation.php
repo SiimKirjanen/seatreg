@@ -84,6 +84,41 @@ class SeatregDataValidation {
         return $validationStatus;
     }
 
+    public static function validateNoun($noun) {
+        $validationStatus = new SeatregValidationStatus();
+
+        //Empty means the registration keeps the default wording
+        if( $noun === '' ) {
+            return $validationStatus;
+        }
+
+        if( preg_match(SEATREG_NOUN_REGEX, $noun) !== 1 ) {
+			$validationStatus->setInvalid('Noun is too long or contains illegal characters');
+		}
+
+        return $validationStatus;
+    }
+
+    public static function validateNounGender($gender) {
+        $validationStatus = new SeatregValidationStatus();
+
+        if( $gender !== '' && !in_array($gender, SEATREG_NOUN_GENDERS, true) ) {
+			$validationStatus->setInvalid('Unknown noun gender');
+		}
+
+        return $validationStatus;
+    }
+
+    public static function validateCustomFieldLabel($label) {
+        $validationStatus = new SeatregValidationStatus();
+
+        if( !is_string($label) || preg_match(SEATREG_CUSTOM_FIELD_LABEL_REGEX, $label) !== 1 ) {
+            $validationStatus->setInvalid('Custom field label is missing or invalid');
+        }
+
+        return $validationStatus;
+    }
+
     public static function registrationNameDataExists($method) {
         return !empty( $method[ 'registration-name' ] );
     }
@@ -108,8 +143,13 @@ class SeatregDataValidation {
         $validationStatus = new SeatregValidationStatus();
         $layout = json_decode($data);
 
-        if( !property_exists($layout, 'global') ) {
-            $validationStatus->setInvalid('global property is missing');
+        if( !is_object($layout) ) {
+            $validationStatus->setInvalid('Layout is not valid JSON');
+            return $validationStatus;
+        }
+
+        if( !property_exists($layout, 'global') || !is_object($layout->global) ) {
+            $validationStatus->setInvalid('global property is missing or invalid');
             return $validationStatus;
         }
 
@@ -121,6 +161,20 @@ class SeatregDataValidation {
         if( !property_exists($layout->global, 'boxCounter') || !is_int($layout->global->boxCounter) ) {
             $validationStatus->setInvalid('boxCounter property is missing or invalid');
             return $validationStatus;
+        }
+
+        if( property_exists($layout->global, 'seatColors') ) {
+            if( !is_object($layout->global->seatColors) ) {
+                $validationStatus->setInvalid('seatColors property is invalid');
+                return $validationStatus;
+            }
+
+            foreach($layout->global->seatColors as $status => $color) {
+                if( !in_array($status, array('pending', 'approved', 'selected', 'locked'), true) || !is_string($color) || !self::validateHexColor($color) ) {
+                    $validationStatus->setInvalid('seat color is invalid');
+                    return $validationStatus;
+                }
+            }
         }
 
         if( !property_exists($layout, 'roomData') || !is_array($layout->roomData) ) {
@@ -153,8 +207,13 @@ class SeatregDataValidation {
         }
 
         foreach($layout->roomData as $roomData) {
-            if( !property_exists($roomData, 'skeleton') ) {
-                $validationStatus->setInvalid('skeleton missing in room');
+            if( !is_object($roomData) ) {
+                $validationStatus->setInvalid('roomData entry is invalid');
+                return $validationStatus;
+            }
+
+            if( !property_exists($roomData, 'skeleton') || !is_object($roomData->skeleton) ) {
+                $validationStatus->setInvalid('skeleton missing or invalid in room');
                 return $validationStatus;
             }
 
@@ -193,8 +252,8 @@ class SeatregDataValidation {
                 return $validationStatus;
             }
 
-            if( !property_exists($roomData, 'room') ) {
-                $validationStatus->setInvalid('room missing in room');
+            if( !property_exists($roomData, 'room') || !is_object($roomData->room) ) {
+                $validationStatus->setInvalid('room missing or invalid in room');
                 return $validationStatus;
             }
 
@@ -203,7 +262,7 @@ class SeatregDataValidation {
                 return $validationStatus;
             }
 
-            if( !property_exists($roomData->room, 'uuid') || !is_string($roomData->room->uuid) ) {
+            if( !property_exists($roomData->room, 'uuid') || !is_string($roomData->room->uuid) || !preg_match(SEATREG_LAYOUT_UUID_REGEX, $roomData->room->uuid) ) {
                 $validationStatus->setInvalid('room uuid missing or invalid');
                 return $validationStatus;
             }
@@ -325,7 +384,12 @@ class SeatregDataValidation {
                     return $validationStatus;
                 }
 
-                if( !property_exists($box, 'id') || !is_string($box->id) ) {
+                if( property_exists($box, 'input') && !is_string($box->input) ) {
+                    $validationStatus->setInvalid('box input is invalid');
+                    return $validationStatus;
+                }
+
+                if( !property_exists($box, 'id') || !is_string($box->id) || !preg_match(SEATREG_SEAT_ID_REGEX, $box->id) ) {
                     $validationStatus->setInvalid('box id is missing or invalid');
                     return $validationStatus;
                 }
@@ -335,7 +399,7 @@ class SeatregDataValidation {
                     return $validationStatus;
                 }
 
-                if( !property_exists($box, 'seat') ) {
+                if( !property_exists($box, 'seat') || !is_numeric($box->seat) ) {
                     $validationStatus->setInvalid('box seat is missing or invalid');
                     return $validationStatus;
                 }
@@ -350,7 +414,7 @@ class SeatregDataValidation {
                     return $validationStatus;
                 }
 
-                if( !property_exists($box, 'price') || (is_int($box->price) && $box->price < 0) ) {
+                if( !property_exists($box, 'price') || !( is_numeric($box->price) || is_array($box->price) || is_null($box->price) ) || (is_int($box->price) && $box->price < 0) ) {
                     $validationStatus->setInvalid('box price is missing or invalid');
                     return $validationStatus;
                 }
@@ -362,13 +426,18 @@ class SeatregDataValidation {
                             return $validationStatus;
                         }
         
-                        if( !property_exists($price, 'price') ) {
-                            $validationStatus->setInvalid('Price is missing (multi price)');
+                        if( !property_exists($price, 'price') || !( is_numeric($price->price) || is_null($price->price) ) ) {
+                            $validationStatus->setInvalid('Price is missing or invalid (multi price)');
                             return $validationStatus;
                         }
-        
+
                         if( !property_exists($price, 'description') || !is_string($price->description) || strlen($price->description) === 0) {
                             $validationStatus->setInvalid('Price description is missing or invalid (multi price)');
+                            return $validationStatus;
+                        }
+
+                        if( isset($price->uuid) && ( !is_string($price->uuid) || !preg_match(SEATREG_LAYOUT_UUID_REGEX, $price->uuid) ) ) {
+                            $validationStatus->setInvalid('Price uuid is invalid (multi price)');
                             return $validationStatus;
                         }
                     }
@@ -376,6 +445,16 @@ class SeatregDataValidation {
 
                 if( !property_exists($box, 'lock') || !is_bool($box->lock) ) {
                     $validationStatus->setInvalid('box lock is missing or invalid');
+                    return $validationStatus;
+                }
+
+                if( property_exists($box, 'password') && !( is_string($box->password) || is_null($box->password) ) ) {
+                    $validationStatus->setInvalid('box password is invalid');
+                    return $validationStatus;
+                }
+
+                if( property_exists($box, 'rotation') && !( is_int($box->rotation) || is_float($box->rotation) ) ) {
+                    $validationStatus->setInvalid('box rotation is invalid');
                     return $validationStatus;
                 }
             }
@@ -439,7 +518,7 @@ class SeatregDataValidation {
                     return $validationStatus;
                 }
 
-                if( !property_exists($customFieldDecoded, 'label') || !is_string($customFieldDecoded->label) || !preg_match('/^[\p{L}\p{N}+\s]+$/u', $customFieldDecoded->label) ) {
+                if( !property_exists($customFieldDecoded, 'label') || !self::validateCustomFieldLabel($customFieldDecoded->label)->valid ) {
                     $validationStatus->setInvalid('Custom field label is missing or invalid');
                     return $validationStatus;
                 }
@@ -529,7 +608,7 @@ class SeatregDataValidation {
                 $customFieldValidation = self::validateSingleCustomFieldSubmit($editCustomFieldDecoded, $editCustomFieldsDecoded, $existingCustomFieldsDecoded, $registrationCode);
 
                 if( !$customFieldValidation->valid ) {
-                    $validationStatus->setInvalid($personCustomFieldValidation->errorMessage);
+                    $validationStatus->setInvalid($customFieldValidation->errorMessage);
                     return $validationStatus;
                 }
             }
@@ -546,6 +625,7 @@ class SeatregDataValidation {
 
         try {
             $customFieldsDecoded = json_decode($submittedCustomFields);
+            $createdCustomFields = is_array($createdCustomFields) ? $createdCustomFields : array();
 
             if( !is_array($customFieldsDecoded) ) {
                 $validationStatus->setInvalid('Custom fields not array');
@@ -558,6 +638,11 @@ class SeatregDataValidation {
             }
 
             foreach($customFieldsDecoded as $personCustomFields) {
+                if( !is_array($personCustomFields) ) {
+                    $validationStatus->setInvalid('Custom fields not array');
+                    return $validationStatus;
+                }
+
                 foreach($personCustomFields as $personCustomField) {
                     $personCustomFieldValidation = self::validateSingleCustomFieldSubmit($personCustomField, $personCustomFields,  $createdCustomFields, $registrationCode);
 
@@ -565,7 +650,12 @@ class SeatregDataValidation {
                         $validationStatus->setInvalid($personCustomFieldValidation->errorMessage);
                         return $validationStatus;
                     }
-                
+
+                }
+
+                if( self::isRequiredCustomFieldMissing($personCustomFields, $createdCustomFields) ) {
+                    $validationStatus->setInvalid('Custom field value is required');
+                    return $validationStatus;
                 }
             }
 
@@ -578,6 +668,17 @@ class SeatregDataValidation {
 
     public static function validateSingleCustomFieldSubmit($personCustomField, $personCustomFields, $createdCustomFields, $registrationCode) {
         $validationStatus = new SeatregValidationStatus();
+
+        if( !is_object($personCustomField) || !property_exists($personCustomField, 'label') || !is_string($personCustomField->label) ) {
+            $validationStatus->setInvalid('Custom field label is missing or invalid');
+            return $validationStatus;
+        }
+
+        if( !property_exists($personCustomField, 'value') || !is_string($personCustomField->value) ) {
+            $validationStatus->setInvalid('Custom field value is missing or invalid');
+            return $validationStatus;
+        }
+
         $assosiatedCustomField = SeatregFindCustomField($personCustomField->label, $createdCustomFields);
 
         if( !$assosiatedCustomField ) {
@@ -585,19 +686,9 @@ class SeatregDataValidation {
             return $validationStatus;
         }
         $isOptional = $assosiatedCustomField->optional ?? false;
-        $customFieldValue = trim($personCustomField->value);
+        $customFieldValue = SeatregCustomFieldService::storedValue($assosiatedCustomField, $personCustomField->value);
 
-        if( !property_exists($personCustomField, 'label') || !is_string($personCustomField->label) ) {
-            $validationStatus->setInvalid('Custom field label is missing or invalid');
-            return $validationStatus;
-        }
-     
-        if( !property_exists($personCustomField, 'value') ) {
-            $validationStatus->setInvalid('Custom field value is missing');
-            return $validationStatus;
-        }
-
-        if (!$isOptional && $customFieldValue === '') {
+        if (!$isOptional && trim($customFieldValue) === '') {
             $validationStatus->setInvalid('Custom field value is required');
             return $validationStatus;
         }
@@ -608,7 +699,7 @@ class SeatregDataValidation {
         }
 
         $duplicates = array_filter($personCustomFields, function($cust) use ($personCustomField) {
-            return $cust->label === $personCustomField->label;
+            return is_object($cust) && isset($cust->label) && is_string($cust->label) && trim($cust->label) === trim($personCustomField->label);
         });
 
         if( count($duplicates) > 1) {
@@ -617,30 +708,30 @@ class SeatregDataValidation {
         }
 
         if($assosiatedCustomField->type === 'check') {
-            if( !in_array($personCustomField->value, array('0', '1')) ) {
+            if( !in_array($customFieldValue, array('0', '1'), true) ) {
                 $validationStatus->setInvalid('Checkbox value is invalid');
                 return $validationStatus;
             }
         }
 
         if($assosiatedCustomField->type === 'text') {
-            if( strlen($personCustomField->value) > SEATREG_CUSTOM_TEXT_FIELD_MAX_LENGTH ) {
+            if( strlen($customFieldValue) > SEATREG_CUSTOM_TEXT_FIELD_MAX_LENGTH ) {
                 $validationStatus->setInvalid('Text field too long');
                 return $validationStatus;
             }
-            if( $assosiatedCustomField->unique === true ) {
-                $foundExistingUnique = SeatregBookingRepository::findIfExistingBookingWasMadeWithCustomFieldValue($registrationCode, $assosiatedCustomField, $personCustomField);
+            if( ($assosiatedCustomField->unique ?? false) === true && $customFieldValue !== '' ) {
+                $foundExistingUnique = SeatregBookingRepository::findIfExistingBookingWasMadeWithCustomFieldValue($registrationCode, $assosiatedCustomField->label, $customFieldValue);
 
                 if($foundExistingUnique) {
                     /* translators: %s: Custom field label */
-                    $validationStatus->setInvalid(sprintf(esc_html__('%s field value is already used', 'seatreg'), $assosiatedCustomField->label));
+                    $validationStatus->setInvalid(sprintf(esc_html__('%s field value is already used', 'seatreg'), esc_html( SeatregCustomFieldService::translateLabel($assosiatedCustomField->label) )));
                     return $validationStatus;
                 }
             }
         }
 
         if($assosiatedCustomField->type === 'sel') {
-            if( !in_array($personCustomField->value, $assosiatedCustomField->options) ) {
+            if( !in_array($customFieldValue, $assosiatedCustomField->options, true) ) {
                 $validationStatus->setInvalid('Select option does not exist');
                 return $validationStatus;
             }
@@ -649,8 +740,23 @@ class SeatregDataValidation {
         return $validationStatus;
     }
 
+    private static function isRequiredCustomFieldMissing($personCustomFields, $createdCustomFields) {
+        foreach($createdCustomFields as $createdCustomField) {
+            if( !($createdCustomField->optional ?? false) && !SeatregFindCustomField($createdCustomField->label, $personCustomFields) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function validateDefaultInputOnBookingSubmit($firstName, $lastname, $email, $requireName = true) {
         $validationStatus = new SeatregValidationStatus();
+
+        if( !is_string($firstName) || !is_string($lastname) || !is_string($email) ) {
+            $validationStatus->setInvalid('Default input is invalid');
+            return $validationStatus;
+        }
 
         if(strlen($firstName) > SEATREG_DEFAULT_INPUT_MAX_LENGHT || strlen($lastname) > SEATREG_DEFAULT_INPUT_MAX_LENGHT || strlen($email) > SEATREG_DEFAULT_INPUT_MAX_LENGHT ) {
             $validationStatus->setInvalid('Default input too long');
@@ -658,7 +764,7 @@ class SeatregDataValidation {
         }
 
         if ( $requireName ) {
-            if(!preg_match('/^[\p{L}\p{N}\\s-]*$/u', $firstName) || !preg_match('/^[\p{L}\p{N}\\s-]*$/u', $lastname)) {
+            if(!preg_match('/^[\p{L}\p{N}\\s-]+$/u', $firstName) || !preg_match('/^[\p{L}\p{N}\\s-]+$/u', $lastname) || trim($firstName) === '' || trim($lastname) === '') {
                 $validationStatus->setInvalid('Illegal characters in default inputs');
                 return $validationStatus;
             }
@@ -669,7 +775,7 @@ class SeatregDataValidation {
             }
         }
 
-        if(!is_email($email)) {
+        if(!self::validateEmailAddress($email)) {
             $validationStatus->setInvalid('Email is not correct');
             return $validationStatus;
         }
@@ -680,12 +786,17 @@ class SeatregDataValidation {
     public static function validateBookingData($seatId, $seatNr, $roomUUID) {
         $validationStatus = new SeatregValidationStatus();
 
-        if(!preg_match('/^[\p{L}\p{N}]+$/u', $seatId)) {
+        if( !is_string($seatId) || !is_string($seatNr) || !is_string($roomUUID) ) {
             $validationStatus->setInvalid('Illegal characters in booking data');
             return $validationStatus;
         }
 
-        if(!preg_match('/^[\p{L}\p{N}-]+$/u', $roomUUID)) {
+        if(!preg_match(SEATREG_SEAT_ID_REGEX, $seatId)) {
+            $validationStatus->setInvalid('Illegal characters in booking data');
+            return $validationStatus;
+        }
+
+        if(!preg_match(SEATREG_LAYOUT_UUID_REGEX, $roomUUID)) {
             $validationStatus->setInvalid('Illegal characters in booking data');
             return $validationStatus;
         }
@@ -718,7 +829,22 @@ class SeatregDataValidation {
     }
 
     public static function validateEmailAddress($email) {
-        return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        return is_string($email) && (bool) is_email($email);
+    }
+
+    public static function importedBookingEmailErrors($email, $bookerEmail) {
+        $errors = array();
+
+        if( !self::validateEmailAddress($email) ) {
+            $errors[] = 'Invalid email';
+        }
+
+        // Bookings made before 1.7.0 have no booker email
+        if( $bookerEmail !== '' && !self::validateEmailAddress($bookerEmail) ) {
+            $errors[] = 'Invalid booker email';
+        }
+
+        return $errors;
     }
 
     public static function validateCurrencyCode($currencyCode) {

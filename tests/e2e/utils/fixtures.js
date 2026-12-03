@@ -63,4 +63,54 @@ function wooCommerceStore(page) {
 	return askFixture(page, 'woocommerce_store', {});
 }
 
-module.exports = { createPost, createUser, wooCommerceStore };
+/**
+ * Answer the seatreg_room_nouns filter with these words for this registration, the
+ * way a translation plugin would. Only the named registration is affected.
+ */
+function setRoomNouns(page, { code, singular, plural }) {
+	return askFixture(page, 'set_room_nouns', { code, singular, plural });
+}
+
+/**
+ * The same for the word a registration uses for a seat, through seatreg_seat_nouns.
+ */
+function setSeatNouns(page, { code, singular, plural }) {
+	return askFixture(page, 'set_seat_nouns', { code, singular, plural });
+}
+
+/**
+ * Answer the custom field filters with this text, the way a translation plugin
+ * would. Stored under the label or the option it translates, so a caller naming
+ * its own is the only one affected.
+ */
+function setCustomFieldTranslation(page, { text, translation }) {
+	return askFixture(page, 'set_custom_field_translation', { text, translation });
+}
+
+/**
+ * Move a booking back in time by this many minutes, as if it had been made that
+ * long ago.
+ */
+function ageBooking(page, { bookingId, minutes }) {
+	return askFixture(page, 'age_booking', { booking_id: bookingId, minutes });
+}
+
+/**
+ * Run the pending booking expiry job now rather than when WP-Cron gets to it.
+ *
+ * @return {Promise<{scheduled: boolean}>} Whether the site has the job on its schedule
+ */
+function runPendingBookingExpiration(page) {
+	return askFixture(page, 'run_pending_booking_expiration', {});
+}
+
+module.exports = {
+	createPost,
+	createUser,
+	wooCommerceStore,
+	setRoomNouns,
+	setSeatNouns,
+	setCustomFieldTranslation,
+	ageBooking,
+	runPendingBookingExpiration,
+};
