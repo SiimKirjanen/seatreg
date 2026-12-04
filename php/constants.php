@@ -79,7 +79,6 @@ define('SEATREG_WOOCOMMERCE_ORDER_BOOKING_META', '_seatreg_booking_id');
 define('SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META', '_seatreg_registration_code');
 define('SEATREG_WOOCOMMERCE_ORDER_CREATED_VIA', 'seatreg');
 define('SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN', 'seatreg_booking');
-define('SEATREG_WOOCOMMERCE_RETURN_URL', SEATREG_PAYMENT_CALLBACK_URL . '?seatreg=payment-return');
 
 // Encryption
 //The version in the prefix lets the cipher change later without having to guess which form an already stored value is in

@@ -279,22 +279,59 @@ class SeatregWooCommerceService {
             $seatsByRoom[(string)$seat->roomName][] = $seatNoun . ' ' . $seat->seatNr;
         }
 
-        $managerArgs = array(
-            'page' => 'seatreg-management',
-            'tab' => $registration->registration_code,
-            's' => $bookingId,
-        );
-
-        if( !empty($seats) && $seats[0]->calendarDate ) {
-            $managerArgs['calendar-date'] = $seats[0]->calendarDate;
-        }
+        $managerUrl = self::getBookingManagerUrl($registration->registration_code, $bookingId, empty($seats) ? null : $seats[0]->calendarDate);
 
         ?>
-            <a href="<?php echo esc_url( add_query_arg($managerArgs, admin_url('admin.php')) ); ?>"><?php echo esc_html( wp_unslash($registration->registration_name) ); ?></a>
+            <a href="<?php echo esc_url($managerUrl); ?>"><?php echo esc_html( wp_unslash($registration->registration_name) ); ?></a>
             <?php foreach( $seatsByRoom as $roomName => $seatLabels ): ?>
                 <div><?php echo esc_html( ($roomName !== '' ? $roomName . ': ' : '') . implode(', ', $seatLabels) ); ?></div>
             <?php endforeach; ?>
         <?php
+    }
+
+    /**
+     *
+     * Print the booking id in the General section of the order edit screen, with links to the
+     * booking in the booking manager and to its booking status page.
+     *
+     * @param WC_Order $order The WooCommerce order
+     *
+     */
+    public static function renderOrderDetailsBooking($order) {
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        $registrationCode = $order->get_meta(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META);
+        $bookings = SeatregBookingRepository::getBookingsById($bookingId);
+        $managerUrl = self::getBookingManagerUrl($registrationCode, $bookingId, empty($bookings) ? null : $bookings[0]->calendar_date);
+
+        ?>
+            <p class="form-field form-field-wide">
+                <label for="seatreg-booking-id"><?php esc_html_e('SeatReg booking', 'seatreg'); ?></label>
+                <input type="text" id="seatreg-booking-id" value="<?php echo esc_attr($bookingId); ?>" readonly />
+            </p>
+            <p class="form-field form-field-wide">
+                <a href="<?php echo esc_url($managerUrl); ?>"><?php esc_html_e('Booking manager →', 'seatreg'); ?></a><br />
+                <a href="<?php echo esc_url( seatreg_get_registration_status_url($registrationCode, $bookingId) ); ?>" target="_blank"><?php esc_html_e('Booking status page →', 'seatreg'); ?></a>
+            </p>
+        <?php
+    }
+
+    private static function getBookingManagerUrl($registrationCode, $bookingId, $calendarDate) {
+        $args = array(
+            'page' => 'seatreg-management',
+            'tab' => $registrationCode,
+            's' => $bookingId,
+        );
+
+        if( $calendarDate ) {
+            $args['calendar-date'] = $calendarDate;
+        }
+
+        return add_query_arg($args, admin_url('admin.php'));
     }
 
     public static function renderFeeItemBookingId($item) {
@@ -349,10 +386,12 @@ class SeatregWooCommerceService {
     /**
      *
      * An order awaiting an offline payment counts as a payment under way, which is what keeps the
-     * booking from being deleted by the pending booking expiration.
+     * booking from being deleted by the pending booking expiration. A SeatReg order holds no products,
+     * so a payment WooCommerce received takes it straight to completed, and processing only comes from
+     * an offline gateway such as cash on delivery or from an admin.
      *
      */
-    public static function handleOrderOnHold($orderId) {
+    public static function handleOrderAwaitingPayment($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);
 

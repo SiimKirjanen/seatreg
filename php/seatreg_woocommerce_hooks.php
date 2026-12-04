@@ -5,15 +5,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'woocommerce_payment_complete', 'seatreg_woocommerce_order_paid' );
-add_action( 'woocommerce_order_status_processing', 'seatreg_woocommerce_order_paid' );
 add_action( 'woocommerce_order_status_completed', 'seatreg_woocommerce_order_paid' );
 function seatreg_woocommerce_order_paid( $orderId ) {
 	SeatregWooCommerceService::handleOrderPaid( $orderId );
 }
 
-add_action( 'woocommerce_order_status_on-hold', 'seatreg_woocommerce_order_on_hold' );
-function seatreg_woocommerce_order_on_hold( $orderId ) {
-	SeatregWooCommerceService::handleOrderOnHold( $orderId );
+add_action( 'woocommerce_order_status_on-hold', 'seatreg_woocommerce_order_awaiting_payment' );
+add_action( 'woocommerce_order_status_processing', 'seatreg_woocommerce_order_awaiting_payment' );
+function seatreg_woocommerce_order_awaiting_payment( $orderId ) {
+	SeatregWooCommerceService::handleOrderAwaitingPayment( $orderId );
 }
 
 add_action( 'woocommerce_order_status_failed', 'seatreg_woocommerce_order_failed' );
@@ -31,7 +31,7 @@ add_filter( 'woocommerce_get_return_url', 'seatreg_woocommerce_return_url', 10, 
 function seatreg_woocommerce_return_url( $returnUrl, $order ) {
 	$bookingId = SeatregWooCommerceService::getBookingIdFromOrder( $order );
 
-	return $bookingId ? SEATREG_WOOCOMMERCE_RETURN_URL . '&id=' . $bookingId : $returnUrl;
+	return $bookingId ? seatreg_get_registration_status_url( $order->get_meta( SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META ), $bookingId ) : $returnUrl;
 }
 
 add_filter( 'manage_woocommerce_page_wc-orders_columns', 'seatreg_woocommerce_orders_list_columns' );
@@ -46,6 +46,11 @@ function seatreg_woocommerce_orders_list_column( $column, $orderOrPostId ) {
 	if ( $column === SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN ) {
 		SeatregWooCommerceService::renderOrdersListBookingColumn( wc_get_order( $orderOrPostId ) );
 	}
+}
+
+add_action( 'woocommerce_admin_order_data_after_order_details', 'seatreg_woocommerce_order_details_booking' );
+function seatreg_woocommerce_order_details_booking( $order ) {
+	SeatregWooCommerceService::renderOrderDetailsBooking( $order );
 }
 
 add_action( 'woocommerce_after_order_fee_item_name', 'seatreg_woocommerce_order_fee_booking_id', 10, 2 );
