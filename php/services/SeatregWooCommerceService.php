@@ -371,7 +371,7 @@ class SeatregWooCommerceService {
 
         $orders = wc_get_orders(array(
             'limit' => -1,
-            'status' => array('pending', 'failed', 'on-hold'),
+            'status' => array('pending', 'failed', 'on-hold', 'processing'),
             'meta_query' => array(
                 array(
                     'key' => $metaKey,
@@ -412,13 +412,16 @@ class SeatregWooCommerceService {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);
 
-        if( !$bookingId ) {
+        //WooCommerce fires payment_complete and completed for the same payment, so a repeat is normal here
+        if( !$bookingId || SeatregPaymentRepository::getProcessedPaymentsByBookingId($bookingId) ) {
             return;
         }
 
         $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
         if( !$bookingData ) {
+            self::recordPaymentForDeletedBooking($bookingId, $order);
+
             return;
         }
 
@@ -433,6 +436,12 @@ class SeatregWooCommerceService {
         );
 
         $payment->run($order);
+    }
+
+    private static function recordPaymentForDeletedBooking($bookingId, $order) {
+        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_COMPLETED, $order->get_id(), $order->get_currency(), $order->get_total());
+        SeatregPaymentLogService::log($bookingId, esc_html__('A WooCommerce payment arrived for a booking that was deleted. Refund it from the WooCommerce order.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
+        $order->add_order_note( esc_html__('The SeatReg booking this order was created for no longer exists. The payment was recorded but the booking was not restored. Refund it if the seat is no longer available.', 'seatreg') );
     }
 
     /**

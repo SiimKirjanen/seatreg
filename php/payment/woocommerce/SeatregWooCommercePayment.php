@@ -12,21 +12,6 @@ class SeatregWooCommercePayment extends SeatregPaymentBase {
     }
 
     public function run($order) {
-        //WooCommerce fires payment_complete, processing and completed for the same order, so a repeat
-        //is normal here and must not end up in the payment log as an error
-        if( SeatregPaymentRepository::getProcessedPaymentsByBookingId($this->_bookingId) ) {
-            return;
-        }
-
-        /* Asked before the amount, because a booking the expiration deleted while its order sat
-           unpaid costs nothing any more and would fail the amount check for the wrong reason. */
-        if( !$this->bookingExistsCheck() ) {
-            SeatregPaymentService::insertOrUpdatePayment($this->_bookingId, SEATREG_PAYMENT_COMPLETED, $order->get_id(), $order->get_currency(), $order->get_total());
-            $order->add_order_note( esc_html__('The SeatReg booking this order was created for no longer exists. The payment was recorded but the booking was not approved.', 'seatreg') );
-
-            return;
-        }
-
         if( !$this->currencyAndAmountCheck($order->get_currency(), $order->get_total()) ) {
             //Nothing has to have written a payment row before this, so the refusal is inserted rather than updated
             SeatregPaymentService::insertOrUpdatePayment($this->_bookingId, SEATREG_PAYMENT_VALIDATION_FAILED, $order->get_id(), $order->get_currency(), $order->get_total());
@@ -45,17 +30,5 @@ class SeatregWooCommercePayment extends SeatregPaymentBase {
             $this->_bookingId,
             seatreg_get_registration_status_url($this->_registrationCode, $this->_bookingId)
         ) );
-    }
-
-    private function bookingExistsCheck() {
-        $bookings = SeatregBookingRepository::getBookingsById($this->_bookingId);
-
-        if( empty($bookings) ) {
-            $this->log(esc_html__('The booking this WooCommerce order was created for no longer exists', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
-
-            return false;
-        }
-
-        return true;
     }
 }
