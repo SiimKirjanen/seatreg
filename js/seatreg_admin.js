@@ -246,6 +246,8 @@
 					paypal_rest_payments: data._response.data.registration[0].paypal_rest_payments,
 					stripe_payments: data._response.data.registration[0].stripe_payments,
 					custom_payment: data._response.data.registration[0].custom_payment,
+					custom_payments: data._response.data.registration[0].custom_payments,
+					woocommerce_payments: data._response.data.registration[0].woocommerce_payments,
 					using_seats: data._response.data.registration[0].using_seats
 				};
 				window.seatreg.roomNouns = data._response.data.roomNouns;
