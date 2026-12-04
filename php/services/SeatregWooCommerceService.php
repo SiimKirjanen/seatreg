@@ -364,7 +364,14 @@ class SeatregWooCommerceService {
         self::cancelUnpaidOrders(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META, $registrationCode, $note);
     }
 
-    private static function cancelUnpaidOrders($metaKey, $metaValue, $note) {
+    public static function cancelOtherUnpaidOrdersForBooking($bookingId, $paidOrder) {
+        /* translators: %s: WooCommerce order number */
+        $note = sprintf( esc_html__('The SeatReg booking was paid with order %s, so this order can no longer be paid.', 'seatreg'), $paidOrder->get_order_number() );
+
+        self::cancelUnpaidOrders(SEATREG_WOOCOMMERCE_ORDER_BOOKING_META, $bookingId, $note, $paidOrder->get_id());
+    }
+
+    private static function cancelUnpaidOrders($metaKey, $metaValue, $note, $exceptOrderId = null) {
         if( !self::isActive() ) {
             return;
         }
@@ -381,15 +388,16 @@ class SeatregWooCommerceService {
         ));
 
         foreach( $orders as $order ) {
-            $order->update_status('cancelled', $note);
+            if( $order->get_id() !== $exceptOrderId ) {
+                $order->update_status('cancelled', $note);
+            }
         }
     }
 
     /**
      *
      * WooCommerce asks this before it shows the pay page and before it takes a payment, so an order
-     * whose booking or registration has been deleted can no longer be paid, even one left over from
-     * before its booking went away.
+     * can no longer be paid once its booking or registration is deleted or another order paid for it.
      *
      * @param boolean $needsPayment What WooCommerce decided
      * @param WC_Order $order The WooCommerce order
@@ -405,15 +413,37 @@ class SeatregWooCommerceService {
 
         $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
-        return $bookingData && (int)$bookingData->is_deleted === 0;
+        if( !$bookingData || (int)$bookingData->is_deleted !== 0 ) {
+            return false;
+        }
+
+        $paidByOrderId = self::getPayingOrderId($bookingId);
+
+        return $paidByOrderId === null || $paidByOrderId === (string)$order->get_id();
+    }
+
+    private static function getPayingOrderId($bookingId) {
+        $payment = SeatregPaymentRepository::getProcessedPaymentsByBookingId($bookingId);
+
+        return $payment ? (string)$payment->payment_txn_id : null;
     }
 
     public static function handleOrderPaid($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);
 
-        //WooCommerce fires payment_complete and completed for the same payment, so a repeat is normal here
-        if( !$bookingId || SeatregPaymentRepository::getProcessedPaymentsByBookingId($bookingId) ) {
+        if( !$bookingId ) {
+            return;
+        }
+
+        $paidByOrderId = self::getPayingOrderId($bookingId);
+
+        //WooCommerce fires payment_complete and completed for the same payment, so the paying order coming back is normal
+        if( $paidByOrderId !== null ) {
+            if( $paidByOrderId !== (string)$order->get_id() ) {
+                self::flagDuplicatePayment($bookingId, $order, $paidByOrderId);
+            }
+
             return;
         }
 
@@ -436,6 +466,22 @@ class SeatregWooCommerceService {
         );
 
         $payment->run($order);
+    }
+
+    private static function flagDuplicatePayment($bookingId, $order, $paidByOrderId) {
+        if( $order->get_meta(SEATREG_WOOCOMMERCE_ORDER_DUPLICATE_PAYMENT_META) ) {
+            return;
+        }
+
+        $paidByOrder = wc_get_order($paidByOrderId);
+        $paidByOrderNumber = $paidByOrder ? $paidByOrder->get_order_number() : $paidByOrderId;
+
+        /* translators: 1: WooCommerce order number that paid the booking, 2: WooCommerce order number paid twice */
+        SeatregPaymentLogService::log($bookingId, sprintf( esc_html__('The booking was already paid with WooCommerce order %1$s, so the payment of order %2$s was not applied. Refund it from the WooCommerce order.', 'seatreg'), $paidByOrderNumber, $order->get_order_number() ), SEATREG_PAYMENT_LOG_ERROR);
+        /* translators: %s: WooCommerce order number that paid the booking */
+        $order->add_order_note( sprintf( esc_html__('The SeatReg booking was already paid with order %s, so this payment was not applied to it. Refund this order.', 'seatreg'), $paidByOrderNumber ) );
+        $order->update_meta_data(SEATREG_WOOCOMMERCE_ORDER_DUPLICATE_PAYMENT_META, '1');
+        $order->save();
     }
 
     private static function recordPaymentForDeletedBooking($bookingId, $order) {
@@ -480,6 +526,13 @@ class SeatregWooCommerceService {
             return;
         }
 
+        $paidByOrderId = self::getPayingOrderId($bookingId);
+
+        //Another order paid for the booking, so this one failing or being cancelled changes nothing
+        if( $paidByOrderId !== null && $paidByOrderId !== (string)$order->get_id() ) {
+            return;
+        }
+
         $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
 
         if( $payment && $payment->payment_status !== SEATREG_PAYMENT_COMPLETED && $payment->payment_txn_id === (string)$order->get_id() ) {
@@ -490,9 +543,16 @@ class SeatregWooCommerceService {
     }
 
     public static function handleOrderRefunded($orderId) {
-        $bookingId = self::getBookingIdFromOrder( wc_get_order($orderId) );
+        $order = wc_get_order($orderId);
+        $bookingId = self::getBookingIdFromOrder($order);
 
         if( !$bookingId ) {
+            return;
+        }
+
+        if( self::getPayingOrderId($bookingId) !== (string)$order->get_id() ) {
+            $order->add_order_note( esc_html__('This order is not the payment SeatReg recorded for the booking, so the booking was left as it is.', 'seatreg') );
+
             return;
         }
 

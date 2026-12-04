@@ -21,6 +21,7 @@ class SeatregWooCommercePayment extends SeatregPaymentBase {
         }
 
         $this->insertPayment( $order->get_id() );
+        SeatregWooCommerceService::cancelOtherUnpaidOrdersForBooking($this->_bookingId, $order);
 
         /* translators: 1: WooCommerce order number, 2: SeatReg booking id */
         $this->log( sprintf( esc_html__('WooCommerce order %1$s paid for booking %2$s', 'seatreg'), $order->get_order_number(), $this->_bookingId ), SEATREG_PAYMENT_LOG_INFO );
