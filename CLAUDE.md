@@ -34,6 +34,10 @@ After changing a JS or CSS file, bump its version where it is enqueued, in
 To test or verify a change, use the wp-env site in Docker (see README.md) and drive it with the
 Playwright MCP browser tools.
 
+`npm run playground` runs this folder in WordPress Playground, the WebAssembly PHP and SQLite
+runtime behind the plugin directory's Live Preview. Use it to reproduce Live Preview bugs. The
+Live Preview blueprint is `.wordpress-org/blueprints/blueprint.json` and goes to SVN `assets/`.
+
 ## Comments
 
 The code is expected to explain itself. Write a comment only where reading the code cannot tell
