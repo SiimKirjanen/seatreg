@@ -4,7 +4,7 @@ Tags: reservation, online booking, event management, online registration, seat p
 Requires at least: 5.3
 Requires PHP: 7.2.28
 Tested up to: 7.1
-Stable tag: 1.80.1
+Stable tag: 1.81.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
@@ -28,7 +28,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 * Export: Export bookings to PDF, XLSX, or TEXT.
 * Calendar Mode: Manage date-based bookings with calendar mode.
 * Responsive Registration View: Share a scrollable, resizable registration view via a direct link, or embed it in your pages with a shortcode.
-* Payment Integration: Accept payments through PayPal and Stripe.
+* Payment Integration: Accept payments through PayPal, Stripe, or WooCommerce.
 * Coupons: Create coupon codes that apply a discount during checkout.
 * Companion App: A web app for managing bookings — view them, scan QR codes, and receive notifications.
   
@@ -51,6 +51,9 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 10. Companion app QR code scanning
 
 == Changelog ==
+
+= 1.81.0 =
+* Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.
 
 = 1.80.1 =
 * Security fixes and improvements.

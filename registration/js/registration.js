@@ -90,6 +90,7 @@
 		this.payPalRestEnabled = window.payPalRestEnabled === '1' ? true : false;
 		this.stripeEnabled = window.stripeEnabled === '1' ? true : false;
 		this.customPaymentEnabled = window.customPaymentEnabled === '1' ? true : false;
+		this.wooCommerceEnabled = window.wooCommerceEnabled === '1' ? true : false;
 		this.payPalCurrencyCode = window.payPalCurrencyCode;
 		this.enteredSeatPasswords = {};
 
@@ -127,7 +128,7 @@
 	};
 
 	SeatReg.prototype.isPaymentEnabled = function() {
-		return this.payPalEnabled || this.payPalRestEnabled || this.stripeEnabled || this.customPaymentEnabled;
+		return this.payPalEnabled || this.payPalRestEnabled || this.stripeEnabled || this.customPaymentEnabled || this.wooCommerceEnabled;
 	};
 
 	SeatReg.prototype.browserInfoDetection = function() {

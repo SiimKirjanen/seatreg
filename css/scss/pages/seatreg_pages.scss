@@ -112,6 +112,24 @@
   margin: 24px 0 16px;
 }
 
+.woocommerce-payment-button {
+  cursor: pointer;
+  min-width: 230px;
+  height: 56px;
+  padding: 0 16px;
+  margin-top: 5px;
+  color: #ffffff;
+  background-color: #7f54b3;
+  border: 2px solid #7f54b3;
+  border-radius: 6px;
+  font-size: 18px;
+
+  &:hover {
+    background-color: #6b4599;
+    border-color: #6b4599;
+  }
+}
+
 .custom-payment-box {
   display: flex;
   align-items: center;

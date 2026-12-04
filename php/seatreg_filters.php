@@ -151,6 +151,12 @@ function seatreg_custom_pages() {
 
 		die();
 	}
+
+	if( isset($_GET['seatreg']) && $_GET['seatreg'] === 'woocommerce-order' ) {
+		include SEATREG_PLUGIN_FOLDER_DIR  . 'php/payment/woocommerce/create-woocommerce-order.php';
+
+		die();
+	}
 	
 }
 

@@ -8,6 +8,9 @@ const {
 	mailSentTo,
 	waitForMail,
 } = require('../../utils/mail');
+const { wooCommerceStore } = require('../../utils/fixtures');
+
+const NO_WOOCOMMERCE = 'WooCommerce is not active on this site';
 
 const SEAT_COUNT = 2;
 
@@ -104,6 +107,35 @@ test.describe('Booking status page', () => {
 		await expect(
 			bookingStatus.customPaymentDescription(PAID_BOOKING_PAYMENT.description)
 		).toBeVisible();
+	});
+
+	test('sends the booker to WooCommerce to pay for the booking', async ({ page }) => {
+		const store = await wooCommerceStore(page);
+
+		test.skip(!store.active, NO_WOOCOMMERCE);
+
+		// Building the booking and waiting on WooCommerce's own page does not fit the default budget
+		test.slow();
+
+		/* WooCommerce charges in the store's currency, and the plugin hides the
+		   button until the registration asks for the same one. */
+		await settings.set('currencyCode', store.currency);
+		await settings.set('wooCommerceEnabled', true);
+		await settings.allowBookings();
+
+		await settings.priceSeats(code, SEAT_PRICE, SEAT_COUNT);
+
+		const booking = await settings.makeBooking(code);
+
+		await bookingStatus.goto(code, booking.id);
+
+		/* An order of WooCommerce's own, handed to the booker by its pay address -
+		   what that page then charges is WooCommerce's business, not the plugin's. */
+		const checkout = await bookingStatus.openWooCommerceCheckout();
+
+		await expect(checkout).toHaveURL(/\/order-pay\/\d+\/\?pay_for_order=true&key=wc_order_/);
+
+		await checkout.close();
 	});
 
 	test('still takes payment after the payment return page was opened without paying', async () => {

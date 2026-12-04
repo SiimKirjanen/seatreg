@@ -9,7 +9,7 @@ define('SEATREG_SETTINGS_PAGE', admin_url('/admin.php?page=seatreg-options'));
 define('SEATREG_PAGE_ID', 'seatreg');
 
 // DB
-define('SEATREG_DB_VERSION', '1.66');
+define('SEATREG_DB_VERSION', '1.67');
 define('SEATREG_LOCK_TIMEOUT_SECONDS', 10);
 define('SEATREG_RECEIPT_RESEND_LIMIT', 3);
 define('SEATREG_RECEIPT_RESEND_WINDOW_SECONDS', HOUR_IN_SECONDS);
@@ -72,6 +72,14 @@ define('SEATREG_STRIPE_WEBHOOK_SUCCESS_URL', SEATREG_PAYMENT_CALLBACK_URL . '?se
 define('SEATREG_STRIPE_WEBHOOK_CANCEL_URL', SEATREG_PAYMENT_CALLBACK_URL . '?seatreg=booking-status');
 define('SEATREG_STRIPE_API_VERSION', '2020-08-27');
 define('SEATREG_STRIPE_ZERO_DECIMAL_CURRENCIES', array('BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'));
+
+// WooCommerce
+define('SEATREG_WOOCOMMERCE_PAYMENT_METHOD', 'WooCommerce');
+define('SEATREG_WOOCOMMERCE_ORDER_BOOKING_META', '_seatreg_booking_id');
+define('SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META', '_seatreg_registration_code');
+define('SEATREG_WOOCOMMERCE_ORDER_CREATED_VIA', 'seatreg');
+define('SEATREG_WOOCOMMERCE_ORDER_DUPLICATE_PAYMENT_META', '_seatreg_duplicate_payment');
+define('SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN', 'seatreg_booking');
 
 // Encryption
 //The version in the prefix lets the cipher change later without having to guess which form an already stored value is in
