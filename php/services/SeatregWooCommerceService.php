@@ -356,6 +356,58 @@ class SeatregWooCommerceService {
         <?php
     }
 
+    public static function cancelUnpaidOrdersForBooking($bookingId, $note) {
+        self::cancelUnpaidOrders(SEATREG_WOOCOMMERCE_ORDER_BOOKING_META, $bookingId, $note);
+    }
+
+    public static function cancelUnpaidOrdersForRegistration($registrationCode, $note) {
+        self::cancelUnpaidOrders(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META, $registrationCode, $note);
+    }
+
+    private static function cancelUnpaidOrders($metaKey, $metaValue, $note) {
+        if( !self::isActive() ) {
+            return;
+        }
+
+        $orders = wc_get_orders(array(
+            'limit' => -1,
+            'status' => array('pending', 'failed', 'on-hold'),
+            'meta_query' => array(
+                array(
+                    'key' => $metaKey,
+                    'value' => $metaValue
+                )
+            )
+        ));
+
+        foreach( $orders as $order ) {
+            $order->update_status('cancelled', $note);
+        }
+    }
+
+    /**
+     *
+     * WooCommerce asks this before it shows the pay page and before it takes a payment, so an order
+     * whose booking or registration has been deleted can no longer be paid, even one left over from
+     * before its booking went away.
+     *
+     * @param boolean $needsPayment What WooCommerce decided
+     * @param WC_Order $order The WooCommerce order
+     * @return boolean
+     *
+     */
+    public static function orderNeedsPayment($needsPayment, $order) {
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$needsPayment || !$bookingId ) {
+            return $needsPayment;
+        }
+
+        $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
+
+        return $bookingData && (int)$bookingData->is_deleted === 0;
+    }
+
     public static function handleOrderPaid($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);

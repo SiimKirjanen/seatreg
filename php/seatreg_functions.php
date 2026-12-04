@@ -3290,6 +3290,7 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking deleted (Booking manager)');
 		SeatregActionsService::triggerBookingRemovedAction($action->booking_id);
+		SeatregWooCommerceService::cancelUnpaidOrdersForBooking($action->booking_id, esc_html__('The SeatReg booking was deleted, so this order can no longer be paid.', 'seatreg'));
 
 	}else if($action->action == 'unapprove') {
 
@@ -3671,6 +3672,7 @@ function seatreg_delete_registration_handler() {
 
 	if( $status ) {
 		seatreg_add_activity_log('map', sanitize_text_field($_POST['registration-code']), 'Registration deleted');
+		SeatregWooCommerceService::cancelUnpaidOrdersForRegistration(sanitize_text_field($_POST['registration-code']), esc_html__('The SeatReg registration was deleted, so this order can no longer be paid.', 'seatreg'));
 		wp_redirect( SEATREG_HOME_PAGE );
 		die();
 	}else {

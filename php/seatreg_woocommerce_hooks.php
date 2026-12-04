@@ -27,6 +27,11 @@ function seatreg_woocommerce_order_refunded( $orderId ) {
 	SeatregWooCommerceService::handleOrderRefunded( $orderId );
 }
 
+add_filter( 'woocommerce_order_needs_payment', 'seatreg_woocommerce_order_needs_payment', 10, 2 );
+function seatreg_woocommerce_order_needs_payment( $needsPayment, $order ) {
+	return SeatregWooCommerceService::orderNeedsPayment( $needsPayment, $order );
+}
+
 add_filter( 'woocommerce_get_return_url', 'seatreg_woocommerce_return_url', 10, 2 );
 function seatreg_woocommerce_return_url( $returnUrl, $order ) {
 	$bookingId = SeatregWooCommerceService::getBookingIdFromOrder( $order );

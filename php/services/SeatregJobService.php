@@ -33,6 +33,7 @@ class SeatregJobService {
 
                         seatreg_add_activity_log('booking_expiration', $registration->registration_code, $message, false);
                         SeatregBookingService::deleteBooking($bookingId);
+                        SeatregWooCommerceService::cancelUnpaidOrdersForBooking($bookingId, esc_html__('The SeatReg booking expired, so this order can no longer be paid.', 'seatreg'));
                     }
                 }
             }
