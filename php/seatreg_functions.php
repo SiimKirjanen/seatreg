@@ -5292,9 +5292,14 @@ function seatreg_booking_payment_status_change() {
 		wp_send_json_error('Missing data', 422);
 	}
 
-	$done = SeatregPaymentService::insertOrUpdatePayment( $_POST['code'], $_POST['data']['bookingStatus'] );
+	//Keeping the transaction id lets a WooCommerce order completed later be recognised as this same payment
+	if( SeatregPaymentRepository::getPaymentByBookingId($_POST['code']) ) {
+		$done = SeatregPaymentService::changePaymentStatus( $_POST['data']['bookingStatus'], $_POST['code'] );
+	}else {
+		$done = SeatregPaymentService::insertOrUpdatePayment( $_POST['code'], $_POST['data']['bookingStatus'] );
+	}
 
-	if($done) {
+	if($done !== false) {
 		$current_user = wp_get_current_user();
 		$current_user_displayname = $current_user->data->display_name;
 		$current_user_id = $current_user->data->ID;
