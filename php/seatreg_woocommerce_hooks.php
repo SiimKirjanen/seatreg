@@ -22,6 +22,21 @@ function seatreg_woocommerce_order_failed( $orderId ) {
 	SeatregWooCommerceService::handleOrderFailed( $orderId );
 }
 
+add_action( 'woocommerce_trash_order', 'seatreg_woocommerce_order_removed' );
+add_action( 'woocommerce_before_delete_order', 'seatreg_woocommerce_order_removed' );
+function seatreg_woocommerce_order_removed( $orderId ) {
+	SeatregWooCommerceService::handleOrderRemoved( $orderId );
+}
+
+//Stores that keep orders as posts trash and delete them from the order list without the WooCommerce hooks above
+add_action( 'trashed_post', 'seatreg_woocommerce_order_post_removed' );
+add_action( 'before_delete_post', 'seatreg_woocommerce_order_post_removed' );
+function seatreg_woocommerce_order_post_removed( $postId ) {
+	if ( SeatregWooCommerceService::isActive() && get_post_type( $postId ) === 'shop_order' ) {
+		SeatregWooCommerceService::handleOrderRemoved( $postId );
+	}
+}
+
 add_action( 'woocommerce_order_status_refunded', 'seatreg_woocommerce_order_refunded' );
 function seatreg_woocommerce_order_refunded( $orderId ) {
 	SeatregWooCommerceService::handleOrderRefunded( $orderId );

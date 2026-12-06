@@ -542,6 +542,31 @@ class SeatregWooCommerceService {
         SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order was cancelled or the payment failed', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
     }
 
+    /**
+     *
+     * Trashing or deleting an order fires no status change, so without this a booking waiting on it
+     * would keep waiting for an order that no longer exists.
+     *
+     */
+    public static function handleOrderRemoved($orderId) {
+        $order = wc_get_order($orderId);
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        if( !$bookingId ) {
+            return;
+        }
+
+        $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
+
+        if( !$payment || $payment->payment_status !== SEATREG_PAYMENT_AWAITING || $payment->payment_txn_id !== (string)$order->get_id() ) {
+            return;
+        }
+
+        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_NONE, $order->get_id(), $order->get_currency(), $order->get_total());
+        /* translators: %s: WooCommerce order number */
+        SeatregPaymentLogService::log($bookingId, sprintf( esc_html__('WooCommerce order %s was deleted, so the booking can be paid again', 'seatreg'), $order->get_order_number() ), SEATREG_PAYMENT_LOG_INFO);
+    }
+
     public static function handleOrderRefunded($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);
