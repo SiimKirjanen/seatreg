@@ -2,124 +2,114 @@
     <img src="img/seatreg.png" alt="SeatReg">
 </p>
 
-
 # SeatReg - Create and manage online registrations
 Create and manage online registrations. Design your own registration layout and manage bookings.
 
 ## Install
-Clone this project to your local WordPress installation plugins directory. Make sure you name the folder as seatreg.
-Activate the plugin through the ‘Plugins’ menu in WordPress. You can also download it directly from WordPress plugins directory https://wordpress.org/plugins/seatreg/
+Clone this project to your local WordPress installation plugins directory. Make sure you name the folder as `seatreg`. Activate the plugin through the 'Plugins' menu in WordPress. You can also download it directly from the WordPress plugins directory: https://wordpress.org/plugins/seatreg/
 
-## Translations
-Translations are taken from https://translate.wordpress.org/projects/wp-plugins/seatreg/
+## System requirements
 
-## Capabilities
-The plugin utilizes two capabilities to control access to admin area. Administrators have these capabilities out of the box. 
+| Requirement | Version |
+|---|---|
+| PHP | >= 7.2.28 |
+| WordPress | >= 5.3 |
+| Node.js | >= 20.0.0 |
+| Docker | Required for wp-env local development |
 
-**seatreg_manage_bookings**\
-Has access to admin areas to manage bookings.
+## Development options
 
-**seatreg_manage_events**\
-Has access to admin areas to manage events.
+### Option 1 — wp-env (recommended)
+Uses `@wordpress/env` to spin up a local WordPress environment in Docker. No existing WordPress installation needed.
 
-## Plugin actions
-SeatReg exposes couple of actions you can hook into to run your own code.
-
-**seatreg_action_booking_submitted**\
-Triggered when booking is submitted with registration page. Gets booking ID as parameter.
-
-**seatreg_action_booking_manually_added**\
-Triggered when booking is added with booking manager. Gets booking ID as parameter.
-
-**seatreg_action_booking_pending**\
-Triggered when booking gets pending status. Gets booking ID as parameter.
-
-**seatreg_action_booking_pending_via_manager**\
-Triggered when booking gets pending status manually with booking manager. Gets booking ID as parameter.
-
-**seatreg_action_booking_approved**\
-Triggered when booking gets approved status. Gets booking ID as parameter.
-
-**seatreg_action_booking_approved_via_manager**\
-Triggered when booking gets approved status manually with booking manager. Gets booking ID as parameter.
-
-**seatreg_action_booking_removed**
-Triggered when booking gets removed. Gets booking ID as parameter.
-
-## NPM Scripts
-
-### registration-styles
-Compiles registration view styles
-
-### registration-scripts
-Compiles registration view scripts (currently not used)
-
-### watch
-Watches and compiles registration view styles and scripts
-
-### builder-styles
-Compiles map builder styles
-
-### admin-styles
-Compiles admin styles
-
-### pages-styles
-Compiles the styles of the pages the booker lands on (payment return, booking confirm and booking status)
-
-### build:emails
-Compiles the MJML email templates into HTML
-
-## E2E tests
-End to end tests run with [Playwright](https://playwright.dev/) against a disposable WordPress site started by [wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). Docker needs to be running.
-
-First time setup:
-```
-npm install
-npx playwright install chromium
+```bash
+npm ci
+npm run wp-env:start   # starts WordPress at http://localhost:8889, admin / password
 ```
 
-The tests live in `tests/e2e`. The site runs on http://localhost:8889 and the admin user is `admin` / `password`.
+```bash
+npm run wp-env:stop
+npm run wp-env:reset
+npm run wp-env:cli -- wp option get siteurl   # run WP-CLI commands
+```
 
-### test:e2e
-Starts wp-env and runs all tests
+### Option 2 — existing WordPress installation
+Clone the repo into your WordPress `wp-content/plugins/` directory and activate the plugin.
 
-### test:e2e:ci
-Runs all tests, expects wp-env to be running already
+### Option 3 — WordPress Playground
+Runs WordPress with PHP compiled to WebAssembly, the same runtime as the Live Preview on wordpress.org. No Docker needed. Data is not kept between runs.
 
-### test:e2e:headed
-Runs the tests in a visible browser
+```bash
+npm ci
+npm run playground     # starts WordPress at http://127.0.0.1:9400, logged in as admin
+```
 
-### test:e2e:ui
-Opens the Playwright UI mode
+## Build
 
-### test:e2e:debug
-Runs the tests in the Playwright debugger
+```bash
+npm run registration-styles   # registration page styles
+npm run builder-styles        # layout builder styles
+npm run admin-styles          # admin styles
+npm run pages-styles          # payment return, booking confirm and booking status pages
+npm run build:emails          # MJML email templates into HTML
+npm run watch                 # rebuild registration page styles and scripts on change
+```
 
-### test:e2e:codegen
-Opens the Playwright recorder against the wp-env site
+## Testing
 
-### test:e2e:woocommerce
-Starts wp-env, installs and sets up WooCommerce, and runs only the tests tagged `@woocommerce`. WooCommerce stays installed afterwards and slows the other tests down, so deactivate it before running them: `npm run wp-env:cli -- wp plugin deactivate woocommerce`
+### E2E tests (Playwright)
+Run against the wp-env site, so Docker needs to be running. The tests live in `tests/e2e`.
 
-### test:e2e:woocommerce:ci
-Runs only the `@woocommerce` tests, expects wp-env to be running with WooCommerce set up already
+```bash
+npx playwright install chromium   # first time only
+npm run test:e2e                  # starts wp-env then runs all tests
+npm run test:e2e:ci               # runs all tests, wp-env already running
+npm run test:e2e:headed           # visible browser
+npm run test:e2e:ui               # Playwright UI mode
+npm run test:e2e:debug            # Playwright debugger
+npm run test:e2e:codegen          # Playwright recorder against the wp-env site
+```
 
-### wp-env:start / wp-env:stop / wp-env:reset / wp-env:cli
-Start, stop and reset the WordPress test environment. `wp-env:cli` runs WP-CLI commands against it
+The WooCommerce tests are tagged `@woocommerce` and skip themselves without WooCommerce, which is left out of wp-env because it slows every other test down.
 
-### wp-env:woocommerce
-Installs WooCommerce in the wp-env site and sets the store up for the tests: offline payment methods on, onboarding and "coming soon" off
+```bash
+npm run wp-env:woocommerce        # installs WooCommerce in wp-env and sets the store up for the tests
+npm run test:e2e:woocommerce      # starts wp-env, sets up WooCommerce and runs only the @woocommerce tests
+npm run test:e2e:woocommerce:ci   # runs only the @woocommerce tests, WooCommerce already set up
+npm run wp-env:cli -- wp plugin deactivate woocommerce   # before running the other tests again
+```
 
-## API tests
-The public REST API is tested with a Postman collection, `tests/api/seatreg.postman_collection.json`, run by [Newman](https://github.com/postmanlabs/newman) against the same wp-env site. `tests/api/seed.php` puts the registrations, tokens and bookings the collection asks about into the site, replacing what an earlier run left.
+### API tests (Postman / Newman)
+The public REST API is tested with the Postman collection `tests/api/seatreg.postman_collection.json` against the wp-env site. `tests/api/seed.php` puts the data the collection asks about into the site.
+
+```bash
+npm run test:api        # starts wp-env, seeds the data and runs the collection
+npm run test:api:ci     # seeds and runs, wp-env already running
+npm run test:api:seed   # seeds the data only
+```
 
 To edit the tests, import the collection into Postman, run `npm run test:api:seed` once, change the requests and export the collection (v2.1) back over the file.
 
-### test:api
-Starts wp-env, seeds the test data and runs the collection
+## Translations
+Translations are loaded from https://translate.wordpress.org/projects/wp-plugins/seatreg/
 
-### test:api:ci
-Seeds the test data and runs the collection, expects wp-env to be running already
+## Capabilities
+Two capabilities control access to the admin area. Administrators have both out of the box.
 
-### test:api:seed
-Seeds the test data only, for working on the collection in Postman
+| Capability | Access |
+|---|---|
+| `seatreg_manage_bookings` | Admin areas for managing bookings |
+| `seatreg_manage_events` | Admin areas for managing events |
+
+## Plugin actions
+Hook into these actions to run your own code. Each gets the booking ID as parameter.
+
+| Action | Triggered when |
+|---|---|
+| `seatreg_action_booking_submitted` | A booking is submitted on the registration page |
+| `seatreg_action_booking_manually_added` | A booking is added with the booking manager |
+| `seatreg_action_booking_pending` | A booking gets pending status |
+| `seatreg_action_booking_pending_via_manager` | A booking is set to pending in the booking manager |
+| `seatreg_action_booking_approved` | A booking gets approved status |
+| `seatreg_action_booking_approved_via_manager` | A booking is approved in the booking manager |
+| `seatreg_action_booking_removed` | A booking is removed |

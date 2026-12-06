@@ -12,6 +12,7 @@ FILES_TO_REMOVE=(
     ".claude"
     ".mcp.json"
     ".wp-env.json"
+    ".wordpress-org"
     ".playwright-mcp"
     "CLAUDE.md"
     "README.md"

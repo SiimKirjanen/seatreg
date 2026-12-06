@@ -15,6 +15,7 @@
   "devDependencies": {
     "@playwright/test": "1.59.1",
     "@wordpress/env": "11.13.0",
+    "@wp-playground/cli": "3.1.50",
     "del": "^6.0.0",
     "gulp": "^4.0.2",
     "gulp-minify-css": "^1.0.0",
@@ -48,7 +49,8 @@
     "wp-env:stop": "wp-env stop",
     "wp-env:reset": "wp-env reset",
     "wp-env:cli": "wp-env run cli",
-    "wp-env:woocommerce": "wp-env run cli wp plugin install woocommerce --version=11.3.1 --activate && wp-env run cli wp eval-file wp-content/plugins/seatreg/tests/e2e/woocommerce/setup.php"
+    "wp-env:woocommerce": "wp-env run cli wp plugin install woocommerce --version=11.3.1 --activate && wp-env run cli wp eval-file wp-content/plugins/seatreg/tests/e2e/woocommerce/setup.php",
+    "playground": "wp-playground-cli server --auto-mount --login --php=8.2 --wp=latest"
   },
   "engines": {
     "node": ">=20.0.0"
