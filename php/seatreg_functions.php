@@ -514,6 +514,18 @@ function seatreg_generate_settings_form() {
 							<?php esc_html_e('Processing', 'seatreg'); ?>
 						</label>
 					</div>
+					<div class="checkbox">
+						<label>
+							<input type="checkbox" name="pending-expiration-payment-statuses[]" value="<?php echo esc_attr(SEATREG_PAYMENT_AWAITING); ?>" <?php echo in_array(SEATREG_PAYMENT_AWAITING, $previouslySelectedDeletablePaymentStatuses) ? 'checked' : '' ?> />
+							<?php esc_html_e('Awaiting payment', 'seatreg'); ?>
+						</label>
+					</div>
+					<div class="checkbox">
+						<label>
+							<input type="checkbox" name="pending-expiration-payment-statuses[]" value="<?php echo esc_attr(SEATREG_PAYMENT_CANCELLED); ?>" <?php echo in_array(SEATREG_PAYMENT_CANCELLED, $previouslySelectedDeletablePaymentStatuses) ? 'checked' : '' ?> />
+							<?php esc_html_e('Cancelled', 'seatreg'); ?>
+						</label>
+					</div>
 				</div>
 			</div>
 
@@ -2262,6 +2274,7 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_COMPLETED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_COMPLETED ? 'selected' : '';?>><?php esc_html_e('Completed', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_PROCESSING); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_PROCESSING ? 'selected' : '';?>><?php esc_html_e('Processing', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_AWAITING); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_AWAITING ? 'selected' : '';?>><?php esc_html_e('Awaiting payment', 'seatreg'); ?></option>
+					<option value="<?php echo esc_attr(SEATREG_PAYMENT_CANCELLED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_CANCELLED ? 'selected' : '';?>><?php esc_html_e('Cancelled', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_REFUNDED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_REFUNDED ? 'selected' : '';?>><?php esc_html_e('Refunded', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_REVERSED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_REVERSED ? 'selected' : '';?>><?php esc_html_e('Reversed', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_ERROR); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_ERROR ? 'selected' : '';?>><?php esc_html_e('Error', 'seatreg'); ?></option>

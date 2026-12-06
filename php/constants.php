@@ -36,6 +36,7 @@ define('SEATREG_NOUN_GENDERS', array('masculine', 'feminine', 'neuter'));
 // Payments
 define('SEATREG_PAYMENT_PROCESSING', 'processing');
 define('SEATREG_PAYMENT_AWAITING', 'awaiting_payment');
+define('SEATREG_PAYMENT_CANCELLED', 'cancelled');
 define('SEATREG_PAYMENT_COMPLETED', 'completed');
 define('SEATREG_PAYMENT_REVERSED', 'reversed');
 define('SEATREG_PAYMENT_REFUNDED', 'refunded');

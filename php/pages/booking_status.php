@@ -66,7 +66,7 @@
 					echo ' <button id="send-receipt" data-booking-id="'. esc_html($bookingId) .'">'. esc_html__('Send again', 'seatreg') .'</button><br>';
 				}
 
-				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && ($bookingData->payment_status === null || $bookingData->payment_status === SEATREG_PAYMENT_NONE) ) {
+				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && in_array($bookingData->payment_status, array(null, SEATREG_PAYMENT_NONE, SEATREG_PAYMENT_CANCELLED), true) ) {
 					$bookingTotalCost = SeatregBookingService::getBookingTotalCost($bookingId, $bookingData->registration_layout);
 					if ( $couponsEnabled && $appliedCoupon ) {
 						$bookingTotalCost = SeatregBookingService::applyCouponDiscountToTotalCost($bookingTotalCost, $appliedCoupon);

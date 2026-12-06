@@ -504,13 +504,7 @@ class SeatregWooCommerceService {
         SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order is waiting for payment', 'seatreg'), SEATREG_PAYMENT_LOG_INFO);
     }
 
-    /**
-     *
-     * A booker whose card was declined or who left the checkout has to be able to start again, and
-     * a payment status of any kind takes the payment buttons off the booking. So no failure is
-     * recorded, and one this order had left behind is taken back.
-     *
-     */
+    //A cancelled payment still shows the booker the payment buttons, so they can start again
     public static function handleOrderFailed($orderId) {
         $order = wc_get_order($orderId);
         $bookingId = self::getBookingIdFromOrder($order);
@@ -529,7 +523,7 @@ class SeatregWooCommerceService {
         $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
 
         if( $payment && $payment->payment_status !== SEATREG_PAYMENT_COMPLETED && $payment->payment_txn_id === (string)$order->get_id() ) {
-            SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_NONE, $order->get_id(), $order->get_currency(), $order->get_total());
+            SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_CANCELLED, $order->get_id(), $order->get_currency(), $order->get_total());
         }
 
         SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order was cancelled or the payment failed', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
@@ -555,7 +549,7 @@ class SeatregWooCommerceService {
             return;
         }
 
-        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_NONE, $order->get_id(), $order->get_currency(), $order->get_total());
+        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_CANCELLED, $order->get_id(), $order->get_currency(), $order->get_total());
         /* translators: %s: WooCommerce order number */
         SeatregPaymentLogService::log($bookingId, sprintf( esc_html__('WooCommerce order %s was deleted, so the booking can be paid again', 'seatreg'), $order->get_order_number() ), SEATREG_PAYMENT_LOG_INFO);
     }
