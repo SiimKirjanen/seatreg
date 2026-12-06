@@ -507,7 +507,7 @@ class SeatregWooCommerceService {
             return;
         }
 
-        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_PROCESSING, $order->get_id(), $order->get_currency(), $order->get_total());
+        SeatregPaymentService::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_AWAITING, $order->get_id(), $order->get_currency(), $order->get_total());
         SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order is waiting for payment', 'seatreg'), SEATREG_PAYMENT_LOG_INFO);
     }
 

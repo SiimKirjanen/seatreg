@@ -111,6 +111,12 @@ class SeatregPaymentRepository {
                     'text' => __('Processing', 'seatreg')
                 ];
                 break;
+            case SEATREG_PAYMENT_AWAITING:
+                return (object)[
+                    'status' => SEATREG_PAYMENT_AWAITING,
+                    'text' => __('Awaiting payment', 'seatreg')
+                ];
+                break;
             case SEATREG_PAYMENT_COMPLETED:
                 return (object)[
                     'status' => SEATREG_PAYMENT_COMPLETED,

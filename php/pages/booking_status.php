@@ -142,6 +142,8 @@
 
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_PROCESSING) {
 					esc_html_e('Your payment is being processed', 'seatreg');
+				}else if($bookingData->payment_status === SEATREG_PAYMENT_AWAITING) {
+					esc_html_e('Waiting for your payment. See your order confirmation email for how to pay.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_COMPLETED) {
 					esc_html_e('Your payment is completed', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_VALIDATION_FAILED){
