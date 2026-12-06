@@ -36,9 +36,14 @@ through `tests/e2e/utils/fixtures.js`. Nothing it makes is cleaned up either, so
 uniquely.
 
 WooCommerce is not in `.wp-env.json`: it makes `admin-ajax.php` several times slower, which is
-enough to time out specs that have nothing to do with it. The one spec that needs it skips itself
-when it is not there, so install it by hand to run that one:
-`npx wp-env run cli wp plugin install woocommerce --activate`.
+enough to time out specs that have nothing to do with it. A test that needs it carries
+`{ tag: '@woocommerce' }` and skips itself when `wooCommerceStore()` says it is not there. CI
+runs those tests in a job of their own, `npm run wp-env:woocommerce` then
+`npm run test:e2e:woocommerce:ci`, with WooCommerce's order tables, and leaves them out of the
+other shards. `tests/e2e/woocommerce/setup.php` turns on the
+offline payment methods (bank transfer, cheque, cash on delivery), and
+`tests/e2e/mu-plugins/woocommerce-gateway.php` adds "Instant test payment", which is paid the
+moment it is chosen, standing in for PayPal or Stripe.
 
 A setting that belongs to the site rather than to a registration — the Companion app switch is
 the only one so far — is raced by the four workers. Cover it in a `test.describe.serial` block

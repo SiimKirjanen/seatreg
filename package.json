@@ -39,13 +39,16 @@
     "test:e2e:ui": "npm run wp-env:start && playwright test --ui",
     "test:e2e:debug": "npm run wp-env:start && playwright test --debug",
     "test:e2e:codegen": "npm run wp-env:start && playwright codegen http://localhost:8889",
+    "test:e2e:woocommerce": "npm run wp-env:start && npm run wp-env:woocommerce && npm run test:e2e:woocommerce:ci",
+    "test:e2e:woocommerce:ci": "playwright test --grep @woocommerce",
     "test:api": "npm run wp-env:start && npm run test:api:ci",
     "test:api:ci": "npm run test:api:seed && newman run tests/api/seatreg.postman_collection.json",
     "test:api:seed": "wp-env run cli wp eval-file wp-content/plugins/seatreg/tests/api/seed.php",
     "wp-env:start": "wp-env start",
     "wp-env:stop": "wp-env stop",
     "wp-env:reset": "wp-env reset",
-    "wp-env:cli": "wp-env run cli"
+    "wp-env:cli": "wp-env run cli",
+    "wp-env:woocommerce": "wp-env run cli wp plugin install woocommerce --version=11.3.1 --activate && wp-env run cli wp eval-file wp-content/plugins/seatreg/tests/e2e/woocommerce/setup.php"
   },
   "engines": {
     "node": ">=20.0.0"

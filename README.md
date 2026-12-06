@@ -98,8 +98,17 @@ Runs the tests in the Playwright debugger
 ### test:e2e:codegen
 Opens the Playwright recorder against the wp-env site
 
+### test:e2e:woocommerce
+Starts wp-env, installs and sets up WooCommerce, and runs only the tests tagged `@woocommerce`. WooCommerce stays installed afterwards and slows the other tests down, so deactivate it before running them: `npm run wp-env:cli -- wp plugin deactivate woocommerce`
+
+### test:e2e:woocommerce:ci
+Runs only the `@woocommerce` tests, expects wp-env to be running with WooCommerce set up already
+
 ### wp-env:start / wp-env:stop / wp-env:reset / wp-env:cli
 Start, stop and reset the WordPress test environment. `wp-env:cli` runs WP-CLI commands against it
+
+### wp-env:woocommerce
+Installs WooCommerce in the wp-env site and sets the store up for the tests: offline payment methods on, onboarding and "coming soon" off
 
 ## API tests
 The public REST API is tested with a Postman collection, `tests/api/seatreg.postman_collection.json`, run by [Newman](https://github.com/postmanlabs/newman) against the same wp-env site. `tests/api/seed.php` puts the registrations, tokens and bookings the collection asks about into the site, replacing what an earlier run left.

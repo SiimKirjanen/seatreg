@@ -109,7 +109,7 @@ test.describe('Booking status page', () => {
 		).toBeVisible();
 	});
 
-	test('sends the booker to WooCommerce to pay for the booking', async ({ page }) => {
+	test('sends the booker to WooCommerce to pay for the booking', { tag: '@woocommerce' }, async ({ page }) => {
 		const store = await wooCommerceStore(page);
 
 		test.skip(!store.active, NO_WOOCOMMERCE);

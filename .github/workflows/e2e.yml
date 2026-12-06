@@ -37,7 +37,7 @@ jobs:
         run: npm run wp-env:start
 
       - name: Run E2E Tests
-        run: npm run test:e2e:ci -- --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: npm run test:e2e:ci -- --grep-invert @woocommerce --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
 
       - name: Upload test report
         if: failure()
@@ -55,13 +55,60 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  e2e-woocommerce-tests:
+    name: E2E WooCommerce Tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Start wp-env
+        run: npm run wp-env:start
+
+      - name: Install WooCommerce
+        run: npm run wp-env:woocommerce
+
+      - name: Use WooCommerce's order tables
+        run: npx wp-env run cli wp wc hpos enable
+
+      - name: Run E2E Tests
+        run: npm run test:e2e:woocommerce:ci
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-woocommerce
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results-woocommerce
+          path: test-results/
+          retention-days: 7
+
   e2e-result:
     name: E2E Tests
-    needs: e2e-tests
+    needs: [e2e-tests, e2e-woocommerce-tests]
     # A skipped job passes a required check, so this has to run even when a shard fails.
     if: always()
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check all shards passed
-        run: test "${{ needs.e2e-tests.result }}" = "success"
+      - name: Check all jobs passed
+        run: test "${{ needs.e2e-tests.result }}" = "success" && test "${{ needs.e2e-woocommerce-tests.result }}" = "success"
