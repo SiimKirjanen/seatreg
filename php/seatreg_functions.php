@@ -2231,18 +2231,22 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 				?> 
 			</div>
 
-			<?php $wooCommerceOrderUrl = SeatregWooCommerceService::getOrderEditUrl($booking->booking_id, $booking->payment_txn_id); ?>
-			<?php if( $wooCommerceOrderUrl ): ?>
-				<div>
-					<a href="<?php echo esc_url($wooCommerceOrderUrl); ?>" target="_blank"><?php esc_html_e('Open the WooCommerce order', 'seatreg'); ?></a>
-				</div>
-			<?php endif; ?>
-
 			<div class="mb-2">
 				<?php 
 					/* translators: %s is replaced with the payment date */
 					echo sprintf(esc_html__('Payment date is %s', 'seatreg'), esc_html($booking->payment_update_date)); 
 				?>
+			</div>
+		<?php
+	}
+
+	//An order still waiting for its payment is the one the admin most needs to find
+	$wooCommerceOrderUrl = SeatregWooCommerceService::getOrderEditUrl($booking->booking_id, $booking->payment_txn_id);
+
+	if( $wooCommerceOrderUrl ) {
+		?>
+			<div class="mb-2">
+				<a href="<?php echo esc_url($wooCommerceOrderUrl); ?>" target="_blank"><?php esc_html_e('Open the WooCommerce order', 'seatreg'); ?></a>
 			</div>
 		<?php
 	}

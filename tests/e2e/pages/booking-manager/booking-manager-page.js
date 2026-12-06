@@ -173,6 +173,11 @@ class BookingManagerPage {
 		return this.moreInfo(status, bookingId, options).locator('[data-place="payment-status"]');
 	}
 
+	/** Only rendered for a payment that came from a WooCommerce order. */
+	wooCommerceOrderLink(status, bookingId, options) {
+		return this.moreInfo(status, bookingId, options).getByRole('link', { name: 'Open the WooCommerce order' });
+	}
+
 	paymentStatusSelect(status, bookingId, options) {
 		return this.moreInfo(status, bookingId, options).locator('select[name="payment-status"]');
 	}

@@ -81,12 +81,9 @@ class SeatregWooCommerceService {
             'orderby' => 'date',
             'order' => 'DESC',
             'status' => array('pending', 'failed'),
-            'meta_query' => array(
-                array(
-                    'key' => SEATREG_WOOCOMMERCE_ORDER_BOOKING_META,
-                    'value' => $bookingId
-                )
-            )
+            //Stores that keep orders as posts ignore a meta_query, but both kinds of order storage take meta_key and meta_value
+            'meta_key' => SEATREG_WOOCOMMERCE_ORDER_BOOKING_META,
+            'meta_value' => $bookingId
         ));
 
         return empty($orders) ? null : $orders[0];
@@ -379,12 +376,8 @@ class SeatregWooCommerceService {
         $orders = wc_get_orders(array(
             'limit' => -1,
             'status' => array('pending', 'failed', 'on-hold', 'processing'),
-            'meta_query' => array(
-                array(
-                    'key' => $metaKey,
-                    'value' => $metaValue
-                )
-            )
+            'meta_key' => $metaKey,
+            'meta_value' => $metaValue
         ));
 
         foreach( $orders as $order ) {

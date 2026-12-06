@@ -57,8 +57,13 @@ jobs:
           retention-days: 7
 
   e2e-woocommerce-tests:
-    name: E2E WooCommerce Tests
+    name: E2E WooCommerce Tests (${{ matrix.orderStorage }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # WooCommerce's own order tables, and the older storage that keeps orders as posts
+        orderStorage: [hpos, posts]
 
     steps:
       - name: Checkout repository
@@ -81,8 +86,8 @@ jobs:
       - name: Install WooCommerce
         run: npm run wp-env:woocommerce
 
-      - name: Use WooCommerce's order tables
-        run: npx wp-env run cli wp wc hpos enable
+      - name: Choose the order storage
+        run: npx wp-env run cli wp wc hpos ${{ matrix.orderStorage == 'hpos' && 'enable' || 'disable' }}
 
       - name: Run E2E Tests
         run: npm run test:e2e:woocommerce:ci
@@ -91,7 +96,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: playwright-report-woocommerce
+          name: playwright-report-woocommerce-${{ matrix.orderStorage }}
           path: playwright-report/
           retention-days: 7
 
@@ -99,7 +104,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: test-results-woocommerce
+          name: test-results-woocommerce-${{ matrix.orderStorage }}
           path: test-results/
           retention-days: 7
 
