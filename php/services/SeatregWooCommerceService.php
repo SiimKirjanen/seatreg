@@ -569,8 +569,6 @@ class SeatregWooCommerceService {
         }
 
         SeatregPaymentService::changePaymentStatus(SEATREG_PAYMENT_REFUNDED, $bookingId);
-        SeatregBookingService::changeBookingStatus(SEATREG_BOOKING_DEFAULT, $bookingId);
-        seatreg_add_activity_log('booking', $bookingId, 'Booking set to 0 state by the system (WooCommerce payment refunded)', false);
         SeatregPaymentLogService::log($bookingId, esc_html__('WooCommerce order was refunded', 'seatreg'), SEATREG_PAYMENT_LOG_INFO);
     }
 }

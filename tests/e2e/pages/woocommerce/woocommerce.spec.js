@@ -11,8 +11,10 @@ const NO_WOOCOMMERCE = 'WooCommerce is not active on this site';
 const SEAT_PRICE = 25;
 
 const PAID = 'Your payment is completed';
+const REFUNDED = 'Your payment has been refunded';
 const AWAITING_PAYMENT = 'Waiting for your payment';
 const APPROVED = /Booking status\s*: Approved/;
+const PENDING = /Booking status\s*: Pending/;
 
 /* A booking paid for through WooCommerce, from the booker being sent to the pay
    for order page to the admin finishing the order in wp-admin.
@@ -82,6 +84,7 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		const returned = new BookingStatusPage(checkout);
 
 		await expect(returned.content).toContainText(AWAITING_PAYMENT);
+		await expect(returned.content).toContainText(PENDING);
 		await expect(returned.paymentForms).toHaveCount(0);
 
 		await checkout.close();
@@ -142,5 +145,46 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		await bookingStatus.goto(code, booking.id);
 
 		await expect(bookingStatus.paymentForm('woocommerce-order')).toBeVisible();
+
+		const manager = new BookingManagerPage(page);
+
+		await manager.openForRegistration(code);
+		await manager.openMoreInfo('pending', booking.id);
+
+		await expect(manager.paymentStatus('pending', booking.id)).toHaveText('Cancelled');
+	});
+
+	test('keeps the booking and marks its payment refunded when the admin refunds the order', async ({ page }) => {
+		const checkout = await bookingStatus.openWooCommerceCheckout();
+		const wooCheckout = new WooCommercePage(checkout);
+		const orderId = wooCheckout.orderId();
+
+		await wooCheckout.pay(PAYMENT_METHODS.instant);
+
+		await expect(new BookingStatusPage(checkout).content).toContainText(PAID);
+
+		await checkout.close();
+
+		const woo = new WooCommercePage(page);
+
+		await woo.openOrdersList();
+		await woo.openOrderFromList(orderId);
+		await woo.changeOrderStatus(ORDER_STATUSES.refunded);
+
+		/* Nothing is deleted or freed because of the order: whether a refunded booking
+		   goes is the admin's call, or the pending booking expiry's. */
+		await bookingStatus.goto(code, booking.id);
+
+		await expect(bookingStatus.content).toContainText(booking.id);
+		await expect(bookingStatus.content).toContainText(REFUNDED);
+		await expect(bookingStatus.content).toContainText(APPROVED);
+
+		const manager = new BookingManagerPage(page);
+
+		await manager.openForRegistration(code);
+		await manager.openStatusTab('approved');
+		await manager.openMoreInfo('approved', booking.id);
+
+		await expect(manager.paymentStatus('approved', booking.id)).toHaveText('Refunded');
 	});
 });

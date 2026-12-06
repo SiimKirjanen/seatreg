@@ -149,9 +149,9 @@
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_VALIDATION_FAILED){
 					esc_html_e('There seems to be a problem with your payment. Please notify site administrator.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_REFUNDED) {
-					esc_html_e('You payment has been refunded', 'seatreg');
+					esc_html_e('Your payment has been refunded', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_REVERSED) {
-					esc_html_e('You payment has been reversed', 'seatreg');
+					esc_html_e('Your payment has been reversed', 'seatreg');
 				}
 			?>
 			<?php endif; ?>

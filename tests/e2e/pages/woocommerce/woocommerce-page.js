@@ -12,6 +12,7 @@ const PAYMENT_METHODS = {
 const ORDER_STATUSES = {
 	completed: 'wc-completed',
 	cancelled: 'wc-cancelled',
+	refunded: 'wc-refunded',
 };
 
 /**

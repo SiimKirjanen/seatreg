@@ -526,6 +526,12 @@ function seatreg_generate_settings_form() {
 							<?php esc_html_e('Cancelled', 'seatreg'); ?>
 						</label>
 					</div>
+					<div class="checkbox">
+						<label>
+							<input type="checkbox" name="pending-expiration-payment-statuses[]" value="<?php echo esc_attr(SEATREG_PAYMENT_REFUNDED); ?>" <?php echo in_array(SEATREG_PAYMENT_REFUNDED, $previouslySelectedDeletablePaymentStatuses) ? 'checked' : '' ?> />
+							<?php esc_html_e('Refunded', 'seatreg'); ?>
+						</label>
+					</div>
 				</div>
 			</div>
 
