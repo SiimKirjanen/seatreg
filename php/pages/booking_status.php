@@ -154,7 +154,9 @@
 					esc_html_e('Waiting for your payment. See your order confirmation email for how to pay.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_COMPLETED) {
 					esc_html_e('Your payment is completed', 'seatreg');
-				}else if($bookingData->payment_status === SEATREG_PAYMENT_VALIDATION_FAILED){
+				}else if($bookingData->payment_status === SEATREG_PAYMENT_DEPOSIT_PAYED) {
+					esc_html_e('Your deposit has been paid', 'seatreg');
+				}else if( in_array($bookingData->payment_status, array(SEATREG_PAYMENT_VALIDATION_FAILED, SEATREG_PAYMENT_ERROR), true) ) {
 					esc_html_e('There seems to be a problem with your payment. Please notify site administrator.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_REFUNDED) {
 					esc_html_e('Your payment has been refunded', 'seatreg');

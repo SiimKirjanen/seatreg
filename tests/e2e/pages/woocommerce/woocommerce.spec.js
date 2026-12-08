@@ -18,6 +18,7 @@ const BUTTON_COLORS = {
 const PAID = 'Your payment is completed';
 const REFUNDED = 'Your payment has been refunded';
 const AWAITING_PAYMENT = 'Waiting for your payment';
+const PAYMENT_CANCELLED = 'Your previous payment was cancelled';
 const APPROVED = /Booking status\s*: Approved/;
 const PENDING = /Booking status\s*: Pending/;
 
@@ -157,6 +158,7 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 
 		await bookingStatus.goto(code, booking.id);
 
+		await expect(bookingStatus.content).toContainText(PAYMENT_CANCELLED);
 		await expect(bookingStatus.paymentForm('woocommerce-order')).toBeVisible();
 
 		const manager = new BookingManagerPage(page);
