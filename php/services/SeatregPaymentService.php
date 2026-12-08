@@ -14,9 +14,9 @@ class SeatregPaymentService {
         global $seatreg_db_table_names;
         global $wpdb;
     
-        $alreadyInserted = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
-    
-        if( !$alreadyInserted ) {
+        $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
+
+        if( !$payment ) {
             $wpdb->insert(
                 $seatreg_db_table_names->table_seatreg_payments,
                 array(
@@ -25,6 +25,9 @@ class SeatregPaymentService {
                 ),
                 '%s'
             );
+            self::insertPaymentLog($bookingId, 'Return to merchant link', 'ok');
+        }else if( $payment->payment_status === SEATREG_PAYMENT_CANCELLED ) {
+            self::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_PROCESSING);
             self::insertPaymentLog($bookingId, 'Return to merchant link', 'ok');
         }
     }

@@ -76,7 +76,15 @@
 
 					if( $bookingHasCost ) {
 						?>
-							<p class="payment-instructions"><?php esc_html_e('Pay for your booking using the following methods', 'seatreg'); ?></p>
+							<p class="payment-instructions">
+								<?php
+									if( $bookingData->payment_status === SEATREG_PAYMENT_CANCELLED ) {
+										esc_html_e('Your previous payment was cancelled. You can pay for your booking again using the following methods', 'seatreg');
+									}else {
+										esc_html_e('Pay for your booking using the following methods', 'seatreg');
+									}
+								?>
+							</p>
 							<div class="payment-forms">
 						<?php
 					}
