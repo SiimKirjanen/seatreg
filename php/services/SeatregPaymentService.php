@@ -179,13 +179,13 @@ class SeatregPaymentService {
      * Generate WooCommerce HTML checkout Form
      *
     */
-    public static function generateWooCommerceCheckoutForm($bookingId) {
+    public static function generateWooCommerceCheckoutForm($bookingId, $buttonText) {
         ?>
             <form action="<?php echo esc_url( get_site_url() ); ?>" target="_blank">
                 <input type="hidden" name="seatreg" value="woocommerce-order" />
                 <input type="hidden" name="booking-id" value="<?php echo esc_attr($bookingId); ?>" />
                 <button type="submit" class="woocommerce-payment-button">
-                    <?php esc_html_e('Pay with WooCommerce', 'seatreg'); ?>
+                    <?php echo esc_html($buttonText); ?>
                 </button>
             </form>
         <?php

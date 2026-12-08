@@ -1397,13 +1397,14 @@ function seatreg_generate_settings_form() {
 					<div class="alert alert-primary" role="alert">
 						<?php esc_html_e('WooCommerce is not active. Install and activate WooCommerce to use this payment method.', 'seatreg'); ?>
 					</div>
-					<?php /* Without the checkboxes on the page a save would read them as turned off */ ?>
+					<?php /* Without the fields on the page a save would turn the checkboxes off and empty the button text */ ?>
 					<?php if( $options[0]->woocommerce_payments == '1' ): ?>
 						<input type="hidden" name="woocommerce-payments" value="1" />
 					<?php endif; ?>
 					<?php if( $options[0]->payment_completed_set_booking_confirmed_woocommerce == '1' ): ?>
 						<input type="hidden" name="payment-mark-confirmed-woocommerce" value="1" />
 					<?php endif; ?>
+					<input type="hidden" name="woocommerce-button-text" value="<?php echo esc_attr($options[0]->woocommerce_button_text); ?>" />
 				<?php else: ?>
 					<?php if( strtoupper((string)$options[0]->paypal_currency_code) !== strtoupper(SeatregWooCommerceService::getStoreCurrency()) ): ?>
 						<div class="alert alert-danger" role="alert">
@@ -1434,6 +1435,19 @@ function seatreg_generate_settings_form() {
 								<?php esc_html_e('Set approved', 'seatreg'); ?>
 							</label>
 						</div>
+						<br>
+
+						<label for="woocommerce-button-text"><?php esc_html_e('Payment button text', 'seatreg'); ?></label>
+						<p class="help-block">
+							<?php
+								printf(
+									/* translators: %s: default text of the WooCommerce payment button */
+									esc_html__('You can change the text of the button that takes the booker to the WooCommerce payment page. Leave empty to show "%s".', 'seatreg'),
+									esc_html(SeatregWooCommerceService::getDefaultButtonText())
+								);
+							?>
+						</p>
+						<input type="text" class="form-control" id="woocommerce-button-text" name="woocommerce-button-text" autocomplete="off" maxlength="255" placeholder="<?php echo esc_attr(SeatregWooCommerceService::getDefaultButtonText()); ?>" value="<?php echo esc_attr($options[0]->woocommerce_button_text); ?>">
 					</div>
 				<?php endif; ?>
 			</div>
@@ -2889,6 +2903,7 @@ function seatreg_set_up_db() {
 			stripe_webhook_url varchar(255) DEFAULT NULL,
 			woocommerce_payments tinyint(1) NOT NULL DEFAULT 0,
 			payment_completed_set_booking_confirmed_woocommerce tinyint(1) NOT NULL DEFAULT 0,
+			woocommerce_button_text varchar(255) DEFAULT NULL,
 			using_seats tinyint(1) NOT NULL DEFAULT 1,
 			email_from_address varchar(255) DEFAULT NULL,
 			email_background_color varchar(7) DEFAULT NULL,
@@ -3801,6 +3816,8 @@ function seatreg_update() {
 		}
 	}
 
+	$wooCommerceButtonText = mb_substr( trim( sanitize_text_field( isset($_POST['woocommerce-button-text']) ? wp_unslash($_POST['woocommerce-button-text']) : '' ) ), 0, 255 );
+
 	$roomNounGender = isset($_POST['room-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['room-noun-gender']) ) : '';
 	$seatNounGender = isset($_POST['seat-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['seat-noun-gender']) ) : '';
 
@@ -4149,6 +4166,7 @@ function seatreg_update() {
 				'payment_completed_set_booking_confirmed_stripe' => $_POST['payment-mark-confirmed-stripe'],
 				'woocommerce_payments' => $_POST['woocommerce-payments'],
 				'payment_completed_set_booking_confirmed_woocommerce' => $_POST['payment-mark-confirmed-woocommerce'],
+				'woocommerce_button_text' => $wooCommerceButtonText === '' ? null : $wooCommerceButtonText,
 				'using_seats' => $_POST['using-seats'],
 				'room_noun_singular' => $roomNounSingular === '' ? null : $roomNounSingular,
 				'room_noun_plural' => $roomNounPlural === '' ? null : $roomNounPlural,

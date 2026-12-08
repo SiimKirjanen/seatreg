@@ -9,6 +9,7 @@ const { wooCommerceStore } = require('../../utils/fixtures');
 const NO_WOOCOMMERCE = 'WooCommerce is not active on this site';
 
 const SEAT_PRICE = 25;
+const BUTTON_TEXT = 'Pay by card or bank transfer';
 
 const PAID = 'Your payment is completed';
 const REFUNDED = 'Your payment has been refunded';
@@ -49,6 +50,7 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		await settings.set('currencyCode', store.currency);
 		await settings.set('wooCommerceEnabled', true);
 		await settings.set('wooCommerceApprovesBooking', true);
+		await settings.set('wooCommerceButtonText', BUTTON_TEXT);
 		await settings.allowBookings();
 
 		await settings.priceSeats(code, SEAT_PRICE, 1);
@@ -59,6 +61,8 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 	});
 
 	test('takes the payment and approves the booking', async () => {
+		await expect(bookingStatus.wooCommerceButton).toHaveText(BUTTON_TEXT);
+
 		const checkout = await bookingStatus.openWooCommerceCheckout();
 
 		await expect(checkout).toHaveURL(/\/order-pay\/\d+\/\?pay_for_order=true&key=wc_order_/);

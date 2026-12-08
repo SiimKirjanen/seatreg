@@ -9,7 +9,7 @@ define('SEATREG_SETTINGS_PAGE', admin_url('/admin.php?page=seatreg-options'));
 define('SEATREG_PAGE_ID', 'seatreg');
 
 // DB
-define('SEATREG_DB_VERSION', '1.67');
+define('SEATREG_DB_VERSION', '1.68');
 define('SEATREG_LOCK_TIMEOUT_SECONDS', 10);
 define('SEATREG_RECEIPT_RESEND_LIMIT', 3);
 define('SEATREG_RECEIPT_RESEND_WINDOW_SECONDS', HOUR_IN_SECONDS);

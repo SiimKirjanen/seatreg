@@ -47,6 +47,14 @@ class SeatregWooCommerceService {
             && self::currencyMatches($bookingData);
     }
 
+    public static function getDefaultButtonText() {
+        return __('Pay for your booking', 'seatreg');
+    }
+
+    public static function getButtonText($bookingData) {
+        return empty($bookingData->woocommerce_button_text) ? self::getDefaultButtonText() : $bookingData->woocommerce_button_text;
+    }
+
     /**
      *
      * Return the SeatReg booking id stored on a WooCommerce order, or null when the order is not

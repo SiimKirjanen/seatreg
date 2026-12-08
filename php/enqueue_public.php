@@ -229,7 +229,7 @@ function seatreg_public_scripts_and_styles() {
 }
 
 function seatreg_enqueue_public_page_styles($options) {
-	wp_enqueue_style('seatreg-public-page', SEATREG_PLUGIN_FOLDER_URL . 'css/seatreg_pages.min.css', array(), '1.1.0', 'all');
+	wp_enqueue_style('seatreg-public-page', SEATREG_PLUGIN_FOLDER_URL . 'css/seatreg_pages.min.css', array(), '1.1.1', 'all');
 	wp_add_inline_style('seatreg-public-page', SeatregPublicPageService::getColorStyles($options));
 }
 

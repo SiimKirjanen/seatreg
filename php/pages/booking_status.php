@@ -108,7 +108,7 @@
 					}
 
 					if( SeatregWooCommerceService::isUsable($bookingData) && $bookingHasCost ) {
-						echo SeatregPaymentService::generateWooCommerceCheckoutForm($bookingId);
+						echo SeatregPaymentService::generateWooCommerceCheckoutForm($bookingId, SeatregWooCommerceService::getButtonText($bookingData));
 					}
 
 					if( $bookingData->custom_payment === '1' && $bookingHasCost ) {

@@ -107,6 +107,7 @@ const FIELDS = {
 	paypalButtonId: { tab: 'payments', selector: '#paypal-button-id', kind: 'text' },
 	wooCommerceEnabled: { tab: 'payments', selector: '#woocommerce-payments', kind: 'checkbox' },
 	wooCommerceApprovesBooking: { tab: 'payments', selector: '#payment-mark-confirmed-woocommerce', kind: 'checkbox' },
+	wooCommerceButtonText: { tab: 'payments', selector: '#woocommerce-button-text', kind: 'text' },
 	/* The legacy custom payment is a single payment held in the settings
 	   themselves, unlike the list the custom payment builder keeps. */
 	customPaymentEnabled: { tab: 'payments', selector: '#custom-payment', kind: 'checkbox' },

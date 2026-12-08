@@ -80,6 +80,10 @@ class BookingStatusPage {
 		return this.page.locator('#custom-payment-descriptions div').filter({ hasText: description });
 	}
 
+	get wooCommerceButton() {
+		return this.paymentForm('woocommerce-order').locator('button[type="submit"]');
+	}
+
 	/**
 	 * Follow the WooCommerce button, which the plugin opens in a tab of its own.
 	 *
@@ -88,7 +92,7 @@ class BookingStatusPage {
 	async openWooCommerceCheckout() {
 		const opened = this.page.context().waitForEvent('page');
 
-		await this.paymentForm('woocommerce-order').locator('button[type="submit"]').click();
+		await this.wooCommerceButton.click();
 
 		const checkout = await opened;
 
