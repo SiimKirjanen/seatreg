@@ -1405,6 +1405,11 @@ function seatreg_generate_settings_form() {
 						<input type="hidden" name="payment-mark-confirmed-woocommerce" value="1" />
 					<?php endif; ?>
 					<input type="hidden" name="woocommerce-button-text" value="<?php echo esc_attr($options[0]->woocommerce_button_text); ?>" />
+					<?php if( $options[0]->woocommerce_button_background_color || $options[0]->woocommerce_button_text_color ): ?>
+						<input type="hidden" name="customize-woocommerce-button-colors" value="1" />
+						<input type="hidden" name="woocommerce-button-background-color" value="<?php echo esc_attr($options[0]->woocommerce_button_background_color); ?>" />
+						<input type="hidden" name="woocommerce-button-text-color" value="<?php echo esc_attr($options[0]->woocommerce_button_text_color); ?>" />
+					<?php endif; ?>
 				<?php else: ?>
 					<?php if( strtoupper((string)$options[0]->paypal_currency_code) !== strtoupper(SeatregWooCommerceService::getStoreCurrency()) ): ?>
 						<div class="alert alert-danger" role="alert">
@@ -1448,6 +1453,27 @@ function seatreg_generate_settings_form() {
 							?>
 						</p>
 						<input type="text" class="form-control" id="woocommerce-button-text" name="woocommerce-button-text" autocomplete="off" maxlength="255" placeholder="<?php echo esc_attr(SeatregWooCommerceService::getDefaultButtonText()); ?>" value="<?php echo esc_attr($options[0]->woocommerce_button_text); ?>">
+						<br>
+
+						<?php $wooCommerceButtonColorsCustomized = $options[0]->woocommerce_button_background_color || $options[0]->woocommerce_button_text_color; ?>
+						<label><?php esc_html_e('Payment button colors', 'seatreg'); ?></label>
+						<p class="help-block"><?php esc_html_e('Customize the colors of the button that takes the booker to the WooCommerce payment page. When disabled, default colors are used.', 'seatreg'); ?></p>
+						<div class="checkbox">
+							<label>
+								<input type="checkbox" id="customize-woocommerce-button-colors" name="customize-woocommerce-button-colors" value="1" <?php echo $wooCommerceButtonColorsCustomized ? 'checked' : ''; ?>>
+								<?php esc_html_e('Customize button colors', 'seatreg'); ?>
+							</label>
+						</div>
+						<div class="email-color-fields">
+							<div class="email-color-field">
+								<label for="woocommerce-button-background-color"><?php esc_html_e('Button color', 'seatreg'); ?></label>
+								<input type="color" id="woocommerce-button-background-color" name="woocommerce-button-background-color" value="<?php echo esc_attr(SeatregWooCommerceService::getButtonBackgroundColor($options[0])); ?>" <?php echo $wooCommerceButtonColorsCustomized ? '' : 'disabled'; ?>>
+							</div>
+							<div class="email-color-field">
+								<label for="woocommerce-button-text-color"><?php esc_html_e('Button text color', 'seatreg'); ?></label>
+								<input type="color" id="woocommerce-button-text-color" name="woocommerce-button-text-color" value="<?php echo esc_attr(SeatregWooCommerceService::getButtonTextColor($options[0])); ?>" <?php echo $wooCommerceButtonColorsCustomized ? '' : 'disabled'; ?>>
+							</div>
+						</div>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -2904,6 +2930,8 @@ function seatreg_set_up_db() {
 			woocommerce_payments tinyint(1) NOT NULL DEFAULT 0,
 			payment_completed_set_booking_confirmed_woocommerce tinyint(1) NOT NULL DEFAULT 0,
 			woocommerce_button_text varchar(255) DEFAULT NULL,
+			woocommerce_button_background_color varchar(7) DEFAULT NULL,
+			woocommerce_button_text_color varchar(7) DEFAULT NULL,
 			using_seats tinyint(1) NOT NULL DEFAULT 1,
 			email_from_address varchar(255) DEFAULT NULL,
 			email_background_color varchar(7) DEFAULT NULL,
@@ -4119,6 +4147,16 @@ function seatreg_update() {
 		}
 	}
 
+	$customizeWooCommerceButtonColors = isset($_POST['customize-woocommerce-button-colors']);
+
+	if( $customizeWooCommerceButtonColors ) {
+		foreach( array('woocommerce-button-background-color', 'woocommerce-button-text-color') as $colorField ) {
+			if( !empty($_POST[$colorField]) && !SeatregDataValidation::validateHexColor($_POST[$colorField]) ) {
+				wp_die('WooCommerce button color not valid');
+			}
+		}
+	}
+
 	try {
         $wpdb->query('START TRANSACTION');
 
@@ -4167,6 +4205,8 @@ function seatreg_update() {
 				'woocommerce_payments' => $_POST['woocommerce-payments'],
 				'payment_completed_set_booking_confirmed_woocommerce' => $_POST['payment-mark-confirmed-woocommerce'],
 				'woocommerce_button_text' => $wooCommerceButtonText === '' ? null : $wooCommerceButtonText,
+				'woocommerce_button_background_color' => $customizeWooCommerceButtonColors && !empty($_POST['woocommerce-button-background-color']) ? sanitize_hex_color($_POST['woocommerce-button-background-color']) : null,
+				'woocommerce_button_text_color' => $customizeWooCommerceButtonColors && !empty($_POST['woocommerce-button-text-color']) ? sanitize_hex_color($_POST['woocommerce-button-text-color']) : null,
 				'using_seats' => $_POST['using-seats'],
 				'room_noun_singular' => $roomNounSingular === '' ? null : $roomNounSingular,
 				'room_noun_plural' => $roomNounPlural === '' ? null : $roomNounPlural,

@@ -55,6 +55,14 @@ class SeatregWooCommerceService {
         return empty($bookingData->woocommerce_button_text) ? self::getDefaultButtonText() : $bookingData->woocommerce_button_text;
     }
 
+    public static function getButtonBackgroundColor($options) {
+        return sanitize_hex_color( $options->woocommerce_button_background_color ?? '' ) ?: SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_BG_COLOR;
+    }
+
+    public static function getButtonTextColor($options) {
+        return sanitize_hex_color( $options->woocommerce_button_text_color ?? '' ) ?: SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_TEXT_COLOR;
+    }
+
     /**
      *
      * Return the SeatReg booking id stored on a WooCommerce order, or null when the order is not

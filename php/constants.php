@@ -9,7 +9,7 @@ define('SEATREG_SETTINGS_PAGE', admin_url('/admin.php?page=seatreg-options'));
 define('SEATREG_PAGE_ID', 'seatreg');
 
 // DB
-define('SEATREG_DB_VERSION', '1.68');
+define('SEATREG_DB_VERSION', '1.69');
 define('SEATREG_LOCK_TIMEOUT_SECONDS', 10);
 define('SEATREG_RECEIPT_RESEND_LIMIT', 3);
 define('SEATREG_RECEIPT_RESEND_WINDOW_SECONDS', HOUR_IN_SECONDS);
@@ -82,6 +82,8 @@ define('SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META', '_seatreg_registration_cod
 define('SEATREG_WOOCOMMERCE_ORDER_CREATED_VIA', 'seatreg');
 define('SEATREG_WOOCOMMERCE_ORDER_DUPLICATE_PAYMENT_META', '_seatreg_duplicate_payment');
 define('SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN', 'seatreg_booking');
+define('SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_BG_COLOR', '#2b6cb0');
+define('SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_TEXT_COLOR', '#ffffff');
 
 // Encryption
 //The version in the prefix lets the cipher change later without having to guess which form an already stored value is in

@@ -21,9 +21,12 @@ class SeatregPublicPageService {
         $bgColor      = sanitize_hex_color( $options->page_background_color ?? '' ) ?: SEATREG_PAGE_DEFAULT_BG_COLOR;
         $textColor    = sanitize_hex_color( $options->page_text_color ?? '' ) ?: SEATREG_PAGE_DEFAULT_TEXT_COLOR;
         $headingColor = sanitize_hex_color( $options->page_heading_color ?? '' ) ?: SEATREG_PAGE_DEFAULT_HEADING_COLOR;
+        $buttonColor     = SeatregWooCommerceService::getButtonBackgroundColor( $options );
+        $buttonTextColor = SeatregWooCommerceService::getButtonTextColor( $options );
 
         return '.seatreg-page{background-color:' . $bgColor . ';color:' . $textColor . ';}' .
-            '.seatreg-card__title{color:' . $headingColor . ';}';
+            '.seatreg-card__title{color:' . $headingColor . ';}' .
+            '.woocommerce-payment-button{background-color:' . $buttonColor . ';border-color:' . $buttonColor . ';color:' . $buttonTextColor . ';}';
     }
 
     /**

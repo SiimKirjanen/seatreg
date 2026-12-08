@@ -133,6 +133,8 @@ class SeatregRegistrationService {
                 'stripe_api_key' => $registrationData->stripe_api_key,
                 'seat_selection_btn_text' => $registrationData->seat_selection_btn_text,
                 'woocommerce_button_text' => $registrationData->woocommerce_button_text,
+                'woocommerce_button_background_color' => $registrationData->woocommerce_button_background_color,
+                'woocommerce_button_text_color' => $registrationData->woocommerce_button_text_color,
                 'custom_styles' => $registrationData->custom_styles,
                 'booking_status_page_custom_styles' => $registrationData->booking_status_page_custom_styles,
                 'booking_confirm_page_custom_styles' => $registrationData->booking_confirm_page_custom_styles,

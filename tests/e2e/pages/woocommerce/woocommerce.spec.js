@@ -10,6 +10,10 @@ const NO_WOOCOMMERCE = 'WooCommerce is not active on this site';
 
 const SEAT_PRICE = 25;
 const BUTTON_TEXT = 'Pay by card or bank transfer';
+const BUTTON_COLORS = {
+	background: { value: '#0a7f4f', computed: 'rgb(10, 127, 79)' },
+	text: { value: '#fff8e1', computed: 'rgb(255, 248, 225)' },
+};
 
 const PAID = 'Your payment is completed';
 const REFUNDED = 'Your payment has been refunded';
@@ -51,6 +55,9 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		await settings.set('wooCommerceEnabled', true);
 		await settings.set('wooCommerceApprovesBooking', true);
 		await settings.set('wooCommerceButtonText', BUTTON_TEXT);
+		await settings.set('customizeWooCommerceButtonColors', true);
+		await settings.set('wooCommerceButtonColor', BUTTON_COLORS.background.value);
+		await settings.set('wooCommerceButtonTextColor', BUTTON_COLORS.text.value);
 		await settings.allowBookings();
 
 		await settings.priceSeats(code, SEAT_PRICE, 1);
@@ -62,6 +69,8 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 
 	test('takes the payment and approves the booking', async () => {
 		await expect(bookingStatus.wooCommerceButton).toHaveText(BUTTON_TEXT);
+		await expect(bookingStatus.wooCommerceButton).toHaveCSS('background-color', BUTTON_COLORS.background.computed);
+		await expect(bookingStatus.wooCommerceButton).toHaveCSS('color', BUTTON_COLORS.text.computed);
 
 		const checkout = await bookingStatus.openWooCommerceCheckout();
 
