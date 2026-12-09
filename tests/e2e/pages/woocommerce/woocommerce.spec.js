@@ -5,6 +5,7 @@ const { BookingManagerPage } = require('../booking-manager/booking-manager-page'
 const { SettingsPage } = require('../settings/settings-page');
 const { uniqueRegistrationName } = require('../../utils/registrations');
 const { wooCommerceStore } = require('../../utils/fixtures');
+const { visitorContext } = require('../../utils/auth');
 
 const NO_WOOCOMMERCE = 'WooCommerce is not active on this site';
 
@@ -88,6 +89,23 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		await expect(returned.paymentForms).toHaveCount(0);
 
 		await checkout.close();
+	});
+
+	/* The booking was made by the logged-in admin, but the registration does not
+	   require a login, so the order is left to whoever has the status page link. */
+	test('lets a visitor who is not logged in pay for the booking', async ({ browser }) => {
+		const context = await visitorContext(browser);
+		const visitorStatus = new BookingStatusPage(await context.newPage());
+
+		await visitorStatus.goto(code, booking.id);
+
+		const checkout = await visitorStatus.openWooCommerceCheckout();
+
+		await new WooCommercePage(checkout).pay(PAYMENT_METHODS.instant);
+
+		await expect(new BookingStatusPage(checkout).content).toContainText(PAID);
+
+		await context.close();
 	});
 
 	test('waits for a bank transfer until the admin completes the order', async ({ page }) => {

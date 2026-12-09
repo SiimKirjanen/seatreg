@@ -210,9 +210,9 @@ class SeatregWooCommerceService {
         $order->set_billing_first_name($booking->first_name);
         $order->set_billing_last_name($booking->last_name);
 
-        if( $booking->logged_in_user_id ) {
-            $order->set_customer_id( (int)$booking->logged_in_user_id );
-        }
+        //WooCommerce asks for the customer's login before it lets anyone pay their order
+        $accountRequired = $bookingData->require_wp_login === '1' && $booking->logged_in_user_id;
+        $order->set_customer_id( $accountRequired ? (int)$booking->logged_in_user_id : 0 );
     }
 
     /**

@@ -38,9 +38,12 @@ class WooCommercePage {
 		return this.page.locator('#place_order');
 	}
 
-	/* Block themes get WooCommerce's block notice, classic themes the older list. */
+	/* Block themes get WooCommerce's block notice, classic themes the older list. A
+	   logged-in user paying a guest order gets a warning in the same style. */
 	get payRefusedNotice() {
-		return this.page.locator('.woocommerce-error, .wc-block-components-notice-banner.is-error');
+		return this.page
+			.locator('.woocommerce-error, .wc-block-components-notice-banner.is-error')
+			.filter({ hasText: 'cannot be paid for' });
 	}
 
 	/** @return {number} The order the page is for, read from /order-pay/<id>/ */
