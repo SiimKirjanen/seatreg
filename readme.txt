@@ -54,6 +54,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 
 = 1.81.0 =
 * Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.
+* Fixed the message shown after applying a coupon.
 
 = 1.80.1 =
 * Security fixes and improvements.
