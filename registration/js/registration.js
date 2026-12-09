@@ -1252,7 +1252,7 @@ SeatReg.prototype.showApplyCouponBox = function() {
 }
 
 SeatReg.prototype.showAppliedCouponBox = function(coupon) {
-	let message = translator.translate('couponAppliedWithDiscount').replace('%s', coupon.couponCode).replace('%s', getCurrencySymbolFromISO(this.payPalCurrencyCode) + coupon.discount);
+	let message = seatregFormat(translator.translate('couponAppliedWithDiscount'), [coupon.couponCode, getCurrencySymbolFromISO(this.payPalCurrencyCode) + coupon.discount]);
 
 	$('#coupon-applied .coupon-applied-box__message').text(message);
 	this.hideApplyCouponBox();

@@ -1391,7 +1391,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="woocommerce-payments"><?php esc_html_e('WooCommerce payments', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Let bookers pay with the payment methods your WooCommerce store already offers. The booker is sent to the WooCommerce payment page for an order that has one line per booked seat. WooCommerce taxes, shipping and WooCommerce coupons are not added, so the order total always matches the booking total.', 'seatreg'); ?>
+					<?php esc_html_e('Let bookers pay with the payment methods your WooCommerce store already offers.', 'seatreg'); ?>
 				</p>
 				<?php if( !SeatregWooCommerceService::isActive() ): ?>
 					<div class="alert alert-primary" role="alert">

@@ -155,16 +155,9 @@ test.describe('Settings payment options', () => {
 
 		await registration.applyCoupon(COUPON.code);
 
-		/* The registration takes the code, and the box for entering one gives way
-		   to the box that says one is on the booking.
-
-		   Neither what that box says nor what the coupon takes off is asserted.
-		   The message is built by replacing '%s' twice in a string that uses
-		   '%1$s' and '%2$s' (registration.js:1223), so it reaches the booker with
-		   its placeholders still in it and holds neither the code nor the amount;
-		   and the discount itself is validated as a percentage by the builder but
-		   written out as money here, so there is no settled answer to assert. */
-		await expect(registration.couponApplied).toBeVisible();
+		/* The amount is not asserted: the settings validate the discount as a
+		   percentage, but the registration takes it off as money. */
+		await expect(registration.couponApplied).toContainText(COUPON.code);
 		await expect(registration.couponBox).toBeHidden();
 	});
 
