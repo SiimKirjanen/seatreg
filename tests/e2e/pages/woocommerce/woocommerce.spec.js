@@ -169,6 +169,35 @@ test.describe('WooCommerce payments', { tag: '@woocommerce' }, () => {
 		await expect(manager.paymentStatus('pending', booking.id)).toHaveText('Cancelled');
 	});
 
+	test('leaves the booking alone once the admin turns WooCommerce payments off', async ({ page }) => {
+		const checkout = await bookingStatus.openWooCommerceCheckout();
+		const payUrl = checkout.url();
+		const orderId = new WooCommercePage(checkout).orderId();
+
+		await checkout.close();
+
+		await settings.open(code);
+		await settings.set('wooCommerceEnabled', false);
+		await settings.save();
+
+		// The booker comes back to the order they left unpaid
+		const woo = new WooCommercePage(page);
+
+		await page.goto(payUrl);
+
+		await expect(woo.payRefusedNotice).toBeVisible();
+		await expect(woo.placeOrderButton).toHaveCount(0);
+
+		await woo.openOrdersList();
+		await woo.openOrderFromList(orderId);
+		await woo.changeOrderStatus(ORDER_STATUSES.completed);
+
+		await bookingStatus.goto(code, booking.id);
+
+		await expect(bookingStatus.content).toContainText(PENDING);
+		await expect(bookingStatus.content).not.toContainText(PAID);
+	});
+
 	test('keeps the booking and marks its payment refunded when the admin refunds the order', async ({ page }) => {
 		const checkout = await bookingStatus.openWooCommerceCheckout();
 		const wooCheckout = new WooCommercePage(checkout);

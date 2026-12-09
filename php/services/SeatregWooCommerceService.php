@@ -82,6 +82,19 @@ class SeatregWooCommerceService {
         return $bookingId ? $bookingId : null;
     }
 
+    //Once the registration turns WooCommerce payments off, its orders no longer change its bookings
+    private static function getConnectedBookingId($order) {
+        $bookingId = self::getBookingIdFromOrder($order);
+
+        return $bookingId && !self::isTurnedOffForOrder($order) ? $bookingId : null;
+    }
+
+    private static function isTurnedOffForOrder($order) {
+        $options = SeatregOptionsRepository::getOptionsByRegistrationCode( $order->get_meta(SEATREG_WOOCOMMERCE_ORDER_REGISTRATION_META) );
+
+        return $options && $options->woocommerce_payments !== '1';
+    }
+
     /**
      *
      * Return an unpaid WooCommerce order already created for this booking so a booker who came back
@@ -397,7 +410,7 @@ class SeatregWooCommerceService {
         ));
 
         foreach( $orders as $order ) {
-            if( $order->get_id() !== $exceptOrderId ) {
+            if( $order->get_id() !== $exceptOrderId && !self::isTurnedOffForOrder($order) ) {
                 $order->update_status('cancelled', $note);
             }
         }
@@ -406,7 +419,8 @@ class SeatregWooCommerceService {
     /**
      *
      * WooCommerce asks this before it shows the pay page and before it takes a payment, so an order
-     * can no longer be paid once its booking or registration is deleted or another order paid for it.
+     * can no longer be paid once its booking or registration is deleted, the registration turns
+     * WooCommerce payments off, or another order paid for it.
      *
      * @param boolean $needsPayment What WooCommerce decided
      * @param WC_Order $order The WooCommerce order
@@ -418,6 +432,10 @@ class SeatregWooCommerceService {
 
         if( !$needsPayment || !$bookingId ) {
             return $needsPayment;
+        }
+
+        if( self::isTurnedOffForOrder($order) ) {
+            return false;
         }
 
         $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
@@ -439,7 +457,7 @@ class SeatregWooCommerceService {
 
     public static function handleOrderPaid($orderId) {
         $order = wc_get_order($orderId);
-        $bookingId = self::getBookingIdFromOrder($order);
+        $bookingId = self::getConnectedBookingId($order);
 
         if( !$bookingId ) {
             return;
@@ -509,7 +527,7 @@ class SeatregWooCommerceService {
      */
     public static function handleOrderAwaitingPayment($orderId) {
         $order = wc_get_order($orderId);
-        $bookingId = self::getBookingIdFromOrder($order);
+        $bookingId = self::getConnectedBookingId($order);
 
         //A booking that has already been paid for is not moved backwards by a later order
         if( !$bookingId || SeatregPaymentRepository::getProcessedPaymentsByBookingId($bookingId) ) {
@@ -523,7 +541,7 @@ class SeatregWooCommerceService {
     //A cancelled payment still shows the booker the payment buttons, so they can start again
     public static function handleOrderFailed($orderId) {
         $order = wc_get_order($orderId);
-        $bookingId = self::getBookingIdFromOrder($order);
+        $bookingId = self::getConnectedBookingId($order);
 
         if( !$bookingId ) {
             return;
@@ -553,7 +571,7 @@ class SeatregWooCommerceService {
      */
     public static function handleOrderRemoved($orderId) {
         $order = wc_get_order($orderId);
-        $bookingId = self::getBookingIdFromOrder($order);
+        $bookingId = self::getConnectedBookingId($order);
 
         if( !$bookingId ) {
             return;
@@ -572,7 +590,7 @@ class SeatregWooCommerceService {
 
     public static function handleOrderRefunded($orderId) {
         $order = wc_get_order($orderId);
-        $bookingId = self::getBookingIdFromOrder($order);
+        $bookingId = self::getConnectedBookingId($order);
 
         if( !$bookingId ) {
             return;

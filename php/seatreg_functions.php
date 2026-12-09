@@ -1391,7 +1391,8 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="woocommerce-payments"><?php esc_html_e('WooCommerce payments', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Let bookers pay with the payment methods your WooCommerce store already offers.', 'seatreg'); ?>
+					<?php esc_html_e('Let bookers pay with the payment methods your WooCommerce store already offers. While turned on, SeatReg bookings and their WooCommerce orders are kept in sync with each other.', 'seatreg'); ?>
+					<a href="#woocommerce-sync-modal" data-toggle="modal"><?php esc_html_e('Read more', 'seatreg'); ?></a>
 				</p>
 				<?php if( !SeatregWooCommerceService::isActive() ): ?>
 					<div class="alert alert-primary" role="alert">
@@ -1779,6 +1780,8 @@ function seatreg_generate_settings_form() {
 			?>
 
 		</form>
+
+		<?php require( SEATREG_PLUGIN_FOLDER_DIR . 'php/views/modals/woocommerce-sync-modal.php' ); ?>
 
 	<?php
 }

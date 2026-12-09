@@ -38,6 +38,11 @@ class WooCommercePage {
 		return this.page.locator('#place_order');
 	}
 
+	/* Block themes get WooCommerce's block notice, classic themes the older list. */
+	get payRefusedNotice() {
+		return this.page.locator('.woocommerce-error, .wc-block-components-notice-banner.is-error');
+	}
+
 	/** @return {number} The order the page is for, read from /order-pay/<id>/ */
 	orderId() {
 		return Number(new URL(this.page.url()).pathname.match(/order-pay\/(\d+)/)[1]);
