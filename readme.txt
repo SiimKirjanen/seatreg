@@ -28,7 +28,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 * Export: Export bookings to PDF, XLSX, or TEXT.
 * Calendar Mode: Manage date-based bookings with calendar mode.
 * Responsive Registration View: Share a scrollable, resizable registration view via a direct link, or embed it in your pages with a shortcode.
-* Payment Integration: Accept payments through PayPal, Stripe, or WooCommerce.
+* Payments: Built-in PayPal and Stripe payments, or use your WooCommerce store's payment methods.
 * Coupons: Create coupon codes that apply a discount during checkout.
 * Companion App: A web app for managing bookings — view them, scan QR codes, and receive notifications.
   
@@ -55,6 +55,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 = 1.81.0 =
 * Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.
 * Fixed the message shown after applying a coupon.
+* A deleted registration and its bookings are no longer available to bookers.
 
 = 1.80.1 =
 * Security fixes and improvements.

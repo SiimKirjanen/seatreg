@@ -11,7 +11,7 @@ if( empty( $_GET['booking-id'] ) ) {
 $bookingId = sanitize_text_field( $_GET['booking-id'] );
 $bookingData = SeatregBookingRepository::getDataRelatedToBooking( $bookingId );
 
-if( !$bookingData ) {
+if( !$bookingData || (int)$bookingData->is_deleted !== 0 ) {
     die('Booking not found');
 }
 

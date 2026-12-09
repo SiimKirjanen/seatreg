@@ -27,6 +27,7 @@ const PRICE_OPTIONS = [
 const EMPTY_FIELD = 'Empty field';
 const EMAIL_NOT_CORRECT = 'Email address is not correct';
 const BOOKING_IS_FULL = 'Booking is full';
+const REGISTRATION_NOT_FOUND = 'Registration not found';
 
 /* Making a booking, and everything a visitor does on the way to one, including
    the seat states a completed booking leaves behind.
@@ -165,6 +166,25 @@ test.describe('Registration booking', () => {
 		await registration.openSeat(1);
 
 		await expect(registration.addToBookingButton).toHaveCount(0);
+	});
+
+	test('stops taking bookings once the registration is deleted', async () => {
+		await settings.allowBookings();
+
+		const registration = await settings.openRegistration(code);
+
+		await registration.bookSeats(1);
+		await registration.fillBooking(BOOKER);
+
+		// The admin deletes it while the booker's form is still open
+		await settings.deleteRegistration(code);
+		await registration.submitBooking();
+
+		await expect(registration.bookingError).toHaveText(REGISTRATION_NOT_FOUND);
+
+		await registration.page.reload();
+
+		await expect(registration.pageError).toHaveText(REGISTRATION_NOT_FOUND);
 	});
 
 	test('adds up what the seats in the booking cost', async () => {

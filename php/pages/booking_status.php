@@ -17,6 +17,10 @@
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 	$customPayments = ($bookingData && $bookingData->custom_payments) ? json_decode( $bookingData->custom_payments ) : [];
 	$pageOptions = $bookingData ? $bookingData : SeatregRegistrationRepository::getRegistrationWithOptionsByCode($registrationId);
+
+	if( $pageOptions && (int)$pageOptions->is_deleted !== 0 ) {
+		$pageOptions = null;
+	}
 	$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($registrationId);
 	$appliedCoupon = SeatregCouponRepository::getBookingAppliedCoupon($bookingId);
 ?>

@@ -2316,7 +2316,7 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 		?>
 		<form>
 			<p>
-				<?php esc_html_e('You can change the payment status manually if needed. PayPal and Stripe payments will do it automatically.', 'seatreg'); ?>
+				<?php esc_html_e('You can change the payment status manually if needed. PayPal, Stripe and WooCommerce payments will do it automatically.', 'seatreg'); ?>
 			</p>
 			<div style="display:flex;gap:12px;" class="mb-4">
 				<select class="form-control" style="width: 250px" name="payment-status">
@@ -2503,7 +2503,7 @@ function seatreg_generate_tabs($targetPage) {
 function seatreg_echo_booking($registrationCode, $bookingId) {
 	$registration = SeatregRegistrationRepository::getRegistrationWithOptionsByCode($registrationCode);
 
-	if($registration) {
+	if($registration && (int)$registration->is_deleted === 0) {
 		$bookings = SeatregBookingRepository::getBookingsByRegistrationCodeAndBookingId($registrationCode, $bookingId);
 		$roomData = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
 		$options = SeatregOptionsRepository::getOptionsByRegistrationCode($registrationCode);
@@ -4608,7 +4608,16 @@ function seatreg_booking_submit_callback() {
 		die();
 	}
 	
-	$data = seatreg_get_options($_POST['c'])[0];
+	$options = seatreg_get_options($_POST['c']);
+
+	if( empty($options) ) {
+		$resp->setError('Registration not found');
+		$resp->echoData();
+
+		die();
+	}
+
+	$data = $options[0];
 
 	if ($data->require_name)
 	{

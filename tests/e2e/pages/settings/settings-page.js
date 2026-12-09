@@ -874,6 +874,12 @@ class SettingsPage {
 		return this.homePage.openRegistration(code);
 	}
 
+	async deleteRegistration(code) {
+		await this.homePage.goto();
+		await this.homePage.openMoreModal(code);
+		await this.homePage.deleteRegistration(code);
+	}
+
 	/**
 	 * Make one booking on the registration and come back, for a test whose subject
 	 * is what the booking leaves behind rather than the making of it. Only for a
