@@ -105,6 +105,16 @@ const FIELDS = {
 	paypalLegacyEnabled: { tab: 'payments', selector: '#paypal', kind: 'checkbox' },
 	paypalBusinessEmail: { tab: 'payments', selector: '#paypal-business-email', kind: 'text' },
 	paypalButtonId: { tab: 'payments', selector: '#paypal-button-id', kind: 'text' },
+	wooCommerceEnabled: { tab: 'payments', selector: '#woocommerce-payments', kind: 'checkbox' },
+	wooCommerceApprovesBooking: { tab: 'payments', selector: '#payment-mark-confirmed-woocommerce', kind: 'checkbox' },
+	wooCommerceButtonText: { tab: 'payments', selector: '#woocommerce-button-text', kind: 'text' },
+	customizeWooCommerceButtonColors: {
+		tab: 'payments',
+		selector: '#customize-woocommerce-button-colors',
+		kind: 'checkbox',
+	},
+	wooCommerceButtonColor: { tab: 'payments', selector: '#woocommerce-button-background-color', kind: 'text' },
+	wooCommerceButtonTextColor: { tab: 'payments', selector: '#woocommerce-button-text-color', kind: 'text' },
 	/* The legacy custom payment is a single payment held in the settings
 	   themselves, unlike the list the custom payment builder keeps. */
 	customPaymentEnabled: { tab: 'payments', selector: '#custom-payment', kind: 'checkbox' },
@@ -862,6 +872,12 @@ class SettingsPage {
 		await this.homePage.goto();
 
 		return this.homePage.openRegistration(code);
+	}
+
+	async deleteRegistration(code) {
+		await this.homePage.goto();
+		await this.homePage.openMoreModal(code);
+		await this.homePage.deleteRegistration(code);
 	}
 
 	/**

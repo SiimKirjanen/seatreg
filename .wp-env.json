@@ -4,7 +4,8 @@
 	"plugins": ["."],
 	"mappings": {
 		"wp-content/mu-plugins/seatreg-e2e-mail-log.php": "./tests/e2e/mu-plugins/mail-log.php",
-		"wp-content/mu-plugins/seatreg-e2e-fixtures.php": "./tests/e2e/mu-plugins/fixtures.php"
+		"wp-content/mu-plugins/seatreg-e2e-fixtures.php": "./tests/e2e/mu-plugins/fixtures.php",
+		"wp-content/mu-plugins/seatreg-e2e-woocommerce-gateway.php": "./tests/e2e/mu-plugins/woocommerce-gateway.php"
 	},
 	"port": 8889,
 	"testsEnvironment": false,
@@ -12,6 +13,7 @@
 		"WP_DEBUG": true,
 		"WP_DEBUG_LOG": true,
 		"WP_DEBUG_DISPLAY": false,
-		"SCRIPT_DEBUG": true
+		"SCRIPT_DEBUG": true,
+		"WP_MEMORY_LIMIT": "256M"
 	}
 }

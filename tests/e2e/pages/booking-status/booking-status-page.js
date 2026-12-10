@@ -80,6 +80,27 @@ class BookingStatusPage {
 		return this.page.locator('#custom-payment-descriptions div').filter({ hasText: description });
 	}
 
+	get wooCommerceButton() {
+		return this.paymentForm('woocommerce-order').locator('button[type="submit"]');
+	}
+
+	/**
+	 * Follow the WooCommerce button, which the plugin opens in a tab of its own.
+	 *
+	 * @return {Promise<import('@playwright/test').Page>} The WooCommerce page
+	 */
+	async openWooCommerceCheckout() {
+		const opened = this.page.context().waitForEvent('page');
+
+		await this.wooCommerceButton.click();
+
+		const checkout = await opened;
+
+		await checkout.waitForLoadState('domcontentloaded');
+
+		return checkout;
+	}
+
 	get resendReceiptButton() {
 		return this.page.locator('#send-receipt');
 	}

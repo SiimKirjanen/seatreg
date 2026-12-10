@@ -35,6 +35,18 @@ administrator — comes from `tests/e2e/mu-plugins/fixtures.php` (mapped in the 
 through `tests/e2e/utils/fixtures.js`. Nothing it makes is cleaned up either, so name it
 uniquely.
 
+WooCommerce is not in `.wp-env.json`: it makes `admin-ajax.php` several times slower, which is
+enough to time out specs that have nothing to do with it. A test that needs it carries
+`{ tag: '@woocommerce' }` and skips itself when `wooCommerceStore()` says it is not there. CI
+runs those tests in a job of their own, `npm run wp-env:woocommerce` then
+`npm run test:e2e:woocommerce:ci`, once with WooCommerce's order tables and once with orders kept
+as posts, and leaves them out of the other shards. The two storages answer some order queries
+differently (a `meta_query` is ignored with posts), so a test passing on one proves nothing about
+the other. `tests/e2e/woocommerce/setup.php` turns on the
+offline payment methods (bank transfer, cheque, cash on delivery), and
+`tests/e2e/mu-plugins/woocommerce-gateway.php` adds "Instant test payment", which is paid the
+moment it is chosen, standing in for PayPal or Stripe.
+
 A setting that belongs to the site rather than to a registration — the Companion app switch is
 the only one so far — is raced by the four workers. Cover it in a `test.describe.serial` block
 that puts the option back when it is done, as `pages/companion/companion.spec.js` does.

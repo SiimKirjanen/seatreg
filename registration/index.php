@@ -14,7 +14,7 @@
 
 	$data = seatreg_get_options_reg($_GET['c']);
 
-	if(!$data) {
+	if(!$data || (int)$data->is_deleted !== 0) {
 		wp_die(esc_html__('Registration not found', 'seatreg'));
 	}
 

@@ -35,15 +35,14 @@ test.describe('Booking status page', () => {
 	let settings;
 	let bookingStatus;
 	let code;
+	let registrationName;
 
 	test.beforeEach(async ({ page }) => {
 		settings = new SettingsPage(page);
 		bookingStatus = new BookingStatusPage(page);
 
-		code = await settings.openForNewRegistrationWithSeats(
-			uniqueRegistrationName('Booking status'),
-			SEAT_COUNT
-		);
+		registrationName = uniqueRegistrationName('Booking status');
+		code = await settings.openForNewRegistrationWithSeats(registrationName, SEAT_COUNT);
 	});
 
 	test('shows the booking it was made for', async () => {
@@ -171,5 +170,18 @@ test.describe('Booking status page', () => {
 		await bookingStatus.goto(code, booking.id);
 
 		await expect(bookingStatus.pdfLink).toHaveCount(0);
+	});
+
+	test('shows nothing of the booking once its registration is deleted', async () => {
+		await settings.allowBookings();
+
+		const booking = await settings.makeBooking(code);
+
+		await settings.deleteRegistration(code);
+		await bookingStatus.goto(code, booking.id);
+
+		await expect(bookingStatus.content).toContainText('Registration does not exist');
+		await expect(bookingStatus.content).not.toContainText(booking.id);
+		await expect(bookingStatus.registrationName).not.toHaveText(registrationName);
 	});
 });

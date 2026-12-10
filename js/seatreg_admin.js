@@ -246,6 +246,8 @@
 					paypal_rest_payments: data._response.data.registration[0].paypal_rest_payments,
 					stripe_payments: data._response.data.registration[0].stripe_payments,
 					custom_payment: data._response.data.registration[0].custom_payment,
+					custom_payments: data._response.data.registration[0].custom_payments,
+					woocommerce_payments: data._response.data.registration[0].woocommerce_payments,
 					using_seats: data._response.data.registration[0].using_seats
 				};
 				window.seatreg.roomNouns = data._response.data.roomNouns;
@@ -2679,6 +2681,21 @@ $('#seatreg-settings-submit').on('click', function(e) {
 		}
 	}
 
+	if($('#woocommerce-payments').is(":checked")) {
+		if(currencyCode === "") {
+			e.preventDefault();
+			alertify.error(translator.translate('pleaseEnterPayPalCurrencyCode'));
+
+			return true;
+		}
+		if(!validateCurrencyCode(currencyCode)) {
+			e.preventDefault();
+			alertify.error(translator.translate('currencyCodeNotCorrect'));
+
+			return true;
+		}
+	}
+
 	if($('#approved-booking-email-template').val()) {
 		if($('#approved-booking-email-template').val().indexOf('[status-link]') === -1) {
 			e.preventDefault();
@@ -3156,6 +3173,10 @@ $('#seatreg-settings-form').on('click', '#email-logo-remove', function(e) {
 $('#seatreg-settings-form').on('change', '#customize-page-colors', function() {
 	var enabled = $(this).is(':checked');
 	$('#page-background-color, #page-heading-color, #page-text-color').prop('disabled', !enabled);
+});
+
+$('#seatreg-settings-form').on('change', '#customize-woocommerce-button-colors', function() {
+	$('#woocommerce-button-background-color, #woocommerce-button-text-color').prop('disabled', !$(this).is(':checked'));
 });
 
 var seatregPageLogoFrame = null;

@@ -14,9 +14,9 @@ class SeatregPaymentService {
         global $seatreg_db_table_names;
         global $wpdb;
     
-        $alreadyInserted = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
-    
-        if( !$alreadyInserted ) {
+        $payment = SeatregPaymentRepository::getPaymentByBookingId($bookingId);
+
+        if( !$payment ) {
             $wpdb->insert(
                 $seatreg_db_table_names->table_seatreg_payments,
                 array(
@@ -25,6 +25,9 @@ class SeatregPaymentService {
                 ),
                 '%s'
             );
+            self::insertPaymentLog($bookingId, 'Return to merchant link', 'ok');
+        }else if( $payment->payment_status === SEATREG_PAYMENT_CANCELLED ) {
+            self::insertOrUpdatePayment($bookingId, SEATREG_PAYMENT_PROCESSING);
             self::insertPaymentLog($bookingId, 'Return to merchant link', 'ok');
         }
     }
@@ -170,6 +173,23 @@ class SeatregPaymentService {
                 <input type="hidden" name="seatreg" value="stripe-checkout-session" />
                 <input type="hidden" name="booking-id" value="<?php echo esc_attr($bookingId); ?>" />
                 <input type="image" src="<?php echo esc_url(plugins_url('../img/stripe.png', dirname(__FILE__) )); ?>" border="0" name="submit" alt="Stripe" style="margin-top: -4px" />
+            </form>
+        <?php
+    }
+
+    /**
+     *
+     * Generate WooCommerce HTML checkout Form
+     *
+    */
+    public static function generateWooCommerceCheckoutForm($bookingId, $buttonText) {
+        ?>
+            <form action="<?php echo esc_url( get_site_url() ); ?>" target="_blank">
+                <input type="hidden" name="seatreg" value="woocommerce-order" />
+                <input type="hidden" name="booking-id" value="<?php echo esc_attr($bookingId); ?>" />
+                <button type="submit" class="woocommerce-payment-button">
+                    <?php echo esc_html($buttonText); ?>
+                </button>
             </form>
         <?php
     }

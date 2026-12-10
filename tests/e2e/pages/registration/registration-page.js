@@ -288,6 +288,11 @@ class RegistrationPage {
 			.locator('.field-error');
 	}
 
+	/** WordPress's own error page, which replaces the registration when it cannot be shown at all. */
+	get pageError() {
+		return this.page.locator('.wp-die-message');
+	}
+
 	/** Where a booking the server turned down on its own rules says why. */
 	get bookingRefusal() {
 		return this.page.locator('#request-error');

@@ -70,6 +70,15 @@ npm run test:e2e:debug            # Playwright debugger
 npm run test:e2e:codegen          # Playwright recorder against the wp-env site
 ```
 
+The WooCommerce tests are tagged `@woocommerce` and skip themselves without WooCommerce, which is left out of wp-env because it slows every other test down.
+
+```bash
+npm run wp-env:woocommerce        # installs WooCommerce in wp-env and sets the store up for the tests
+npm run test:e2e:woocommerce      # starts wp-env, sets up WooCommerce and runs only the @woocommerce tests
+npm run test:e2e:woocommerce:ci   # runs only the @woocommerce tests, WooCommerce already set up
+npm run wp-env:cli -- wp plugin deactivate woocommerce   # before running the other tests again
+```
+
 ### API tests (Postman / Newman)
 The public REST API is tested with the Postman collection `tests/api/seatreg.postman_collection.json` against the wp-env site. `tests/api/seed.php` puts the data the collection asks about into the site.
 

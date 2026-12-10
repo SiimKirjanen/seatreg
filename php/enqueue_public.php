@@ -83,7 +83,7 @@ function seatreg_public_scripts_and_styles() {
 		wp_enqueue_script('jquery-powertip', SEATREG_PLUGIN_FOLDER_URL . 'js/jquery.powertip.js' , array(), '1.2.0', true);
 		wp_enqueue_script('pg-calendar', SEATREG_PLUGIN_FOLDER_URL . 'js/pg-calendar/dist/js/pignose.calendar.full.min.js' , array('jquery'), '1.4.31', false);
 		wp_enqueue_script('seatreg-utils', SEATREG_PLUGIN_FOLDER_URL . 'js/utils.js' , array(), '1.5.0', true);
-		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.44.0', true);
+		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.45.1', true);
 		wp_enqueue_script('alertify', SEATREG_PLUGIN_FOLDER_URL . 'js/alertify.js', array('jquery'), '1.0.0', true);
 
 		$data = seatreg_get_options_reg($_GET['c']);
@@ -125,6 +125,7 @@ function seatreg_public_scripts_and_styles() {
 			$inlineScript .= 'var payPalRestEnabled = "'. esc_js($data->paypal_rest_payments) . '";';
 			$inlineScript .= 'var stripeEnabled = "'. esc_js($data->stripe_payments) . '";';
 			$inlineScript .= 'var customPaymentEnabled = "'. esc_js($data->custom_payment || SeatregPaymentRepository::hasCustomPayments($data)) . '";';
+			$inlineScript .= 'var wooCommerceEnabled = "'. esc_js(SeatregWooCommerceService::isUsable($data) ? '1' : '0') . '";';
 			$inlineScript .= 'var payPalCurrencyCode = "'. esc_js($data->paypal_currency_code) . '";';
 			$inlineScript .= 'var receiptEnabled = "'. esc_js( $data->send_approved_booking_email) . '";';
 			//Where seatregRoomNouns() and seatregSeatNouns() look first, so the accessors read the same on both sides
@@ -228,7 +229,7 @@ function seatreg_public_scripts_and_styles() {
 }
 
 function seatreg_enqueue_public_page_styles($options) {
-	wp_enqueue_style('seatreg-public-page', SEATREG_PLUGIN_FOLDER_URL . 'css/seatreg_pages.min.css', array(), '1.0.0', 'all');
+	wp_enqueue_style('seatreg-public-page', SEATREG_PLUGIN_FOLDER_URL . 'css/seatreg_pages.min.css', array(), '1.1.2', 'all');
 	wp_add_inline_style('seatreg-public-page', SeatregPublicPageService::getColorStyles($options));
 }
 

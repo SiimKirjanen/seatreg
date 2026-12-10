@@ -55,6 +55,15 @@ async function createUser(page, { role, prefix = 'seatreg-e2e' }) {
 }
 
 /**
+ * What the site's WooCommerce store is, for a spec that only means anything with one.
+ *
+ * @return {Promise<{active: boolean, currency: string|null}>}
+ */
+function wooCommerceStore(page) {
+	return askFixture(page, 'woocommerce_store', {});
+}
+
+/**
  * Answer the seatreg_room_nouns filter with these words for this registration, the
  * way a translation plugin would. Only the named registration is affected.
  */
@@ -98,6 +107,7 @@ function runPendingBookingExpiration(page) {
 module.exports = {
 	createPost,
 	createUser,
+	wooCommerceStore,
 	setRoomNouns,
 	setSeatNouns,
 	setCustomFieldTranslation,

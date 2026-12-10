@@ -21,10 +21,11 @@
 	}
 
 	$paymentStatus = $bookingData->payment_status;
-	$paymentInProgress = $paymentStatus === null || $paymentStatus === SEATREG_PAYMENT_PROCESSING;
+	$canStartPayment = $paymentStatus === null || $paymentStatus === SEATREG_PAYMENT_CANCELLED;
+	$paymentInProgress = $canStartPayment || $paymentStatus === SEATREG_PAYMENT_PROCESSING;
 
 	//A processing payment keeps the booking from expiring, so only one the provider confirmed is recorded. PayPal records it when capturing
-	if( $paymentStatus === null && !empty($_GET['session_id']) && SeatregPaymentService::isStripeCheckoutCompleted($bookingData, $bookingId, sanitize_text_field($_GET['session_id'])) ) {
+	if( $canStartPayment && !empty($_GET['session_id']) && SeatregPaymentService::isStripeCheckoutCompleted($bookingData, $bookingId, sanitize_text_field($_GET['session_id'])) ) {
 		SeatregPaymentService::insertProcessingPayment($bookingId);
 	}
 ?>
@@ -55,7 +56,7 @@
 		}
 
 		if( $bookingData->payment_return_page_text ) {
-			echo '<div style="margin-top: 12px;">', wp_kses_post($bookingData->payment_return_page_text), '</div>';
+			echo '<div style="margin-top: 12px;">', wp_kses_post(wp_unslash($bookingData->payment_return_page_text)), '</div>';
 		}
 
 		SeatregPublicPageService::renderPageEnd();

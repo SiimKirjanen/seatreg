@@ -79,7 +79,7 @@ class SeatregPaymentRepository {
      *
      */
     public static function hasPaymentEnabled($bookingData) {
-        return $bookingData->paypal_payments === '1' || $bookingData->paypal_rest_payments === '1' || $bookingData->stripe_payments === '1' || $bookingData->custom_payment === '1' || self::hasCustomPayments($bookingData);
+        return $bookingData->paypal_payments === '1' || $bookingData->paypal_rest_payments === '1' || $bookingData->stripe_payments === '1' || $bookingData->custom_payment === '1' || SeatregWooCommerceService::isUsable($bookingData) || self::hasCustomPayments($bookingData);
     }
 
     /**
@@ -109,6 +109,18 @@ class SeatregPaymentRepository {
                 return (object)[
                     'status' => SEATREG_PAYMENT_PROCESSING,
                     'text' => __('Processing', 'seatreg')
+                ];
+                break;
+            case SEATREG_PAYMENT_AWAITING:
+                return (object)[
+                    'status' => SEATREG_PAYMENT_AWAITING,
+                    'text' => __('Awaiting payment', 'seatreg')
+                ];
+                break;
+            case SEATREG_PAYMENT_CANCELLED:
+                return (object)[
+                    'status' => SEATREG_PAYMENT_CANCELLED,
+                    'text' => __('Cancelled', 'seatreg')
                 ];
                 break;
             case SEATREG_PAYMENT_COMPLETED:

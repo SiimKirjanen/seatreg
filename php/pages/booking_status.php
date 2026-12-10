@@ -17,6 +17,10 @@
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 	$customPayments = ($bookingData && $bookingData->custom_payments) ? json_decode( $bookingData->custom_payments ) : [];
 	$pageOptions = $bookingData ? $bookingData : SeatregRegistrationRepository::getRegistrationWithOptionsByCode($registrationId);
+
+	if( $pageOptions && (int)$pageOptions->is_deleted !== 0 ) {
+		$pageOptions = null;
+	}
 	$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($registrationId);
 	$appliedCoupon = SeatregCouponRepository::getBookingAppliedCoupon($bookingId);
 ?>
@@ -66,7 +70,7 @@
 					echo ' <button id="send-receipt" data-booking-id="'. esc_html($bookingId) .'">'. esc_html__('Send again', 'seatreg') .'</button><br>';
 				}
 
-				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && ($bookingData->payment_status === null || $bookingData->payment_status === SEATREG_PAYMENT_NONE) ) {
+				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && in_array($bookingData->payment_status, array(null, SEATREG_PAYMENT_NONE, SEATREG_PAYMENT_CANCELLED), true) ) {
 					$bookingTotalCost = SeatregBookingService::getBookingTotalCost($bookingId, $bookingData->registration_layout);
 					if ( $couponsEnabled && $appliedCoupon ) {
 						$bookingTotalCost = SeatregBookingService::applyCouponDiscountToTotalCost($bookingTotalCost, $appliedCoupon);
@@ -76,7 +80,15 @@
 
 					if( $bookingHasCost ) {
 						?>
-							<p class="payment-instructions"><?php esc_html_e('Pay for your booking using the following methods', 'seatreg'); ?></p>
+							<p class="payment-instructions">
+								<?php
+									if( $bookingData->payment_status === SEATREG_PAYMENT_CANCELLED ) {
+										esc_html_e('Your previous payment was cancelled. You can pay for your booking again using the following methods', 'seatreg');
+									}else {
+										esc_html_e('Pay for your booking using the following methods', 'seatreg');
+									}
+								?>
+							</p>
 							<div class="payment-forms">
 						<?php
 					}
@@ -105,6 +117,10 @@
 
 					if( $bookingData->stripe_payments === '1' && $bookingHasCost ) {
 						echo SeatregPaymentService::generateStripeCheckoutForm($bookingId);
+					}
+
+					if( SeatregWooCommerceService::isUsable($bookingData) && $bookingHasCost ) {
+						echo SeatregPaymentService::generateWooCommerceCheckoutForm($bookingId, SeatregWooCommerceService::getButtonText($bookingData));
 					}
 
 					if( $bookingData->custom_payment === '1' && $bookingHasCost ) {
@@ -138,14 +154,18 @@
 
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_PROCESSING) {
 					esc_html_e('Your payment is being processed', 'seatreg');
+				}else if($bookingData->payment_status === SEATREG_PAYMENT_AWAITING) {
+					esc_html_e('Waiting for your payment. See your order confirmation email for how to pay.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_COMPLETED) {
 					esc_html_e('Your payment is completed', 'seatreg');
-				}else if($bookingData->payment_status === SEATREG_PAYMENT_VALIDATION_FAILED){
+				}else if($bookingData->payment_status === SEATREG_PAYMENT_DEPOSIT_PAYED) {
+					esc_html_e('Your deposit has been paid', 'seatreg');
+				}else if( in_array($bookingData->payment_status, array(SEATREG_PAYMENT_VALIDATION_FAILED, SEATREG_PAYMENT_ERROR), true) ) {
 					esc_html_e('There seems to be a problem with your payment. Please notify site administrator.', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_REFUNDED) {
-					esc_html_e('You payment has been refunded', 'seatreg');
+					esc_html_e('Your payment has been refunded', 'seatreg');
 				}else if($bookingData->payment_status === SEATREG_PAYMENT_REVERSED) {
-					esc_html_e('You payment has been reversed', 'seatreg');
+					esc_html_e('Your payment has been reversed', 'seatreg');
 				}
 			?>
 			<?php endif; ?>

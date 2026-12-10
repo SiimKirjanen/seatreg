@@ -26,12 +26,12 @@ class SeatregConfirmBooking extends SeatregBooking {
 	protected function init() {
 		//find out if confirmation code is in db and return all bookings with that code
 		$rows = SeatregBookingRepository::getBookingByConfCode($this->_confirmationCode);
+		$registration = $rows ? SeatregRegistrationRepository::getRegistrationByCode($rows[0]->registration_code) : null;
 
-		if( !$rows ) {
+		if( !$registration || (int)$registration->is_deleted !== 0 ) {
 			$this->reply = esc_html__('This booking is already confirmed/expired/deleted', 'seatreg');
 			$this->_valid = false;
 		}else {
-			$registration = SeatregRegistrationRepository::getRegistrationByCode($rows[0]->registration_code);
 			$roomData = SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout);
 			$this->_bookings = $rows; 
 			foreach ($this->_bookings as $booking) {
