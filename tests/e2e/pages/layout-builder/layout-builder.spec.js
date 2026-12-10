@@ -22,7 +22,7 @@ test.describe('Layout builder', () => {
 
 		await builder.closeButton.click();
 		await expect(builder.confirmMessage).toHaveText(
-			'Unsaved changes. You sure you want to leave?'
+			'Unsaved changes. Are you sure you want to leave?'
 		);
 		await builder.confirmCancelButton.click();
 		await expect(builder.registrationName).toHaveText(name);
@@ -137,7 +137,7 @@ test.describe('Layout builder start choices', () => {
 		/* Nothing is written until Save, so closing has to warn about it. */
 		await builder.closeButton.click();
 		await expect(builder.confirmMessage).toHaveText(
-			'Unsaved changes. You sure you want to leave?'
+			'Unsaved changes. Are you sure you want to leave?'
 		);
 		await builder.confirmCancelButton.click();
 

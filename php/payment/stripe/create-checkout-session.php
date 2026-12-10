@@ -18,7 +18,7 @@ if( $bookingData->stripe_payments !== '1' ) {
 $stripeApiKey = SeatregEncryptionService::decryptValue($bookingData->stripe_api_key);
 
 if( $stripeApiKey === null ) {
-    SeatregPaymentLogService::log($bookingId, esc_html__('The saved Stripe API key can not be read. The WordPress security keys have most likely been changed. Please enter the API key again in the settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
+    SeatregPaymentLogService::log($bookingId, esc_html__('The saved Stripe API key cannot be read. The WordPress security keys have most likely been changed. Please enter the API key again in the settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
 
     wp_die( esc_html__('Could not start the Stripe payment. Please try again later.', 'seatreg') );
 }

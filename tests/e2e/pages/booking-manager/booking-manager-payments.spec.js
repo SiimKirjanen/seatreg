@@ -17,7 +17,7 @@ const MANUAL_LOG = { type: 'error', message: 'Bank transfer never arrived' };
    any way but PayPal or Stripe.
 
    The block only exists once the registration has a way to be paid, so every test
-   here starts from a paid one. Deposit Payed is deliberately never picked: the
+   here starts from a paid one. Deposit paid is deliberately never picked: the
    status saves, but the screen has no wording for it and reads it back as None. */
 
 test.describe('Booking manager payments', () => {

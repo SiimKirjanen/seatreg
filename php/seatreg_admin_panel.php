@@ -182,7 +182,7 @@ function seatreg_create_tools() {
 					<?php esc_html_e('QR Code testing','seatreg'); ?>
 				</h4>
 				<p>
-					<?php esc_html_e('QR codes can be sent with booking receipt email. You should see test QR code below. If not then you should see error message that can help with debugging.', 'seatreg'); ?>
+					<?php esc_html_e('QR codes can be sent with the booking receipt email. You should see a test QR code below. If not, you should see an error message that can help with debugging.', 'seatreg'); ?>
 				</p>
 
 				<?php if( extension_loaded('gd') ) : ?>

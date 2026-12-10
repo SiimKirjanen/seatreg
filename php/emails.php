@@ -24,7 +24,7 @@ function seatreg_send_booking_notification_email($registrationCode, $bookingId, 
     }
    
     /* translators: %s: Registration name */
-    $message = esc_html__("Hello", 'seatreg') . "<br>" . sprintf(esc_html__("This is a notification email telling you that %s has a new booking", "seatreg"), $registrationName ) . "<br><br>" . esc_html__("You can disable booking notification in options if you don't want to receive them.", "seatreg") . "<br><br>";
+    $message = esc_html__("Hello", 'seatreg') . "<br>" . sprintf(esc_html__("This is a notification email telling you that %s has a new booking", "seatreg"), $registrationName ) . "<br><br>" . esc_html__("You can disable booking notifications in the settings if you don't want to receive them.", "seatreg") . "<br><br>";
     $message .= SeatregBookingService::generateEmailBookingTable($registrationCustomFields, $bookings, $registration);
 
     /* translators: %s: Registration name */
@@ -178,7 +178,7 @@ function seatreg_sent_email_verification_email($confCode, $bookerEmail, $registr
         $message =  '<p>' . sprintf( esc_html__('Thank you for booking at %s', 'seatreg'), esc_html( wp_unslash($registrationName) ) ) . '</p>' .
         '<p>' . esc_html__('Click on the link below to complete email verification', 'seatreg') . '</p>
         <a href="' .  esc_url($confirmationURL) .'" >'. esc_html($confirmationURL) .'</a><br/>
-        ('. esc_html__('If you can\'t click then copy and paste it into your web browser', 'seatreg') . ')<br/><br/>';
+        ('. esc_html__('If you can\'t click it, copy and paste it into your web browser', 'seatreg') . ')<br/><br/>';
     }
 
     $message = SeatregEmailTemplateService::renderEmail($message, array(
@@ -207,7 +207,7 @@ function seatreg_send_pending_booking_email($registrationName, $bookerEmail, $bo
         $message = SeatregTemplateService::pendingBookingTemplateProcessing($template, $bookingCheckURL);
     }else {
         $message =  '<p>' . esc_html__('Your booking is now in pending state. Registration admin needs to approve it', 'seatreg') . '</p>' .
-        '<p>' . esc_html__('You can look your booking at the following link', 'seatreg') . '</p>' .
+        '<p>' . esc_html__('You can view your booking at the following link', 'seatreg') . '</p>' .
         '<a href="' .  esc_url($bookingCheckURL) .'" >'. esc_html($bookingCheckURL) . '</a>';
     }
 

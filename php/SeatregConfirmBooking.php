@@ -77,13 +77,13 @@ class SeatregConfirmBooking extends SeatregBooking {
 			if ($this->_sendNewPendingBookingNotificationBookerEmail) {
 				seatreg_send_pending_booking_email($this->_registrationName, $this->_bookerEmail, $bookingCheckURL, $this->_pendingBookingTemplate, $this->_emailFromAddress, $this->_pendingBookingSubject, array('bg' => $this->_emailBackgroundColor, 'text' => $this->_emailTextColor, 'heading' => $this->_emailHeadingColor, 'logo' => $this->_emailLogo, 'logoPosition' => $this->_emailLogoPosition));
 			}
-			esc_html_e('You booking is now in pending state. Registration owner must approve it', 'seatreg');
+			esc_html_e('Your booking is now in pending state. Registration owner must approve it', 'seatreg');
 			echo '.<br><br>';
 		}else {
 			seatreg_add_activity_log('booking', $this->_bookingId, 'Booking set to approved state by the system (Booking confirm link)', false);
 			SeatregActionsService::triggerBookingApprovedAction($this->_bookingId);
 			seatreg_send_approved_booking_email($this->_bookingId, $this->_registrationCode, $this->_approvedBookingTemplate);
-			esc_html_e('You booking is now confirmed', 'seatreg');
+			esc_html_e('Your booking is now confirmed', 'seatreg');
 			echo '<br><br>';
 		}
 

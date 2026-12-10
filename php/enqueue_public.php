@@ -4,7 +4,7 @@ if(!defined('ABSPATH')) exit;
 require_once(SEATREG_PLUGIN_FOLDER_DIR . 'registration/php/reg_functions.php');
 require_once(SEATREG_PLUGIN_FOLDER_DIR . 'php/seatreg_strings.php');
 
-//only allow spesific styles to load on pages
+//only allow specific styles to load on pages
 add_action('wp_print_styles', 'seatreg_remove_all_styles', 100);
 function seatreg_remove_all_styles() {
 	if( seatreg_is_registration_view_page() ) {
@@ -34,7 +34,7 @@ function seatreg_remove_all_styles() {
 	}
 }
 
-//only allow spesific scripts to load on registration view page
+//only allow specific scripts to load on registration view page
 add_action('wp_print_scripts', 'seatreg_remove_all_scripts', 100);
 function seatreg_remove_all_scripts() {
 	if( seatreg_is_registration_view_page() ) {
@@ -83,7 +83,7 @@ function seatreg_public_scripts_and_styles() {
 		wp_enqueue_script('jquery-powertip', SEATREG_PLUGIN_FOLDER_URL . 'js/jquery.powertip.js' , array(), '1.2.0', true);
 		wp_enqueue_script('pg-calendar', SEATREG_PLUGIN_FOLDER_URL . 'js/pg-calendar/dist/js/pignose.calendar.full.min.js' , array('jquery'), '1.4.31', false);
 		wp_enqueue_script('seatreg-utils', SEATREG_PLUGIN_FOLDER_URL . 'js/utils.js' , array(), '1.5.0', true);
-		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.45.1', true);
+		wp_enqueue_script('seatreg-registration', SEATREG_PLUGIN_FOLDER_URL . 'registration/js/registration.js' , array('jquery', 'date-format', 'iscroll-zoom', 'jquery-powertip', 'seatreg-utils'), '1.45.2', true);
 		wp_enqueue_script('alertify', SEATREG_PLUGIN_FOLDER_URL . 'js/alertify.js', array('jquery'), '1.0.0', true);
 
 		$data = seatreg_get_options_reg($_GET['c']);
@@ -104,7 +104,7 @@ function seatreg_public_scripts_and_styles() {
 
 		$inlineScript = 'function showErrorView(title) {';
 			$inlineScript .= "jQuery('body').addClass('error-view').html('";
-				$inlineScript .= '<div>An error occured</div><img src="' . SEATREG_PLUGIN_FOLDER_URL . 'img/monkey.png" alt="monkey" /><div></div>';
+				$inlineScript .= '<div>An error occurred</div><img src="' . SEATREG_PLUGIN_FOLDER_URL . 'img/monkey.png" alt="monkey" /><div></div>';
 			$inlineScript .= "');";
 		$inlineScript .= '}';
 		

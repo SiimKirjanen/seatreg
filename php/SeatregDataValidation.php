@@ -491,7 +491,7 @@ class SeatregDataValidation {
 
 
         }catch(Exception $error) {
-            $validationStatus->setInvalid('Unexpected error occured while validating custom payments');
+            $validationStatus->setInvalid('Unexpected error occurred while validating custom payments');
         }
 
         return $validationStatus;
@@ -539,7 +539,7 @@ class SeatregDataValidation {
             }
 
         } catch (Exception $error) {
-            $validationStatus->setInvalid('Unexpected error occured');
+            $validationStatus->setInvalid('Unexpected error occurred');
         }
         
         return $validationStatus;
@@ -591,7 +591,7 @@ class SeatregDataValidation {
             }            
 
         } catch (Exception $error) {
-            $validationStatus->setInvalid('Unexpected error occured');
+            $validationStatus->setInvalid('Unexpected error occurred');
         }
         
         return $validationStatus;
@@ -614,7 +614,7 @@ class SeatregDataValidation {
             }
 
         }catch(Exception $error) {
-            $validationStatus->setInvalid('Unexpected error occured');
+            $validationStatus->setInvalid('Unexpected error occurred');
         }
 
         return $validationStatus;
@@ -660,7 +660,7 @@ class SeatregDataValidation {
             }
 
         } catch(Exception $error) {
-            $validationStatus->setInvalid('Unexpected error occured');
+            $validationStatus->setInvalid('Unexpected error occurred');
         }
 
         return $validationStatus;
