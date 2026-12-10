@@ -122,36 +122,32 @@ function seatreg_is_payment_return_page() {
 /*
  * When testing payments locally, SEATREG_PAYMENT_CALLBACK_URL points to a tunnel (ngrok) so that the payment
  * provider can reach this site. The provider then sends the booker back to that tunnel address, but WordPress
- * builds stylesheet, logo and upload URLs from the site URL, so the browser blocks them as cross origin and the
- * page shows up unstyled. Sending the booker to the same page on the site URL puts everything back on one origin.
+ * builds stylesheet, logo and upload URLs from the site URL, so the browser blocks them and the page shows up
+ * unstyled. Pointing the page's site URLs at the tunnel puts everything on one origin. A redirect to the site URL
+ * would not do: ngrok started with --host-header rewrites the Location back to the tunnel, which loops.
  *
- * On a live site SEATREG_PAYMENT_CALLBACK_URL is the site URL, so this never redirects.
+ * On a live site SEATREG_PAYMENT_CALLBACK_URL is the site URL, so this changes nothing.
  */
-function seatreg_redirect_from_payment_tunnel() {
-	if( SEATREG_PAYMENT_CALLBACK_URL === get_site_url() ) {
+function seatreg_use_payment_tunnel_urls() {
+	$siteUrl = get_site_url();
+
+	if( SEATREG_PAYMENT_CALLBACK_URL === $siteUrl ) {
 		return;
 	}
 
 	$requestHost = !empty($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : ( $_SERVER['HTTP_HOST'] ?? '' );
-	$siteHost = wp_parse_url(get_site_url(), PHP_URL_HOST);
 
-	//Already on the site URL. Comparing the hosts also makes a redirect loop impossible
-	if( !$requestHost || !$siteHost || $requestHost === $siteHost ) {
+	if( $requestHost !== wp_parse_url(SEATREG_PAYMENT_CALLBACK_URL, PHP_URL_HOST) ) {
 		return;
 	}
 
-	//Rebuilt from the known parameters instead of forwarding the query string as it came in
-	$queryArgs = array();
-
-	foreach( array('seatreg', 'id', 'registration', 'session_id') as $param ) {
-		if( !empty($_GET[$param]) ) {
-			$queryArgs[$param] = sanitize_text_field($_GET[$param]);
-		}
-	}
-
-	wp_redirect( add_query_arg($queryArgs, get_site_url() . '/') );
-
-	exit();
+	ob_start(function($html) use ($siteUrl) {
+		return str_replace(
+			array($siteUrl, str_replace('/', '\/', $siteUrl)),
+			array(SEATREG_PAYMENT_CALLBACK_URL, str_replace('/', '\/', SEATREG_PAYMENT_CALLBACK_URL)),
+			$html
+		);
+	});
 }
 
 function seatreg_validate_bookings_file_input() {
