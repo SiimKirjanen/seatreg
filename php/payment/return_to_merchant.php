@@ -56,7 +56,7 @@
 		}
 
 		if( $bookingData->payment_return_page_text ) {
-			echo '<div style="margin-top: 12px;">', wp_kses_post($bookingData->payment_return_page_text), '</div>';
+			echo '<div style="margin-top: 12px;">', wp_kses_post(wp_unslash($bookingData->payment_return_page_text)), '</div>';
 		}
 
 		SeatregPublicPageService::renderPageEnd();

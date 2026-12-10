@@ -2550,7 +2550,7 @@ function seatreg_echo_booking($registrationCode, $bookingId) {
 		}else {
 			esc_html_e('Booking not found.', 'seatreg');
 			if( $options && $options->booking_not_found_text ) {
-				echo '<div style="margin-top: 12px;">', wp_kses_post($options->booking_not_found_text), '</div>';
+				echo '<div style="margin-top: 12px;">', wp_kses_post(wp_unslash($options->booking_not_found_text)), '</div>';
 			}
 
 			return false;
@@ -4053,13 +4053,13 @@ function seatreg_update() {
 	}
 
 	if( !empty($_POST['booking-not-found-text']) ) {
-	    $_POST['booking-not-found-text'] = wp_kses_post(wpautop($_POST['booking-not-found-text']));
+	    $_POST['booking-not-found-text'] = wp_kses_post(wpautop(wp_unslash($_POST['booking-not-found-text'])));
 	}else {
 		$_POST['booking-not-found-text'] = null;
 	}
 
 	if( !empty($_POST['payment-return-text']) ) {
-	    $_POST['payment-return-text'] = wp_kses_post(wpautop($_POST['payment-return-text']));
+	    $_POST['payment-return-text'] = wp_kses_post(wpautop(wp_unslash($_POST['payment-return-text'])));
 	}else {
 		$_POST['payment-return-text'] = null;
 	}
