@@ -54,6 +54,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 
 = 1.81.1 =
 * Fixed spelling and grammar mistakes in the plugin texts.
+* Added a translation template file.
 
 = 1.81.0 =
 * Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.

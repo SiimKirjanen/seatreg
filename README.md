@@ -93,6 +93,12 @@ To edit the tests, import the collection into Postman, run `npm run test:api:see
 ## Translations
 Translations are loaded from https://translate.wordpress.org/projects/wp-plugins/seatreg/
 
+`languages/seatreg.pot` lists every translatable string, so translation plugins like Loco Translate can offer the ones translate.wordpress.org has not translated yet. Regenerate it before each release, with wp-env running:
+
+```bash
+npm run make-pot
+```
+
 ## Capabilities
 Two capabilities control access to the admin area. Administrators have both out of the box.
 
