@@ -257,13 +257,13 @@
 				<div class="set-price-wrap">
 					<div><label for="price-for-all-selected"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
 						/* translators: %s: the word the admin uses for seats, plural */
-						__('Fill price to all selected %s', 'seatreg'),
+						__('Apply price to all selected %s', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill price to all selected %s', 'seat word is masculine', 'seatreg'),
+						_x('Apply price to all selected %s', 'seat word is masculine', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill price to all selected %s', 'seat word is feminine', 'seatreg'),
+						_x('Apply price to all selected %s', 'seat word is feminine', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill price to all selected %s', 'seat word is neuter', 'seatreg')
+						_x('Apply price to all selected %s', 'seat word is neuter', 'seatreg')
 					)); ?></label></div>
 					<input type="number" min="0" oninput="this.value = Math.abs(this.value)" id="price-for-all-selected" value="0" />
 					<button type="button" class="btn btn-success btn-sm" id="fill-price-for-all-selected"><?php esc_html_e('Fill prices', 'seatreg'); ?></button>
@@ -289,13 +289,13 @@
 				<div class="set-password-wrap">
 					<div><label for="password-for-all-selected"><?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
 						/* translators: %s: the word the admin uses for seats, plural */
-						__('Fill password to all selected %s', 'seatreg'),
+						__('Apply password to all selected %s', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill password to all selected %s', 'seat word is masculine', 'seatreg'),
+						_x('Apply password to all selected %s', 'seat word is masculine', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill password to all selected %s', 'seat word is feminine', 'seatreg'),
+						_x('Apply password to all selected %s', 'seat word is feminine', 'seatreg'),
 						/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-						_x('Fill password to all selected %s', 'seat word is neuter', 'seatreg')
+						_x('Apply password to all selected %s', 'seat word is neuter', 'seatreg')
 					)); ?></label></div>
 					<input type="text" id="password-for-all-selected" />
 					<button type="button" class="btn btn-success btn-sm" id="fill-password-for-all-selected"><?php esc_html_e('Fill password', 'seatreg'); ?></button>
@@ -655,14 +655,14 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-mouse"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('With select tool you can select individual objects in your registration map. This tool is also used to resize and change object location. To change object location you need to drag it with mouse cursor. Resizing is done by placing mouse cursor at border of a object and dragging it to desired width or height.', 'seatreg'); ?>
+							<?php esc_html_e('With the select tool you can select individual objects in your registration map. This tool is also used to resize objects and change their location. To move an object, drag it with the mouse cursor. To resize it, place the mouse cursor at the border of the object and drag it to the desired width or height.', 'seatreg'); ?>
 						</p>
 					</div>
 
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-lasso"></div>
 						<p class="help-dialog-text">	
-							<?php esc_html_e('Lasso tool is helpful if you wish to work with multiple objects at the same time (changing color, deleting, adding hover text and legends). Simple hold down left mouse button and move your cursor to select multiple objects.', 'seatreg');?>						
+							<?php esc_html_e('The lasso tool is helpful if you wish to work with multiple objects at the same time (changing color, deleting, adding hover text and legends). Simply hold down the left mouse button and move your cursor to select multiple objects.', 'seatreg');?>						
 						</p>
 					</div>
 
@@ -671,13 +671,13 @@
 						<p class="help-dialog-text">
 							<?php seatreg_noun_span('seat', 'plural,singular,plural', SeatregTerminologyService::variants(
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural */
-								__('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seatreg'),
+								__('With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes.', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is masculine', 'seatreg'),
+								_x('With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes.', 'seat word is masculine', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is feminine', 'seatreg'),
+								_x('With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes.', 'seat word is feminine', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes.', 'seat word is neuter', 'seatreg')
+								_x('With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes.', 'seat word is neuter', 'seatreg')
 							));?>
 						</p>
 					</div>
@@ -685,7 +685,7 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-add2"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Custom boxes are used to show special objects in your registration map (exit, trash can, stage and so on). Simply click on gray dotted box and new custom box will be created. You can create multiple boxes at once by dragging cursor over gray boarder boxes.', 'seatreg');?>
+							<?php esc_html_e('Custom boxes are used to show special objects in your registration map (exit, trash can, stage and so on). Simply click on a gray dotted box and a new custom box will be created. You can create multiple boxes at once by dragging the cursor over gray dotted boxes.', 'seatreg');?>
 						</p>
 					</div>
 
@@ -699,28 +699,28 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-eraser"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('With eraser tool you can remove objects. Simply click on object and it will be removed. You can remove multiple objects at once by holding down left mouse and moving cursor over them.', 'seatreg');?>
+							<?php esc_html_e('With the eraser tool you can remove objects. Simply click on an object and it will be removed. You can remove multiple objects at once by holding down the left mouse button and moving the cursor over them.', 'seatreg');?>
 						</p>
 					</div>
 					
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-del"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Once you have selected objects with either select or lasso tool you can delete them with clicking on garbage can button. ', 'seatreg');?>
+							<?php esc_html_e('Once you have selected objects with either the select or lasso tool, you can delete them by clicking the garbage can button.', 'seatreg');?>
 						</p>
 					</div>
 
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-legend "></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Legends are useful if you want to add labels to ojectss with special meaning. Example: Lets say you want to show where boys and where girls should sit. In legends dialog you can create, delete, change and apply legends to objects.', 'seatreg');?>
+							<?php esc_html_e('Legends are useful if you want to add labels to objects with special meaning. Example: Let\'s say you want to show where boys and where girls should sit. In the legends dialog you can create, delete, change and apply legends to objects.', 'seatreg');?>
 						</p>
 					</div>
 
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-hover"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('Hover text is shown when user clicks or moves mouse cursor over an object. Simply select objects and add text via hover text dialog.', 'seatreg');?>
+							<?php esc_html_e('Hover text is shown when the user clicks or moves the mouse cursor over an object. Simply select objects and add text via the hover text dialog.', 'seatreg');?>
 						</p>
 					</div>
 
@@ -755,7 +755,7 @@
 					<div class="help-dialog-row">
 						<div class="guide-item2 guide-item-grid"></div>
 						<p class="help-dialog-text">
-							<?php esc_html_e('In map builder you can see lot of gray dotted boxes. These boxes are used to creat objects. In grid settings you can change size, distance and count of those grid boxes. That way you can change how objects are created.', 'seatreg');?>
+							<?php esc_html_e('In the map builder you can see a lot of gray dotted boxes. These boxes are used to create objects. In the grid settings you can change the size, distance and count of those grid boxes. That way you can change how objects are created.', 'seatreg');?>
 						</p>
 					</div>
 
@@ -764,13 +764,13 @@
 						<p class="help-dialog-text">
 							<?php seatreg_noun_span('seat', 'plural', SeatregTerminologyService::variants(
 								/* translators: %s: the word the admin uses for seats, plural */
-								__('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seatreg'),
+								__('Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments.', 'seatreg'),
 								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is masculine', 'seatreg'),
+								_x('Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments.', 'seat word is masculine', 'seatreg'),
 								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is feminine', 'seatreg'),
+								_x('Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments.', 'seat word is feminine', 'seatreg'),
 								/* translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you add prices to %s. You also need to configure paypal in settings to enable payments.', 'seat word is neuter', 'seatreg')
+								_x('Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments.', 'seat word is neuter', 'seatreg')
 							));?>
 						</p>
 					</div>
@@ -780,13 +780,13 @@
 						<p class="help-dialog-text">
 							<?php seatreg_noun_span('seat', 'plural,singular', SeatregTerminologyService::variants(
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat */
-								__('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seatreg'),
+								__('Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made.', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is masculine', 'seatreg'),
+								_x('Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made.', 'seat word is masculine', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is feminine', 'seatreg'),
+								_x('Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made.', 'seat word is feminine', 'seatreg'),
 								/* translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-								_x('Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made.', 'seat word is neuter', 'seatreg')
+								_x('Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made.', 'seat word is neuter', 'seatreg')
 							));?>
 						</p>
 					</div>
@@ -832,7 +832,7 @@
 				<div class="modal-body">
 					<div>
 						<h5><?php esc_html_e('Deleting objects with pending or booked status is not enabled', 'seatreg');?></h5>
-						<p><?php esc_html_e('If you really want to delete it then you first need to relocate booking to other object with booking-manager.', 'seatreg'); ?></p>
+						<p><?php esc_html_e('If you really want to delete it, you first need to move the booking to another object with the booking manager.', 'seatreg'); ?></p>
 					</div>
 				</div>
 				<div class="modal-footer">

@@ -1552,8 +1552,8 @@
 				return;
 			}
 
-			if(this.activeBoxArray.length > 1){	//too many boxes slected. should not hapen
-				alert('This should not hapen. mouseaction 1 and many active');
+			if(this.activeBoxArray.length > 1){	//too many boxes slected. should not happen
+				alert('This should not happen. mouseaction 1 and many active');
 				return;
 			}
 
@@ -1592,7 +1592,7 @@
 		$('.room-image').remove();  //remove room image 
 		var regScope = this;	//registration scope
 
-		//creat fragment
+		//create fragment
 		var fragment = document.createDocumentFragment();
 		var roomSkeleton = this.rooms[this.currentRoom].skeleton;
 		var xPosition = roomSkeleton.marginX;
@@ -3243,7 +3243,7 @@
 							$('<div>').addClass('price-controls').append(
 								$('<i>').addClass('fa fa-plus add-price').attr({ 'aria-hidden': 'true', 'title': 'Add price' })
 							) :
-							$('<div>').addClass('alert alert-info').text('Occupied seat price cant be changed')
+							$('<div>').addClass('alert alert-info').text('Occupied seat price can\'t be changed')
 					)
 				);
 
@@ -3591,7 +3591,7 @@
 			//button animation
 			if($('html').hasClass('cssanimations')) {
 				toggleBtn.addClass('change-btn-to-green green-toggle').removeClass('change-btn-to-red red-toggle');
-				toggleBtn.text('Create new legen');
+				toggleBtn.text('Create new legend');
 			}else {
 				toggleBtn.addClass('green-toggle').removeClass('red-toggle').text(translator.translate('createLegend'));
 			}
@@ -3673,7 +3673,7 @@
 
 					if($('html').hasClass('cssanimations')) {
 						$('#toggle-lcreator').addClass('change-btn-to-green green-toggle').removeClass('change-btn-to-red red-toggle');
-						$('#toggle-lcreator').text('Create new legen');
+						$('#toggle-lcreator').text('Create new legend');
 					}else {
 						$('#toggle-lcreator').addClass('green-toggle').removeClass('red-toggle').text(translator.translate('createLegend'));
 					}

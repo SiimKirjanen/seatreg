@@ -441,7 +441,7 @@ function seatreg_generate_settings_form() {
 					<?php esc_html_e('Booking limit per WordPress user', 'seatreg'); ?>
 				</label>
 				<p class="help-block">
-					<?php esc_html_e('Limit how many times can one WordPress user make a booking. Leave empty for no limit', 'seatreg'); ?>.
+					<?php esc_html_e('Limit how many times one WordPress user can make a booking. Leave empty for no limit', 'seatreg'); ?>.
 				</p>
 				<input type="number" class="form-control" id="wp-user-booking-limit" name="wp-user-booking-limit" value="<?php echo esc_html($options[0]->wp_user_booking_limit); ?>">
 			</div>
@@ -451,7 +451,7 @@ function seatreg_generate_settings_form() {
 					<?php esc_html_e('Total number of seats WordPress user can book', 'seatreg'); ?>
 				</label>
 				<p class="help-block">
-					<?php esc_html_e('Set limit on how many seats can one WordPress user book across all their bookings. Leave empty for no limit', 'seatreg'); ?>.
+					<?php esc_html_e('Set a limit on how many seats one WordPress user can book across all their bookings. Leave empty for no limit', 'seatreg'); ?>.
 				</p>
 				<input type="number" class="form-control" id="wp-user-bookings-seat-limit" name="wp-user-bookings-seat-limit" value="<?php echo esc_html($options[0]->wp_user_bookings_seat_limit); ?>">
 			</div>
@@ -533,7 +533,7 @@ function seatreg_generate_settings_form() {
 
 			<div class="form-group">
 				<label for="booking-redirect-status-page"><?php esc_html_e('Booking redirect to status page', 'seatreg'); ?></label>
-				<p class="help-block"><?php esc_html_e('Redirect automatically to booking status page after booking was made. This wont be applied when booking email verification is turned on', 'seatreg'); ?>.</p>
+				<p class="help-block"><?php esc_html_e('Redirect automatically to booking status page after a booking is made. This won\'t be applied when booking email verification is turned on', 'seatreg'); ?>.</p>
 				<div class="checkbox">
 					<label>
 						<input type="checkbox" id="booking-redirect-status-page" name="booking-redirect-status-page" value="0" <?php echo $options[0]->booking_redirect_status_page == '1' ? 'checked':'' ?> >
@@ -590,7 +590,7 @@ function seatreg_generate_settings_form() {
 				<div class="user-custom-field-options border-box option-box" style="border-bottom:none">
 					<label><?php esc_html_e('Custom fields', 'seatreg'); ?></label>
 					<p class="help-block">
-						<?php esc_html_e('Custom fields allow you to ask extra information in bookings.', 'seatreg'); ?>
+						<?php esc_html_e('Custom fields allow you to ask for extra information in bookings.', 'seatreg'); ?>
 					</p>
 					<?php if( SeatregStringTranslationService::isAvailable() ) : ?>
 						<p class="help-block">
@@ -783,7 +783,7 @@ function seatreg_generate_settings_form() {
 					?>
 					<select class="form-control" name="booking-qr-code-input">
 						<option value="booking-id" <?php echo $selectedBookingQRCodeInput === 'booking-id' ? 'selected' : ''; ?>><?php esc_html_e('Booking ID', 'seatreg'); ?></option>
-						<option value="booking-url" <?php echo $selectedBookingQRCodeInput === 'booking-url' ? 'selected' : ''; ?>><?php esc_html_e('URl to booking check page', 'seatreg'); ?></option>
+						<option value="booking-url" <?php echo $selectedBookingQRCodeInput === 'booking-url' ? 'selected' : ''; ?>><?php esc_html_e('URL to booking check page', 'seatreg'); ?></option>
 					</select>
 					<br/>
 					<div class="checkbox">
@@ -879,7 +879,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="registration-start-time"><i class="fa fa-clock-o" style="color:rgb(4, 145, 4); margin-right:6px"></i><?php esc_html_e('Registration start time', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Set registration start time (24 hours time format)', 'seatreg'); ?>.
+					<?php esc_html_e('Set registration start time (24-hour time format)', 'seatreg'); ?>.
 					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
 				</p>
 				<input id="registration-start-time" name="registration-start-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_start_time); ?>" />
@@ -898,7 +898,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="registration-end-time"><i class="fa fa-clock-o" style="color:rgb(250, 38, 38); margin-right:6px"></i><?php esc_html_e('Registration end time', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Set registration end time (24 hours time format)', 'seatreg'); ?>.
+					<?php esc_html_e('Set registration end time (24-hour time format)', 'seatreg'); ?>.
 					<?php esc_html_e('Make sure that you have a correct timezone in WordPress settings (settings->general)', 'seatreg'); ?>.
 				</p>
 				<input id="registration-end-time" name="registration-end-time" class="time" type="text" value="<?php echo esc_attr($options[0]->registration_end_time); ?>"  />
@@ -984,7 +984,7 @@ function seatreg_generate_settings_form() {
 				<label for="booking-notification"><?php esc_html_e('Booking notification', 'seatreg'); ?></label>
 				<p class="help-block">
 					<?php
-						esc_html_e('Get notified when you got a new booking.', 'seatreg' );
+						esc_html_e('Get notified when you get a new booking.', 'seatreg' );
 					?>
 				</p>
 				<div class="checkbox">
@@ -1031,7 +1031,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="approved-booking-email-template"><?php esc_html_e('Approved booking receipt email template', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Customize how approved booking email looks like.', 'seatreg'); ?>
+					<?php esc_html_e('Customize how the approved booking email looks.', 'seatreg'); ?>
 					<?php esc_html_e('Supported keywords are', 'seatreg'); ?>: <br>
 					<code>[status-link]</code> <?php esc_html_e('(required) will be converted to booking status link', 'seatreg'); ?> <br>
 					<code>[booking-id]</code> <?php esc_html_e('(optional) will be converted to booking id', 'seatreg'); ?> <br>
@@ -1048,7 +1048,7 @@ function seatreg_generate_settings_form() {
 				<label for="approved-booking-email-qr-code"><?php esc_html_e('Approved booking receipt email QR code', 'seatreg'); ?></label>
 				<p class="help-block">
 					<?php
-						esc_html_e('You can set so that approved booking emails will have QR code in the email. You can select what should the QR code include.', 'seatreg');
+						esc_html_e('You can add a QR code to approved booking emails and choose what it includes.', 'seatreg');
 					?>
 				</p>
 				<?php if(extension_loaded('gd')): ?>
@@ -1058,7 +1058,7 @@ function seatreg_generate_settings_form() {
 
 					<select class="form-control" name="approved-booking-email-qr-code">
 						<option value="booking-id" <?php echo $selectedBookingQrCode === 'booking-id' ? 'selected' : ''; ?>><?php esc_html_e('Booking ID', 'seatreg'); ?></option>
-						<option value="booking-url" <?php echo $selectedBookingQrCode === 'booking-url' ? 'selected' : ''; ?>><?php esc_html_e('URl to booking check page', 'seatreg'); ?></option>
+						<option value="booking-url" <?php echo $selectedBookingQrCode === 'booking-url' ? 'selected' : ''; ?>><?php esc_html_e('URL to booking check page', 'seatreg'); ?></option>
 						<option value="" <?php echo $selectedBookingQrCode === null ? 'selected' : ''; ?>><?php esc_html_e('Don\'t display QR code', 'seatreg'); ?></option>
 					</select>
 
@@ -1138,7 +1138,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="paypal-currency-code"><?php esc_html_e('Currency', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Pease enter payment currency code (ISO 4217)', 'seatreg'); ?>.
+					<?php esc_html_e('Please enter payment currency code (ISO 4217)', 'seatreg'); ?>.
 				</p>
 				<input type="text" class="form-control" id="paypal-currency-code" name="paypal-currency-code" autocomplete="off" maxlength="3" oninput="this.value = this.value.toUpperCase()" placeholder="<?php echo esc_html('Currency code', 'seatreg'); ?>" value="<?php echo esc_html($options[0]->paypal_currency_code); ?>"> 
 			</div>
@@ -1146,7 +1146,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="paypal-rest"><?php esc_html_e('PayPal payments', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Allow and configure PayPal payments. Enables you to ask money for bookings. To enable this feature you need to create an app in the PayPal developer dashboard (https://developer.paypal.com/dashboard/applications/) and copy its client id and secret here.', 'seatreg'); ?>
+					<?php esc_html_e('Allow and configure PayPal payments. Enables you to charge for bookings. To enable this feature you need to create an app in the PayPal developer dashboard (https://developer.paypal.com/dashboard/applications/) and copy its client id and secret here.', 'seatreg'); ?>
 				</p>
 				<?php
 					$payPalSecretStored = !empty($options[0]->paypal_client_secret);
@@ -1162,12 +1162,12 @@ function seatreg_generate_settings_form() {
 				<?php if(extension_loaded('curl') && SeatregEncryptionService::isOpenSSLEnabled()): ?>
 					<?php if(!$payPalWebhookUrlIsHttps): ?>
 						<div class="alert alert-danger" role="alert">
-							<?php esc_html_e('PayPal payments need a https site address. PayPal only sends payment notifications to https.', 'seatreg'); ?>
+							<?php esc_html_e('PayPal payments need an HTTPS site address. PayPal only sends payment notifications to HTTPS addresses.', 'seatreg'); ?>
 						</div>
 					<?php endif; ?>
 					<?php if(!$payPalSecretReadable): ?>
 						<div class="alert alert-primary" role="alert">
-							<?php esc_html_e('The saved PayPal client secret can not be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the client secret again.', 'seatreg'); ?>
+							<?php esc_html_e('The saved PayPal client secret cannot be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the client secret again.', 'seatreg'); ?>
 						</div>
 					<?php endif; ?>
 					<?php if($payPalWebhookMissing): ?>
@@ -1254,26 +1254,26 @@ function seatreg_generate_settings_form() {
 					<?php esc_html_e('This is the older PayPal payment method. For new setups the PayPal payments setting above is recommended. If both are turned on, only the new one is shown to the booker.', 'seatreg'); ?>
 				</p>
 				<p class="help-block">
-					<?php esc_html_e('Allow and configure PayPal payments. Enables you to ask money for bookings. To enable this feature you need to create a Buy Now button in Paypal (https://www.paypal.com/buttons/). Button price and currency fields will be overriden by the plugin (just add something as they are required).', 'seatreg'); ?>
+					<?php esc_html_e('Allow and configure PayPal payments. Enables you to charge for bookings. To enable this feature you need to create a Buy Now button in PayPal (https://www.paypal.com/buttons/). Button price and currency fields will be overridden by the plugin (just add something as they are required).', 'seatreg'); ?>
 				</p>
 				<?php if(extension_loaded('curl')): ?>
 					<div class="checkbox">
 						<label>
 							<input type="checkbox" id="paypal" name="paypal-payments" value="0" <?php echo $options[0]->paypal_payments == '1' ? 'checked':'' ?> >
-							<?php esc_html_e('Turn on Paypal payments', 'seatreg'); ?>
+							<?php esc_html_e('Turn on PayPal payments', 'seatreg'); ?>
 						</label>
 					</div>
 					<div class="payment-configuration">
 						<label for="paypal-business-email"><?php esc_html_e('PayPal business email', 'seatreg'); ?></label>
 						<p class="help-block">
-							<?php esc_html_e('Pease enter your PayPal business email', 'seatreg'); ?>.
+							<?php esc_html_e('Please enter your PayPal business email', 'seatreg'); ?>.
 						</p>
 						<input type="text" class="form-control" id="paypal-business-email" name="paypal-business-email" autocomplete="off" placeholder="<?php echo esc_html('PayPal business email', 'seatreg'); ?>" value="<?php echo esc_html($options[0]->paypal_business_email); ?>"> 
 						<br>
 
 						<label for="paypal-button-id"><?php esc_html_e('PayPal button id', 'seatreg'); ?></label>
 						<p class="help-block">
-							<?php esc_html_e('Pease enter PayPal button id', 'seatreg'); ?>.
+							<?php esc_html_e('Please enter PayPal button id', 'seatreg'); ?>.
 						</p>
 						<input type="text" class="form-control" id="paypal-button-id" name="paypal-button-id" autocomplete="off" placeholder="<?php echo esc_html('PayPal button id', 'seatreg'); ?>" value="<?php echo esc_html($options[0]->paypal_button_id); ?>"> 
 						<br>
@@ -1303,7 +1303,7 @@ function seatreg_generate_settings_form() {
 					</div>
 				<?php else: ?>
 					<div class="alert alert-primary" role="alert">
-						<?php esc_html_e('Curl extension is required for Paypal to work', 'seatreg'); ?>
+						<?php esc_html_e('Curl extension is required for PayPal to work', 'seatreg'); ?>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -1311,7 +1311,7 @@ function seatreg_generate_settings_form() {
 			<div class="form-group">
 				<label for="stripe"><?php esc_html_e('Stripe payments', 'seatreg'); ?></label>
 				<p class="help-block">
-					<?php esc_html_e('Allow and configure Stripe payments. Enables you to ask money for bookings. ', 'seatreg'); ?>
+					<?php esc_html_e('Allow and configure Stripe payments. Enables you to charge for bookings. ', 'seatreg'); ?>
 				</p>
 				<?php
 					$stripeApiKeyStored = !empty($options[0]->stripe_api_key);
@@ -1323,7 +1323,7 @@ function seatreg_generate_settings_form() {
 				<?php if(extension_loaded('curl') && SeatregEncryptionService::isOpenSSLEnabled()): ?>
 					<?php if(!$stripeApiKeyReadable): ?>
 						<div class="alert alert-primary" role="alert">
-							<?php esc_html_e('The saved Stripe API key can not be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the API key again.', 'seatreg'); ?>
+							<?php esc_html_e('The saved Stripe API key cannot be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the API key again.', 'seatreg'); ?>
 						</div>
 					<?php endif; ?>
 					<?php if($stripeWebhookMissing): ?>
@@ -2324,7 +2324,7 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_REVERSED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_REVERSED ? 'selected' : '';?>><?php esc_html_e('Reversed', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_ERROR); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_ERROR ? 'selected' : '';?>><?php esc_html_e('Error', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_VALIDATION_FAILED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_VALIDATION_FAILED ? 'selected' : '';?>><?php esc_html_e('Validation failure', 'seatreg'); ?></option>
-					<option value="<?php echo esc_attr(SEATREG_PAYMENT_DEPOSIT_PAYED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_DEPOSIT_PAYED ? 'selected' : '';?>><?php esc_html_e('Deposit Payed', 'seatreg'); ?></option>
+					<option value="<?php echo esc_attr(SEATREG_PAYMENT_DEPOSIT_PAYED); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_DEPOSIT_PAYED ? 'selected' : '';?>><?php esc_html_e('Deposit paid', 'seatreg'); ?></option>
 					<option value="<?php echo esc_attr(SEATREG_PAYMENT_NONE); ?>" <?php echo $bookingPaymentStatus->status === SEATREG_PAYMENT_NONE ? 'selected' : '';?>><?php esc_html_e('None', 'seatreg'); ?></option>
 				</select>
 				<button class="btn btn-default btn-sm" data-action="change-payment-status" data-booking-id><?php esc_html_e('Change status', 'seatreg'); ?></button>
@@ -3678,7 +3678,7 @@ function seatreg_copy_registration_handler() {
 
 		die();
 	}else {
-		wp_die( esc_html_e('Something went wrong while coping registration', 'seatreg') );
+		wp_die( esc_html_e('Something went wrong while copying the registration', 'seatreg') );
 	}
 }
 
@@ -4683,7 +4683,7 @@ function seatreg_resend_receipt_callback() {
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
 	if( !$bookings || !$bookingData || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
-		$resp->setError( esc_html__('The receipt can not be sent for this booking', 'seatreg') );
+		$resp->setError( esc_html__('The receipt cannot be sent for this booking', 'seatreg') );
 	}else if( !SeatregBookingService::claimReceiptResend($bookingId) ) {
 		$resp->setError( esc_html__('The receipt has been sent again too many times. Please try again later', 'seatreg') );
 	}else {
@@ -4735,7 +4735,7 @@ function seatreg_check_paypal_webhook() {
 	$clientSecret = SeatregEncryptionService::decryptValue($options->paypal_client_secret);
 
 	if( $clientSecret === null ) {
-		$resp->setError( esc_html__('The saved PayPal client secret can not be read. Please enter it again and save the settings.', 'seatreg') );
+		$resp->setError( esc_html__('The saved PayPal client secret cannot be read. Please enter it again and save the settings.', 'seatreg') );
 		wp_send_json($resp);
 	}
 
@@ -4774,7 +4774,7 @@ function seatreg_check_stripe_webhook() {
 	$stripeApiKey = SeatregEncryptionService::decryptValue($options->stripe_api_key);
 
 	if( $stripeApiKey === null ) {
-		$resp->setError( esc_html__('The saved Stripe API key can not be read. Please enter it again and save the settings.', 'seatreg') );
+		$resp->setError( esc_html__('The saved Stripe API key cannot be read. Please enter it again and save the settings.', 'seatreg') );
 		wp_send_json($resp);
 	}
 
@@ -5327,7 +5327,7 @@ function seatreg_send_test_email() {
 	$response = new SeatregJsonResponse();
 	$adminEmail = get_option( 'admin_email' );
 
-	$testEmailSubject = esc_html__('Seatreg test email', 'seatreg');
+	$testEmailSubject = esc_html__('SeatReg test email', 'seatreg');
 	$testEmailBody = '<p>' . esc_html__('This is a test email', 'seatreg') . '</p>';
 	$testEmailBody = SeatregEmailTemplateService::renderEmail($testEmailBody, array('heading' => $testEmailSubject));
 

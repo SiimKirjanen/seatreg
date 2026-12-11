@@ -33,7 +33,7 @@ function seatreg_capture_paypal_order($bookingId, $orderId, $bookingData) {
     $clientSecret = SeatregEncryptionService::decryptValue($bookingData->paypal_client_secret);
 
     if( $clientSecret === null ) {
-        SeatregPaymentLogService::log($bookingId, esc_html__('The saved PayPal client secret can not be read. Please enter it again in the registration settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
+        SeatregPaymentLogService::log($bookingId, esc_html__('The saved PayPal client secret cannot be read. Please enter it again in the registration settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
 
         return;
     }

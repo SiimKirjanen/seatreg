@@ -13,7 +13,7 @@
         <?php if($seatregData->using_calendar === '1') : ?>
 
           <div class="alert alert-warning" role="alert">
-            <?php esc_html_e('Currently importing with calendar mode is not supported', 'seatreg'); ?>
+            <?php esc_html_e('Importing is not supported in calendar mode', 'seatreg'); ?>
           </div>
 
         <?php else : ?>

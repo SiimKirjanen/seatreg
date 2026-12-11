@@ -27,7 +27,7 @@ $stripeApiKey = SeatregEncryptionService::decryptValue($bookingData->stripe_api_
 $stripeWebhookSecret = SeatregEncryptionService::decryptValue($bookingData->stripe_webhook_secret);
 
 if( $stripeApiKey === null || $stripeWebhookSecret === null ) {
-    SeatregPaymentLogService::log($bookingId, esc_html__('The saved Stripe credentials can not be read. Please enter the API key again in the registration settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
+    SeatregPaymentLogService::log($bookingId, esc_html__('The saved Stripe credentials cannot be read. Please enter the API key again in the registration settings.', 'seatreg'), SEATREG_PAYMENT_LOG_ERROR);
     //Answer with an error so that Stripe sends the event again after the credentials have been fixed
     http_response_code(500);
     exit();
