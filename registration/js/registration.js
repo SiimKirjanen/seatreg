@@ -1713,7 +1713,7 @@ function sendData(customFieldBack, registrationCode) {
 		error: function(jqXHR, textStatus, errorThrown) {
 			$('#checkout-confirm-btn').css('display','inline-block');
 			if (jqXHR.status === 0) {
-                alert('Not connect.\n Verify Network.');
+                alert('Not connected.\nCheck your network connection.');
             } else if (jqXHR.status == 404) {
                 alert('Requested page not found. [404]');
             } else if (jqXHR.status == 500) {

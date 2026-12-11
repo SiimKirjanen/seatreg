@@ -236,7 +236,7 @@ class SeatregBooking {
 
 		if($sameEmailBookingsCount >= $emailLimit) {
 			/* translators: 1: Email, 2: Email limit */
-			$statusReport = sprintf(esc_html__('Email %1$s is already used. You are allowed to make %2$s booking with the same email', 'seatreg'), $email, $emailLimit);
+			$statusReport = sprintf(esc_html__('Email %1$s is already used. You are allowed to make %2$s bookings with the same email', 'seatreg'), $email, $emailLimit);
 		}
 
 		return $statusReport;
@@ -366,7 +366,7 @@ class SeatregBooking {
 
 		if( ($bookingsByUser + $newBookingsLength) > $this->_wp_user_bookings_seat_limit ) {
 			/* translators: 1: Maximum number of total booked seats allowed per user, 2: Number of seats the user has already booked */
-			$statusReport = sprintf(esc_html__('Allowed number of total booked seats per user is %1$s. You have booked previously %2$s ', 'seatreg'), $this->_wp_user_bookings_seat_limit, $bookingsByUser);
+			$statusReport = sprintf(esc_html__('Allowed number of total booked seats per user is %1$s. You have previously booked %2$s', 'seatreg'), $this->_wp_user_bookings_seat_limit, $bookingsByUser);
 		}
 
 		return $statusReport;

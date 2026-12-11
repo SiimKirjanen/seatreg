@@ -9,7 +9,7 @@ const {
 
 const EMAIL_NOT_CORRECT = 'Email address is not correct';
 const TEST_EMAIL_SENT = 'Check your email address';
-const TEST_EMAIL_SUBJECT = 'Seatreg test email';
+const TEST_EMAIL_SUBJECT = 'SeatReg test email';
 
 const MALFORMED_EMAIL = 'not-an-address';
 

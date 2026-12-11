@@ -5,7 +5,7 @@ const { uniqueRegistrationName } = require('../../utils/registrations');
 const STRIPE_KEY_MISSING = 'Please enter Stripe API key';
 const STRIPE_KEY_NOT_SECRET = 'Please provide Stripe API secret key';
 const CURRENCY_MISSING = 'Please enter currency code';
-const CURRENCY_NOT_VALID = 'Currency code in not valid';
+const CURRENCY_NOT_VALID = 'Currency code is not valid';
 
 const PAYPAL_CLIENT_ID_MISSING = 'Please enter PayPal client id';
 const PAYPAL_CLIENT_SECRET_MISSING = 'Please enter PayPal client secret';

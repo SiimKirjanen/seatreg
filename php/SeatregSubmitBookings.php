@@ -162,7 +162,7 @@ class SeatregSubmitBookings extends SeatregBooking {
 		//2.step
 		$this->isSeperateSeats();
 		if(!$this->_isValid) {
-			$this->response->setError(esc_html__('Error. Dublicated seats', 'seatreg'));
+			$this->response->setError(esc_html__('Error. Duplicate seats', 'seatreg'));
 
 			return;
 		}
@@ -333,7 +333,7 @@ class SeatregSubmitBookings extends SeatregBooking {
 	}
 
 	private function isSeperateSeats() {
-		//check so each seat is different. Prevents dublicate booking on same seat
+		//check so each seat is different. Prevents duplicate booking on same seat
 		$seatIds = array();
 		$dataLen = count($this->_bookings);
 

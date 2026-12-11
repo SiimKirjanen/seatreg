@@ -6,7 +6,7 @@
 
 <div class="approved-booking-email-text">
     <strong><?php esc_html_e('Custom text for approved email template', 'seatreg'); ?></strong>
-    <p><?php esc_html_e('This can be used to add booking specific text to approved booking receipt email. Note that some settings can interfare with this feature as booking can be approved automatically before text can be added.', 'seatreg'); ?></p>
+    <p><?php esc_html_e('This can be used to add booking-specific text to the approved booking receipt email. Note that some settings can interfere with this feature, as a booking can be approved automatically before the text is added.', 'seatreg'); ?></p>
     <?php if($seatregData->use_pending === '0'): ?>
         <div class="approved-booking-email-text__warning"><?php esc_html_e('Note that pending bookings are turned off!', 'seatreg'); ?></div>
     <?php endif; ?>

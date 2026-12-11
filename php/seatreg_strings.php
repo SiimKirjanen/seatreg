@@ -89,8 +89,8 @@ function seatreg_generate_registration_strings() {
 		/* translators: %1$s: the word the admin uses for seats, plural, %2$s: number of locked seats in the room on screen. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
 		esc_html_x('Locked %1$s: %2$s', 'seat word is neuter', 'seatreg')
 	);
-	$translations->firstName = esc_html__('Firstname', 'seatreg');
-	$translations->lastName = esc_html__('Lastname', 'seatreg');
+	$translations->firstName = esc_html__('First name', 'seatreg');
+	$translations->lastName = esc_html__('Last name', 'seatreg');
 	$translations->eMail = esc_html__('Email', 'seatreg');
     $translations->spotsSelected = SeatregTerminologyService::variants(
         /* translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number */
@@ -154,7 +154,7 @@ function seatreg_generate_registration_strings() {
     $translations->pleaseEnterPassword = esc_html__('Please enter password', 'seatreg');
     $translations->passwordNotCorrect = esc_html__('Password is not correct', 'seatreg');
     $translations->closedPleaseChooseNewDate = esc_html__('Registration not open for today. Please choose another date', 'seatreg');
-    $translations->controlledZoom = esc_html__('Hold Z key also to zoom', 'seatreg');
+    $translations->controlledZoom = esc_html__('Hold the Z key while scrolling to zoom', 'seatreg');
     $translations->wpLoginRequired = esc_html__('Please log in to make a booking', 'seatreg');
     $translations->enterCouponCode = esc_html__('Please enter coupon code', 'seatreg');
     $translations->failedToApplyCoupon = esc_html__('Failed to apply coupon', 'seatreg');
@@ -242,28 +242,28 @@ function seatreg_generate_admin_strings() {
     );
     $translations->allRoomsNeedName = SeatregTerminologyService::variants(
         /* translators: %s: the word the admin uses for rooms, plural */
-        esc_html__('All %s must have name', 'seatreg'),
+        esc_html__('All %s must have a name', 'seatreg'),
         /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('All %s must have name', 'room word is masculine', 'seatreg'),
+        esc_html_x('All %s must have a name', 'room word is masculine', 'seatreg'),
         /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('All %s must have name', 'room word is feminine', 'seatreg'),
+        esc_html_x('All %s must have a name', 'room word is feminine', 'seatreg'),
         /* translators: %s: the word the admin uses for rooms, plural. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('All %s must have name', 'room word is neuter', 'seatreg')
+        esc_html_x('All %s must have a name', 'room word is neuter', 'seatreg')
     );
     $translations->illegalCharactersDetec = esc_html__('Illegal characters detected', 'seatreg');
     $translations->illegalCharactersDetecCouponCode = esc_html__('Illegal characters detected in coupon code', 'seatreg');
-    $translations->couponCodeLengthLimitExceeded = esc_html__('Coupon code cant be longer than 20 characters', 'seatreg');
+    $translations->couponCodeLengthLimitExceeded = esc_html__('Coupon code can\'t be longer than 20 characters', 'seatreg');
     $translations->illegalCharactersDetecDiscount = esc_html__('Illegal characters detected in discount value', 'seatreg');
     $translations->missingName = esc_html__('Name missing', 'seatreg');
     $translations->cantDeleteRoom = SeatregTerminologyService::variants(
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name */
-        esc_html__('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'seatreg'),
+        esc_html__('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first.', 'seatreg'),
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is masculine', 'seatreg'),
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first.', 'room word is masculine', 'seatreg'),
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is feminine', 'seatreg'),
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first.', 'room word is feminine', 'seatreg'),
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first.', 'room word is neuter', 'seatreg')
+        esc_html_x('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first.', 'room word is neuter', 'seatreg')
     );
     /* translators: %s: the word the admin uses for a room, capitalized */
     $translations->roomNameMissing = esc_html( _x('%s name is missing', 'layout builder, empty room name field', 'seatreg') );
@@ -278,7 +278,7 @@ function seatreg_generate_admin_strings() {
     $translations->loading = esc_html__('Loading...', 'seatreg');
     $translations->selectBoxesToDelete = esc_html__('Select box/boxes you want to delete', 'seatreg');
     $translations->colorApplied = esc_html__('Color applied', 'seatreg');
-    $translations->noLegendsCreated = esc_html__('You have not made and legends yet', 'seatreg');
+    $translations->noLegendsCreated = esc_html__('You have not made any legends yet', 'seatreg');
     $translations->_noSelectBoxToAddLegend = esc_html__(' You have not selected any box/boxes to add legends', 'seatreg');
     $translations->_charRemaining = esc_html__(' characters remaining', 'seatreg');
     $translations->deleteRoomConfirm = SeatregTerminologyService::variants(
@@ -291,7 +291,7 @@ function seatreg_generate_admin_strings() {
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
         esc_html_x('Are you sure you want to delete %1$s %2$s?', 'room word is neuter', 'seatreg')
     );
-    $translations->unsavedChanges = esc_html__('Unsaved changes. You sure you want to leave?', 'seatreg');
+    $translations->unsavedChanges = esc_html__('Unsaved changes. Are you sure you want to leave?', 'seatreg');
     $translations->createLegend = esc_html__('Create new legend', 'seatreg');
     $translations->cancelLegendCreation = esc_html__('Cancel legend creation', 'seatreg');
     $translations->chooseLegend = esc_html__('Choose legend', 'seatreg');
@@ -336,13 +336,13 @@ function seatreg_generate_admin_strings() {
     $translations->nameAlreadyUsed = esc_html__('Name already used', 'seatreg');
     $translations->noBgImageInRoom = SeatregTerminologyService::variants(
         /* translators: %s: the word the admin uses for a room */
-        esc_html__('Current %s does not have background image', 'seatreg'),
+        esc_html__('Current %s does not have a background image', 'seatreg'),
         /* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('Current %s does not have background image', 'room word is masculine', 'seatreg'),
+        esc_html_x('Current %s does not have a background image', 'room word is masculine', 'seatreg'),
         /* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('Current %s does not have background image', 'room word is feminine', 'seatreg'),
+        esc_html_x('Current %s does not have a background image', 'room word is feminine', 'seatreg'),
         /* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-        esc_html_x('Current %s does not have background image', 'room word is neuter', 'seatreg')
+        esc_html_x('Current %s does not have a background image', 'room word is neuter', 'seatreg')
     );
     $translations->removeFromRoom = SeatregTerminologyService::variants(
         /* translators: %s: the word the admin uses for a room */
@@ -429,7 +429,7 @@ function seatreg_generate_admin_strings() {
     $translations->reloadingPage = esc_html__('Reloading page. Please wait.', 'seatreg');
     $translations->dateNotProvided = esc_html__('Date not provided', 'seatreg');
     $translations->dateNotCorrect = esc_html__('Date not correct', 'seatreg');
-    $translations->momentAgo = esc_html__('Moment ago', 'seatreg');
+    $translations->momentAgo = esc_html__('A moment ago', 'seatreg');
     $translations->somethingWentWrong = esc_html__('Something went wrong. Please try again', 'seatreg');
     $translations->tokenRemoved = esc_html__('API token removed', 'seatreg');
     $translations->tokenCreated = esc_html__('API token created', 'seatreg');
@@ -442,9 +442,9 @@ function seatreg_generate_admin_strings() {
     $translations->paymentIconUploadedFail = esc_html__('Custom payment icon upload failed', 'seatreg');
     $translations->paymentIcon = esc_html__('Payment icon', 'seatreg');
     $translations->paymentStatusUpdated = esc_html__('Payment status updated', 'seatreg');
-    $translations->currencyCodeNotCorrect = esc_html__('Currency code in not valid', 'seatreg');
+    $translations->currencyCodeNotCorrect = esc_html__('Currency code is not valid', 'seatreg');
     $translations->textSaved = esc_html__('Text saved', 'seatreg');
-    $translations->errorSavingText = esc_html__('Error at saving text', 'seatreg');
+    $translations->errorSavingText = esc_html__('Error saving text', 'seatreg');
     $translations->price = esc_html__('Price', 'seatreg');
     $translations->priceNotFound = esc_html__('Price not found', 'seatreg');
     $translations->enterCouponCode = esc_html__('Please enter coupon code', 'seatreg');
@@ -659,7 +659,7 @@ function seatreg_generate_companion_app_strings() {
         'unableToEstablishConnection' => esc_html__('Unable to Establish Connection. Check your internet connection and verify the website availability', 'seatreg'),
         'home' => esc_html__('Home', 'seatreg'),
         'addToken' => esc_html__('Add Connection', 'seatreg'),
-        'pushPermissionFailed' => esc_html__('Failed to get permissions for push notification!', 'seatreg'),
+        'pushPermissionFailed' => esc_html__('Failed to get permissions for push notifications!', 'seatreg'),
         'pushPhysicalDeviceRequired' => esc_html__('Must use physical device for Push Notifications', 'seatreg'),
         'notificationsNotSupported' => esc_html__('This browser does not support notifications', 'seatreg'),
         'webNotificationPermissionFailed' => esc_html__('Failed to get permissions for web notifications', 'seatreg'),
