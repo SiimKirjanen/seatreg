@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T22:01:48+00:00\n"
-"Project-Id-Version: SeatReg 1.81.0\n"
+"POT-Creation-Date: 2026-12-11T13:32:19+00:00\n"
+"Project-Id-Version: SeatReg 1.81.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/seatreg\n"
 "X-Domain: seatreg\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -217,6 +217,7 @@ msgstr ""
 #: php/bookings/SeatregBookingsPDF.php:82
 #: php/bookings/SeatregBookingsTxt.php:48
 #: php/bookings/SeatregBookingsXlsx.php:70
+#: php/seatreg_strings.php:92
 #: php/views/modals/add-booking-modal.php:62
 #: php/views/modals/booking-edit-modal.php:48
 msgid "First name"
@@ -225,6 +226,7 @@ msgstr ""
 #: php/bookings/SeatregBookingsPDF.php:83
 #: php/bookings/SeatregBookingsTxt.php:49
 #: php/bookings/SeatregBookingsXlsx.php:71
+#: php/seatreg_strings.php:93
 #: php/views/modals/add-booking-modal.php:71
 #: php/views/modals/booking-edit-modal.php:53
 msgid "Last name"
@@ -277,7 +279,7 @@ msgid "This is a notification email telling you that %s has a new booking"
 msgstr ""
 
 #: php/emails.php:27
-msgid "You can disable booking notification in options if you don't want to receive them."
+msgid "You can disable booking notifications in the settings if you don't want to receive them."
 msgstr ""
 
 #. translators: %s: Registration name
@@ -336,7 +338,7 @@ msgid "Click on the link below to complete email verification"
 msgstr ""
 
 #: php/emails.php:181
-msgid "If you can't click then copy and paste it into your web browser"
+msgid "If you can't click it, copy and paste it into your web browser"
 msgstr ""
 
 #: php/emails.php:204
@@ -350,7 +352,7 @@ msgstr ""
 
 #: php/emails.php:210
 #: registration/index.php:538
-msgid "You can look your booking at the following link"
+msgid "You can view your booking at the following link"
 msgstr ""
 
 #: php/enqueue_public.php:198
@@ -433,7 +435,7 @@ msgstr ""
 #: php/payment/paypal-rest/capture-paypal-order.php:36
 #: php/payment/paypal-rest/create-paypal-order.php:30
 #: php/payment/paypal-rest/paypal-webhook-receiver.php:106
-msgid "The saved PayPal client secret can not be read. Please enter it again in the registration settings."
+msgid "The saved PayPal client secret cannot be read. Please enter it again in the registration settings."
 msgstr ""
 
 #: php/payment/paypal-rest/capture-paypal-order.php:51
@@ -573,7 +575,7 @@ msgid "Payment already processed"
 msgstr ""
 
 #: php/payment/return_to_merchant.php:55
-msgid "Payment is already processed or doe's not exist. For more information check your booking status page."
+msgid "Payment is already processed or does not exist. For more information check your booking status page."
 msgstr ""
 
 #. translators: 1: price and currency, 2: payment method
@@ -593,7 +595,7 @@ msgid "Payment %1$s is not correct. Expecting %2$s"
 msgstr ""
 
 #: php/payment/stripe/create-checkout-session.php:21
-msgid "The saved Stripe API key can not be read. The WordPress security keys have most likely been changed. Please enter the API key again in the settings."
+msgid "The saved Stripe API key cannot be read. The WordPress security keys have most likely been changed. Please enter the API key again in the settings."
 msgstr ""
 
 #: php/payment/stripe/create-checkout-session.php:23
@@ -617,7 +619,7 @@ msgid "Stripe webhook signature verified"
 msgstr ""
 
 #: php/payment/stripe/stripe-webhook-receiver.php:30
-msgid "The saved Stripe credentials can not be read. Please enter the API key again in the registration settings."
+msgid "The saved Stripe credentials cannot be read. Please enter the API key again in the registration settings."
 msgstr ""
 
 #: php/payment/woocommerce/create-woocommerce-order.php:38
@@ -840,7 +842,7 @@ msgstr ""
 #. translators: 1: Email, 2: Email limit
 #: php/SeatregBooking.php:239
 #, php-format
-msgid "Email %1$s is already used. You are allowed to make %2$s booking with the same email"
+msgid "Email %1$s is already used. You are allowed to make %2$s bookings with the same email"
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for a room, capitalized, %2$s: Room name
@@ -889,7 +891,7 @@ msgstr ""
 #. translators: 1: Maximum number of total booked seats allowed per user, 2: Number of seats the user has already booked
 #: php/SeatregBooking.php:369
 #, php-format
-msgid "Allowed number of total booked seats per user is %1$s. You have booked previously %2$s "
+msgid "Allowed number of total booked seats per user is %1$s. You have previously booked %2$s"
 msgstr ""
 
 #: php/SeatregConfirmBooking.php:32
@@ -897,11 +899,11 @@ msgid "This booking is already confirmed/expired/deleted"
 msgstr ""
 
 #: php/SeatregConfirmBooking.php:80
-msgid "You booking is now in pending state. Registration owner must approve it"
+msgid "Your booking is now in pending state. Registration owner must approve it"
 msgstr ""
 
 #: php/SeatregConfirmBooking.php:86
-msgid "You booking is now confirmed"
+msgid "Your booking is now confirmed"
 msgstr ""
 
 #. translators: %s: URL link to the booking status page
@@ -951,7 +953,7 @@ msgid "Please log in to make a booking"
 msgstr ""
 
 #: php/SeatregSubmitBookings.php:165
-msgid "Error. Dublicated seats"
+msgid "Error. Duplicate seats"
 msgstr ""
 
 #: php/SeatregSubmitBookings.php:186
@@ -1075,7 +1077,7 @@ msgid "QR Code testing"
 msgstr ""
 
 #: php/seatreg_admin_panel.php:185
-msgid "QR codes can be sent with booking receipt email. You should see test QR code below. If not then you should see error message that can help with debugging."
+msgid "QR codes can be sent with the booking receipt email. You should see a test QR code below. If not, you should see an error message that can help with debugging."
 msgstr ""
 
 #: php/seatreg_admin_panel.php:198
@@ -1122,7 +1124,7 @@ msgid "The app is located at:"
 msgstr ""
 
 #: php/seatreg_filters.php:185
-msgid "Seatreg expiration booking interval"
+msgid "SeatReg booking expiration interval"
 msgstr ""
 
 #: php/seatreg_functions.php:49
@@ -1343,7 +1345,7 @@ msgid "Booking limit per WordPress user"
 msgstr ""
 
 #: php/seatreg_functions.php:444
-msgid "Limit how many times can one WordPress user make a booking. Leave empty for no limit"
+msgid "Limit how many times one WordPress user can make a booking. Leave empty for no limit"
 msgstr ""
 
 #: php/seatreg_functions.php:451
@@ -1351,7 +1353,7 @@ msgid "Total number of seats WordPress user can book"
 msgstr ""
 
 #: php/seatreg_functions.php:454
-msgid "Set limit on how many seats can one WordPress user book across all their bookings. Leave empty for no limit"
+msgid "Set a limit on how many seats one WordPress user can book across all their bookings. Leave empty for no limit"
 msgstr ""
 
 #: php/seatreg_functions.php:461
@@ -1403,7 +1405,7 @@ msgid "Booking redirect to status page"
 msgstr ""
 
 #: php/seatreg_functions.php:536
-msgid "Redirect automatically to booking status page after booking was made. This wont be applied when booking email verification is turned on"
+msgid "Redirect automatically to booking status page after a booking is made. This won't be applied when booking email verification is turned on"
 msgstr ""
 
 #: php/seatreg_functions.php:540
@@ -1463,7 +1465,7 @@ msgid "Custom fields"
 msgstr ""
 
 #: php/seatreg_functions.php:593
-msgid "Custom fields allow you to ask extra information in bookings."
+msgid "Custom fields allow you to ask for extra information in bookings."
 msgstr ""
 
 #: php/seatreg_functions.php:597
@@ -1610,7 +1612,7 @@ msgstr ""
 
 #: php/seatreg_functions.php:786
 #: php/seatreg_functions.php:1061
-msgid "URl to booking check page"
+msgid "URL to booking check page"
 msgstr ""
 
 #: php/seatreg_functions.php:792
@@ -1711,7 +1713,7 @@ msgid "Registration start time"
 msgstr ""
 
 #: php/seatreg_functions.php:882
-msgid "Set registration start time (24 hours time format)"
+msgid "Set registration start time (24-hour time format)"
 msgstr ""
 
 #: php/seatreg_functions.php:889
@@ -1727,7 +1729,7 @@ msgid "Registration end time"
 msgstr ""
 
 #: php/seatreg_functions.php:901
-msgid "Set registration end time (24 hours time format)"
+msgid "Set registration end time (24-hour time format)"
 msgstr ""
 
 #: php/seatreg_functions.php:911
@@ -1828,7 +1830,7 @@ msgid "Booking notification"
 msgstr ""
 
 #: php/seatreg_functions.php:987
-msgid "Get notified when you got a new booking."
+msgid "Get notified when you get a new booking."
 msgstr ""
 
 #: php/seatreg_functions.php:993
@@ -1866,7 +1868,7 @@ msgid "Approved booking receipt email template"
 msgstr ""
 
 #: php/seatreg_functions.php:1034
-msgid "Customize how approved booking email looks like."
+msgid "Customize how the approved booking email looks."
 msgstr ""
 
 #: php/seatreg_functions.php:1037
@@ -1898,7 +1900,7 @@ msgid "Approved booking receipt email QR code"
 msgstr ""
 
 #: php/seatreg_functions.php:1051
-msgid "You can set so that approved booking emails will have QR code in the email. You can select what should the QR code include."
+msgid "You can add a QR code to approved booking emails and choose what it includes."
 msgstr ""
 
 #: php/seatreg_functions.php:1062
@@ -1984,7 +1986,7 @@ msgid "Currency"
 msgstr ""
 
 #: php/seatreg_functions.php:1141
-msgid "Pease enter payment currency code (ISO 4217)"
+msgid "Please enter payment currency code (ISO 4217)"
 msgstr ""
 
 #: php/seatreg_functions.php:1147
@@ -1992,15 +1994,15 @@ msgid "PayPal payments"
 msgstr ""
 
 #: php/seatreg_functions.php:1149
-msgid "Allow and configure PayPal payments. Enables you to ask money for bookings. To enable this feature you need to create an app in the PayPal developer dashboard (https://developer.paypal.com/dashboard/applications/) and copy its client id and secret here."
+msgid "Allow and configure PayPal payments. Enables you to charge for bookings. To enable this feature you need to create an app in the PayPal developer dashboard (https://developer.paypal.com/dashboard/applications/) and copy its client id and secret here."
 msgstr ""
 
 #: php/seatreg_functions.php:1165
-msgid "PayPal payments need a https site address. PayPal only sends payment notifications to https."
+msgid "PayPal payments need an HTTPS site address. PayPal only sends payment notifications to HTTPS addresses."
 msgstr ""
 
 #: php/seatreg_functions.php:1170
-msgid "The saved PayPal client secret can not be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the client secret again."
+msgid "The saved PayPal client secret cannot be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the client secret again."
 msgstr ""
 
 #: php/seatreg_functions.php:1175
@@ -2008,6 +2010,7 @@ msgid "Creating the PayPal webhook failed, so the PayPal button is not shown to 
 msgstr ""
 
 #: php/seatreg_functions.php:1181
+#: php/seatreg_functions.php:1263
 msgid "Turn on PayPal payments"
 msgstr ""
 
@@ -2103,11 +2106,7 @@ msgid "This is the older PayPal payment method. For new setups the PayPal paymen
 msgstr ""
 
 #: php/seatreg_functions.php:1257
-msgid "Allow and configure PayPal payments. Enables you to ask money for bookings. To enable this feature you need to create a Buy Now button in Paypal (https://www.paypal.com/buttons/). Button price and currency fields will be overriden by the plugin (just add something as they are required)."
-msgstr ""
-
-#: php/seatreg_functions.php:1263
-msgid "Turn on Paypal payments"
+msgid "Allow and configure PayPal payments. Enables you to charge for bookings. To enable this feature you need to create a Buy Now button in PayPal (https://www.paypal.com/buttons/). Button price and currency fields will be overridden by the plugin (just add something as they are required)."
 msgstr ""
 
 #: php/seatreg_functions.php:1267
@@ -2115,7 +2114,7 @@ msgid "PayPal business email"
 msgstr ""
 
 #: php/seatreg_functions.php:1269
-msgid "Pease enter your PayPal business email"
+msgid "Please enter your PayPal business email"
 msgstr ""
 
 #: php/seatreg_functions.php:1274
@@ -2123,7 +2122,8 @@ msgid "PayPal button id"
 msgstr ""
 
 #: php/seatreg_functions.php:1276
-msgid "Pease enter PayPal button id"
+#: php/seatreg_strings.php:374
+msgid "Please enter PayPal button id"
 msgstr ""
 
 #: php/seatreg_functions.php:1295
@@ -2131,7 +2131,7 @@ msgid "Turn on sandbox mode. Lets you test payments with your sandbox account. D
 msgstr ""
 
 #: php/seatreg_functions.php:1306
-msgid "Curl extension is required for Paypal to work"
+msgid "Curl extension is required for PayPal to work"
 msgstr ""
 
 #: php/seatreg_functions.php:1312
@@ -2139,11 +2139,11 @@ msgid "Stripe payments"
 msgstr ""
 
 #: php/seatreg_functions.php:1314
-msgid "Allow and configure Stripe payments. Enables you to ask money for bookings. "
+msgid "Allow and configure Stripe payments. Enables you to charge for bookings. "
 msgstr ""
 
 #: php/seatreg_functions.php:1326
-msgid "The saved Stripe API key can not be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the API key again."
+msgid "The saved Stripe API key cannot be read anymore. This happens when the WordPress security keys in wp-config.php have been changed. Please enter the API key again."
 msgstr ""
 
 #: php/seatreg_functions.php:1331
@@ -2628,7 +2628,7 @@ msgid "Validation failure"
 msgstr ""
 
 #: php/seatreg_functions.php:2327
-msgid "Deposit Payed"
+msgid "Deposit paid"
 msgstr ""
 
 #: php/seatreg_functions.php:2330
@@ -2779,7 +2779,8 @@ msgid "Something went wrong while creating a new registration"
 msgstr ""
 
 #: php/seatreg_functions.php:3681
-msgid "Something went wrong while coping registration"
+#: php/services/SeatregRegistrationService.php:190
+msgid "Something went wrong while copying the registration"
 msgstr ""
 
 #: php/seatreg_functions.php:3697
@@ -2819,7 +2820,7 @@ msgid "That registration layout could not be read"
 msgstr ""
 
 #: php/seatreg_functions.php:4686
-msgid "The receipt can not be sent for this booking"
+msgid "The receipt cannot be sent for this booking"
 msgstr ""
 
 #: php/seatreg_functions.php:4688
@@ -2831,7 +2832,7 @@ msgid "PayPal payments are not turned on. Turn them on and save the settings fir
 msgstr ""
 
 #: php/seatreg_functions.php:4738
-msgid "The saved PayPal client secret can not be read. Please enter it again and save the settings."
+msgid "The saved PayPal client secret cannot be read. Please enter it again and save the settings."
 msgstr ""
 
 #: php/seatreg_functions.php:4770
@@ -2839,11 +2840,11 @@ msgid "Stripe payments are not turned on. Turn them on and save the settings fir
 msgstr ""
 
 #: php/seatreg_functions.php:4777
-msgid "The saved Stripe API key can not be read. Please enter it again and save the settings."
+msgid "The saved Stripe API key cannot be read. Please enter it again and save the settings."
 msgstr ""
 
 #: php/seatreg_functions.php:5330
-msgid "Seatreg test email"
+msgid "SeatReg test email"
 msgstr ""
 
 #: php/seatreg_functions.php:5331
@@ -3089,14 +3090,6 @@ msgctxt "seat word is neuter"
 msgid "Locked %1$s: %2$s"
 msgstr ""
 
-#: php/seatreg_strings.php:92
-msgid "Firstname"
-msgstr ""
-
-#: php/seatreg_strings.php:93
-msgid "Lastname"
-msgstr ""
-
 #. translators: %1$s: number of selected seats, %2$s: the word the admin uses for a seat, singular or plural to match the number
 #: php/seatreg_strings.php:97
 #, php-format
@@ -3278,7 +3271,7 @@ msgid "Registration not open for today. Please choose another date"
 msgstr ""
 
 #: php/seatreg_strings.php:157
-msgid "Hold Z key also to zoom"
+msgid "Hold the Z key while scrolling to zoom"
 msgstr ""
 
 #: php/seatreg_strings.php:159
@@ -3518,28 +3511,28 @@ msgstr ""
 #. translators: %s: the word the admin uses for rooms, plural
 #: php/seatreg_strings.php:245
 #, php-format
-msgid "All %s must have name"
+msgid "All %s must have a name"
 msgstr ""
 
 #. translators: %s: the word the admin uses for rooms, plural. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:247
 #, php-format
 msgctxt "room word is masculine"
-msgid "All %s must have name"
+msgid "All %s must have a name"
 msgstr ""
 
 #. translators: %s: the word the admin uses for rooms, plural. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:249
 #, php-format
 msgctxt "room word is feminine"
-msgid "All %s must have name"
+msgid "All %s must have a name"
 msgstr ""
 
 #. translators: %s: the word the admin uses for rooms, plural. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:251
 #, php-format
 msgctxt "room word is neuter"
-msgid "All %s must have name"
+msgid "All %s must have a name"
 msgstr ""
 
 #: php/seatreg_strings.php:254
@@ -3547,7 +3540,7 @@ msgid "Illegal characters detected in coupon code"
 msgstr ""
 
 #: php/seatreg_strings.php:255
-msgid "Coupon code cant be longer than 20 characters"
+msgid "Coupon code can't be longer than 20 characters"
 msgstr ""
 
 #: php/seatreg_strings.php:256
@@ -3561,28 +3554,28 @@ msgstr ""
 #. translators: %1$s: the word the admin uses for a room, %2$s: the room name
 #: php/seatreg_strings.php:260
 #, php-format
-msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first."
+msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:262
 #, php-format
 msgctxt "room word is masculine"
-msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first."
+msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:264
 #, php-format
 msgctxt "room word is feminine"
-msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first."
+msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for a room, %2$s: the room name. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:266
 #, php-format
 msgctxt "room word is neuter"
-msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with manager first."
+msgid "You can't delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first."
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room, capitalized
@@ -3637,7 +3630,7 @@ msgid "Color applied"
 msgstr ""
 
 #: php/seatreg_strings.php:281
-msgid "You have not made and legends yet"
+msgid "You have not made any legends yet"
 msgstr ""
 
 #: php/seatreg_strings.php:282
@@ -3676,7 +3669,7 @@ msgid "Are you sure you want to delete %1$s %2$s?"
 msgstr ""
 
 #: php/seatreg_strings.php:294
-msgid "Unsaved changes. You sure you want to leave?"
+msgid "Unsaved changes. Are you sure you want to leave?"
 msgstr ""
 
 #: php/seatreg_strings.php:295
@@ -3813,28 +3806,28 @@ msgstr ""
 #. translators: %s: the word the admin uses for a room
 #: php/seatreg_strings.php:339
 #, php-format
-msgid "Current %s does not have background image"
+msgid "Current %s does not have a background image"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:341
 #, php-format
 msgctxt "room word is masculine"
-msgid "Current %s does not have background image"
+msgid "Current %s does not have a background image"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:343
 #, php-format
 msgctxt "room word is feminine"
-msgid "Current %s does not have background image"
+msgid "Current %s does not have a background image"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/seatreg_strings.php:345
 #, php-format
 msgctxt "room word is neuter"
-msgid "Current %s does not have background image"
+msgid "Current %s does not have a background image"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room
@@ -3917,10 +3910,6 @@ msgstr ""
 
 #: php/seatreg_strings.php:373
 msgid "Please enter PayPal business email"
-msgstr ""
-
-#: php/seatreg_strings.php:374
-msgid "Please enter PayPal button id"
 msgstr ""
 
 #: php/seatreg_strings.php:375
@@ -4109,7 +4098,7 @@ msgid "Date not correct"
 msgstr ""
 
 #: php/seatreg_strings.php:432
-msgid "Moment ago"
+msgid "A moment ago"
 msgstr ""
 
 #: php/seatreg_strings.php:434
@@ -4137,7 +4126,7 @@ msgid "Payment status updated"
 msgstr ""
 
 #: php/seatreg_strings.php:445
-msgid "Currency code in not valid"
+msgid "Currency code is not valid"
 msgstr ""
 
 #: php/seatreg_strings.php:446
@@ -4145,7 +4134,7 @@ msgid "Text saved"
 msgstr ""
 
 #: php/seatreg_strings.php:447
-msgid "Error at saving text"
+msgid "Error saving text"
 msgstr ""
 
 #: php/seatreg_strings.php:449
@@ -4756,7 +4745,7 @@ msgid "Add Connection"
 msgstr ""
 
 #: php/seatreg_strings.php:662
-msgid "Failed to get permissions for push notification!"
+msgid "Failed to get permissions for push notifications!"
 msgstr ""
 
 #: php/seatreg_strings.php:663
@@ -5002,15 +4991,11 @@ msgid "The webhook listens to all events the plugin needs"
 msgstr ""
 
 #: php/services/SeatregRegistrationService.php:183
-msgid "Something went wrong while coping a registration layout images"
+msgid "Something went wrong while copying the registration layout images"
 msgstr ""
 
 #: php/services/SeatregRegistrationService.php:187
-msgid "Something went wrong while coping a registration settings"
-msgstr ""
-
-#: php/services/SeatregRegistrationService.php:190
-msgid "Something went wrong while coping a registration"
+msgid "Something went wrong while copying the registration settings"
 msgstr ""
 
 #: php/services/SeatregRegistrationStatusService.php:37
@@ -5168,28 +5153,28 @@ msgstr ""
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat
 #: php/views/modals/add-booking-modal.php:32
 #, php-format
-msgid "ID can be seen in map-editor when hovering %1$s. Or you can use %2$s ID lookup"
+msgid "ID can be seen in the map editor when hovering over %1$s, or you can use the %2$s ID lookup"
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/add-booking-modal.php:34
 #, php-format
 msgctxt "seat word is masculine"
-msgid "ID can be seen in map-editor when hovering %1$s. Or you can use %2$s ID lookup"
+msgid "ID can be seen in the map editor when hovering over %1$s, or you can use the %2$s ID lookup"
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/add-booking-modal.php:36
 #, php-format
 msgctxt "seat word is feminine"
-msgid "ID can be seen in map-editor when hovering %1$s. Or you can use %2$s ID lookup"
+msgid "ID can be seen in the map editor when hovering over %1$s, or you can use the %2$s ID lookup"
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/add-booking-modal.php:38
 #, php-format
 msgctxt "seat word is neuter"
-msgid "ID can be seen in map-editor when hovering %1$s. Or you can use %2$s ID lookup"
+msgid "ID can be seen in the map editor when hovering over %1$s, or you can use the %2$s ID lookup"
 msgstr ""
 
 #: php/views/modals/add-booking-modal.php:43
@@ -5232,28 +5217,28 @@ msgstr ""
 #. translators: %s: the word the admin uses for seats, plural
 #: php/views/modals/booking-edit-modal.php:29
 #, php-format
-msgid "ID can be seen in map-editor when hovering %s"
+msgid "ID can be seen in the map editor when hovering over %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/booking-edit-modal.php:31
 #, php-format
 msgctxt "seat word is masculine"
-msgid "ID can be seen in map-editor when hovering %s"
+msgid "ID can be seen in the map editor when hovering over %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/booking-edit-modal.php:33
 #, php-format
 msgctxt "seat word is feminine"
-msgid "ID can be seen in map-editor when hovering %s"
+msgid "ID can be seen in the map editor when hovering over %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/modals/booking-edit-modal.php:35
 #, php-format
 msgctxt "seat word is neuter"
-msgid "ID can be seen in map-editor when hovering %s"
+msgid "ID can be seen in the map editor when hovering over %s"
 msgstr ""
 
 #: php/views/modals/bookings-file-modal.php:7
@@ -5294,7 +5279,7 @@ msgid "Start import"
 msgstr ""
 
 #: php/views/modals/import-bookings-modal.php:16
-msgid "Currently importing with calendar mode is not supported"
+msgid "Importing is not supported in calendar mode"
 msgstr ""
 
 #: php/views/modals/import-bookings-modal.php:22
@@ -5394,7 +5379,7 @@ msgid "You need to enable PayPal, Stripe, WooCommerce, or custom payment options
 msgstr ""
 
 #: php/views/modals/seat-price-modal.php:15
-msgid "Fill price to all selected seats"
+msgid "Apply price to all selected seats"
 msgstr ""
 
 #: php/views/modals/seat-price-modal.php:17
@@ -5560,7 +5545,7 @@ msgid "Custom text for approved email template"
 msgstr ""
 
 #: php/views/sections/approved-booking-email-text.php:9
-msgid "This can be used to add booking specific text to approved booking receipt email. Note that some settings can interfare with this feature as booking can be approved automatically before text can be added."
+msgid "This can be used to add booking-specific text to the approved booking receipt email. Note that some settings can interfere with this feature, as a booking can be approved automatically before the text is added."
 msgstr ""
 
 #: php/views/sections/approved-booking-email-text.php:11
@@ -5765,28 +5750,28 @@ msgstr ""
 #. translators: %s: the word the admin uses for seats, plural
 #: php/views/sections/builder_content.php:260
 #, php-format
-msgid "Fill price to all selected %s"
+msgid "Apply price to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:262
 #, php-format
 msgctxt "seat word is masculine"
-msgid "Fill price to all selected %s"
+msgid "Apply price to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:264
 #, php-format
 msgctxt "seat word is feminine"
-msgid "Fill price to all selected %s"
+msgid "Apply price to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:266
 #, php-format
 msgctxt "seat word is neuter"
-msgid "Fill price to all selected %s"
+msgid "Apply price to all selected %s"
 msgstr ""
 
 #: php/views/sections/builder_content.php:285
@@ -5798,28 +5783,28 @@ msgstr ""
 #. translators: %s: the word the admin uses for seats, plural
 #: php/views/sections/builder_content.php:292
 #, php-format
-msgid "Fill password to all selected %s"
+msgid "Apply password to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:294
 #, php-format
 msgctxt "seat word is masculine"
-msgid "Fill password to all selected %s"
+msgid "Apply password to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:296
 #, php-format
 msgctxt "seat word is feminine"
-msgid "Fill password to all selected %s"
+msgid "Apply password to all selected %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:298
 #, php-format
 msgctxt "seat word is neuter"
-msgid "Fill password to all selected %s"
+msgid "Apply password to all selected %s"
 msgstr ""
 
 #: php/views/sections/builder_content.php:301
@@ -6172,42 +6157,42 @@ msgid "Manual"
 msgstr ""
 
 #: php/views/sections/builder_content.php:658
-msgid "With select tool you can select individual objects in your registration map. This tool is also used to resize and change object location. To change object location you need to drag it with mouse cursor. Resizing is done by placing mouse cursor at border of a object and dragging it to desired width or height."
+msgid "With the select tool you can select individual objects in your registration map. This tool is also used to resize objects and change their location. To move an object, drag it with the mouse cursor. To resize it, place the mouse cursor at the border of the object and drag it to the desired width or height."
 msgstr ""
 
 #: php/views/sections/builder_content.php:665
-msgid "Lasso tool is helpful if you wish to work with multiple objects at the same time (changing color, deleting, adding hover text and legends). Simple hold down left mouse button and move your cursor to select multiple objects."
+msgid "The lasso tool is helpful if you wish to work with multiple objects at the same time (changing color, deleting, adding hover text and legends). Simply hold down the left mouse button and move your cursor to select multiple objects."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural
 #: php/views/sections/builder_content.php:674
 #, php-format
-msgid "With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes."
+msgid "With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:676
 #, php-format
 msgctxt "seat word is masculine"
-msgid "With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes."
+msgid "With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:678
 #, php-format
 msgctxt "seat word is feminine"
-msgid "With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes."
+msgid "With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat, %3$s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:680
 #, php-format
 msgctxt "seat word is neuter"
-msgid "With this tool you can create %1$s. Simply click on gray dotted box and new %2$s will be created. You can create multiple %3$s at once by dragging cursor over gray boxes."
+msgid "With this tool you can create %1$s. Simply click on a gray dotted box and a new %2$s will be created. You can create multiple %3$s at once by dragging the cursor over gray boxes."
 msgstr ""
 
 #: php/views/sections/builder_content.php:688
-msgid "Custom boxes are used to show special objects in your registration map (exit, trash can, stage and so on). Simply click on gray dotted box and new custom box will be created. You can create multiple boxes at once by dragging cursor over gray boarder boxes."
+msgid "Custom boxes are used to show special objects in your registration map (exit, trash can, stage and so on). Simply click on a gray dotted box and a new custom box will be created. You can create multiple boxes at once by dragging the cursor over gray dotted boxes."
 msgstr ""
 
 #: php/views/sections/builder_content.php:695
@@ -6215,19 +6200,19 @@ msgid "With text tool you can add text to your registration map. You can also ch
 msgstr ""
 
 #: php/views/sections/builder_content.php:702
-msgid "With eraser tool you can remove objects. Simply click on object and it will be removed. You can remove multiple objects at once by holding down left mouse and moving cursor over them."
+msgid "With the eraser tool you can remove objects. Simply click on an object and it will be removed. You can remove multiple objects at once by holding down the left mouse button and moving the cursor over them."
 msgstr ""
 
 #: php/views/sections/builder_content.php:709
-msgid "Once you have selected objects with either select or lasso tool you can delete them with clicking on garbage can button. "
+msgid "Once you have selected objects with either the select or lasso tool, you can delete them by clicking the garbage can button."
 msgstr ""
 
 #: php/views/sections/builder_content.php:716
-msgid "Legends are useful if you want to add labels to ojectss with special meaning. Example: Lets say you want to show where boys and where girls should sit. In legends dialog you can create, delete, change and apply legends to objects."
+msgid "Legends are useful if you want to add labels to objects with special meaning. Example: Let's say you want to show where boys and where girls should sit. In the legends dialog you can create, delete, change and apply legends to objects."
 msgstr ""
 
 #: php/views/sections/builder_content.php:723
-msgid "Hover text is shown when user clicks or moves mouse cursor over an object. Simply select objects and add text via hover text dialog."
+msgid "Hover text is shown when the user clicks or moves the mouse cursor over an object. Simply select objects and add text via the hover text dialog."
 msgstr ""
 
 #: php/views/sections/builder_content.php:730
@@ -6262,61 +6247,61 @@ msgid "Lets you color pending, approved, selected and locked %s by their status.
 msgstr ""
 
 #: php/views/sections/builder_content.php:758
-msgid "In map builder you can see lot of gray dotted boxes. These boxes are used to creat objects. In grid settings you can change size, distance and count of those grid boxes. That way you can change how objects are created."
+msgid "In the map builder you can see a lot of gray dotted boxes. These boxes are used to create objects. In the grid settings you can change the size, distance and count of those grid boxes. That way you can change how objects are created."
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural
 #: php/views/sections/builder_content.php:767
 #, php-format
-msgid "Lets you add prices to %s. You also need to configure paypal in settings to enable payments."
+msgid "Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments."
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:769
 #, php-format
 msgctxt "seat word is masculine"
-msgid "Lets you add prices to %s. You also need to configure paypal in settings to enable payments."
+msgid "Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments."
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:771
 #, php-format
 msgctxt "seat word is feminine"
-msgid "Lets you add prices to %s. You also need to configure paypal in settings to enable payments."
+msgid "Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments."
 msgstr ""
 
 #. translators: %s: the word the admin uses for seats, plural. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:773
 #, php-format
 msgctxt "seat word is neuter"
-msgid "Lets you add prices to %s. You also need to configure paypal in settings to enable payments."
+msgid "Lets you add prices to %s. You also need to turn on a payment method in the settings to enable payments."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat
 #: php/views/sections/builder_content.php:783
 #, php-format
-msgid "Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made."
+msgid "Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:785
 #, php-format
 msgctxt "seat word is masculine"
-msgid "Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made."
+msgid "Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:787
 #, php-format
 msgctxt "seat word is feminine"
-msgid "Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made."
+msgid "Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for seats, plural, %2$s: the word the admin uses for a seat. Only used when the seat word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context.
 #: php/views/sections/builder_content.php:789
 #, php-format
 msgctxt "seat word is neuter"
-msgid "Lets you lock or set password to %1$s. When a %2$s is locked then only admin can book it using booking-manager. If password is added then it is required before booking can be made."
+msgid "Lets you lock %1$s or set a password for them. When a %2$s is locked, only an admin can book it using the booking manager. If a password is added, it is required before a booking can be made."
 msgstr ""
 
 #. translators: %1$s: the word the admin uses for a seat, %2$s: the word the admin uses for a seat
@@ -6359,7 +6344,7 @@ msgid "Deleting objects with pending or booked status is not enabled"
 msgstr ""
 
 #: php/views/sections/builder_content.php:835
-msgid "If you really want to delete it then you first need to relocate booking to other object with booking-manager."
+msgid "If you really want to delete it, you first need to move the booking to another object with the booking manager."
 msgstr ""
 
 #: php/views/sections/builder_content.php:850
@@ -6686,11 +6671,11 @@ msgid "Please confirm your email by following the instructions. Make sure you ch
 msgstr ""
 
 #: registration/index.php:534
-msgid "Your Booking is confirmed"
+msgid "Your booking is confirmed"
 msgstr ""
 
 #: registration/index.php:542
-msgid "You should also receive booking update email"
+msgid "You should also receive a booking update email"
 msgstr ""
 
 #: registration/index.php:587
