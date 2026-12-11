@@ -4,7 +4,7 @@ Tags: reservation, online booking, event management, online registration, seat p
 Requires at least: 5.3
 Requires PHP: 7.2.28
 Tested up to: 7.1
-Stable tag: 1.81.0
+Stable tag: 1.81.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
@@ -51,6 +51,9 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 10. Companion app QR code scanning
 
 == Changelog ==
+
+= 1.81.1 =
+* Fixed spelling and grammar mistakes in the plugin texts.
 
 = 1.81.0 =
 * Bookings can now be paid for with WooCommerce, using the payment methods your store already offers.
