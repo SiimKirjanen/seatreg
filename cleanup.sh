@@ -26,6 +26,19 @@ FILES_TO_REMOVE=(
     "tests"
     "node_modules"
     "cleanup.sh"
+    # Library development scripts and demos
+    "php/libs/stripe-php/build.php"
+    "php/libs/stripe-php/update_certs.php"
+    "php/libs/stripe-php/Makefile"
+    "php/libs/stripe-php/.php-cs-fixer.php"
+    "php/libs/stripe-php/phpstan.neon.dist"
+    "php/libs/stripe-php/phpstan-baseline.neon"
+    "php/libs/stripe-php/phpdoc.dist.xml"
+    "php/libs/phpqrcode/index.php"
+    "php/libs/phpqrcode/tools"
+    "php/libs/tfpdf/ex.php"
+    "php/libs/tfpdf/ex.pdf"
+    "php/libs/tfpdf/HelloWorld.txt"
 )
 
 # Prompt the user for confirmation
