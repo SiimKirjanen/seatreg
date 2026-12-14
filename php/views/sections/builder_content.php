@@ -53,7 +53,7 @@
 
 		<div class="build-area-side">
 			<div class="side-option delete-box" data-action="1" title="Delete selected"></div>
-			<div class="side-option legend-option" data-action="2" title="Legends" data-toggle="modal" data-target="#legends-dialog"></div>
+			<div class="side-option legend-option" data-action="2" title="Legends"></div>
 			<div class="side-option bubble-text" data-action="4" title="Hover text"></div>
 			<div class="side-option palette-call" data-action="5" title="Color"></div>
 			<?php $seatregSeatColorsTitle = _x('%s status colors', 'layout builder button and dialog title for the colors of booked, selected and locked seats', 'seatreg'); ?>
@@ -431,137 +431,66 @@
 		</div>
 	</div>
 
-	<!-- Legend dialog-->
-	<div id="legend-dialog" title="Legends" class="display-none">
-		<div class="legend-dialog-upper">
-			<ul class="legend-dialog-info">
-			</ul>
+	<div class="modal fade" id="legend-dialog" tabindex="-1" role="dialog" aria-labelledby="legend-dialog-title" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered legend-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="legend-dialog-title"><?php esc_html_e('Legends', 'seatreg');?></h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="<?php esc_attr_e('Close', 'seatreg');?>"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="modal-body">
+				<p class="legend-selection" id="legend-selection"></p>
+				<p class="legend-selection legend-selection--none" id="legend-no-selection"><?php esc_html_e('Select boxes in the layout to apply a legend to them.', 'seatreg');?></p>
 
-			<div class="legend-dialog-commands">
-				<div class="legend-dialog-div">
-					<label for="use-select" class="legend-dialog-label"><?php esc_html_e('Existing legends:', 'seatreg');?></label>
-					<select class="legend-select" id="use-select"></select> <br>
-					<button type="button" id="apply-legend" class="btn btn-secondary d-block btn-sm"><?php esc_html_e('Apply legend', 'seatreg');?></button> 
-				</div>
+				<p class="legend-empty" id="legend-empty"><?php esc_html_e('No legends yet. A legend gives boxes a color and a name, and the registration page lists it under the layout.', 'seatreg');?></p>
+				<ul class="legend-list" id="legend-list"></ul>
 
-				<div class="legend-dialog-div">
-					<label for="delete-select" class="legend-dialog-label"><?php esc_html_e('Remove legend from registration:', 'seatreg');?></label>
-					<select class="legend-select" id="delete-select"></select>
-					<button type="button" id="delete-legend" class="btn btn-secondary d-block btn-sm"><?php esc_html_e('Delete', 'seatreg');?></button> 
-				</div>
+				<button type="button" class="btn btn-outline-primary btn-sm" id="legend-new">+ <?php esc_html_e('New legend', 'seatreg');?></button>
 
-				<div class="legend-dialog-div">
-					<label for="legend-delete-select-room" class="legend-dialog-label"><?php
-						seatreg_noun_span('room', 'singular', SeatregTerminologyService::variants(
-							/* translators: %s: the word the admin uses for a room */
-							__('Remove legend from this %s:', 'seatreg'),
-							/* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-							_x('Remove legend from this %s:', 'room word is masculine', 'seatreg'),
-							/* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-							_x('Remove legend from this %s:', 'room word is feminine', 'seatreg'),
-							/* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
-							_x('Remove legend from this %s:', 'room word is neuter', 'seatreg')
-						));
-					?></label>
-					<select class="legend-select-room" id="legend-delete-select-room"></select> 
-					<button type="button" id="delete-legend-from-room" class="btn btn-secondary d-block btn-sm"><?php esc_html_e('Remove', 'seatreg');?></button>
-				</div>
-
-				<div class="legend-dialog-div">
-					<label for="legend-change-select" class="legend-dialog-label"><?php esc_html_e('Change legend', 'seatreg');?>:</label>
-					<select id="legend-change-select" class="legend-select"></select> 
-					<button type="button" id="change-legend" class="btn btn-secondary d-block btn-sm"><?php esc_html_e('Change', 'seatreg');?></button>
-				</div>
+				<form class="legend-form" id="legend-form" data-mode="create" novalidate hidden>
+					<h5 class="legend-form__title">
+						<span class="legend-form__create-only"><?php esc_html_e('New legend', 'seatreg');?></span>
+						<span class="legend-form__edit-only"><?php esc_html_e('Edit legend', 'seatreg');?></span>
+					</h5>
+					<div class="legend-form__fields">
+						<div class="form-group legend-form__name">
+							<label for="legend-name"><?php esc_html_e('Name', 'seatreg');?></label>
+							<input type="text" id="legend-name" class="form-control" autocomplete="off">
+							<div class="invalid-feedback" id="legend-name-error"></div>
+						</div>
+						<div class="form-group">
+							<div class="legend-form__label"><?php esc_html_e('Color', 'seatreg');?></div>
+							<div id="legend-color-picker" class="legend-color-picker"></div>
+							<div class="invalid-feedback" id="legend-color-error"></div>
+						</div>
+					</div>
+					<div class="legend-form__actions">
+						<button type="button" class="btn btn-link btn-sm legend-form__edit-only" id="legend-remove-from-room"><?php
+							seatreg_noun_span('room', 'singular', SeatregTerminologyService::variants(
+								/* translators: %s: the word the admin uses for a room */
+								__('Remove from this %s', 'seatreg'),
+								/* translators: %s: the word the admin uses for a room. Only used when the room word is masculine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Remove from this %s', 'room word is masculine', 'seatreg'),
+								/* translators: %s: the word the admin uses for a room. Only used when the room word is feminine in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Remove from this %s', 'room word is feminine', 'seatreg'),
+								/* translators: %s: the word the admin uses for a room. Only used when the room word is neuter in your language. If the sentence reads the same for every gender, give it the same translation as without this context. */
+								_x('Remove from this %s', 'room word is neuter', 'seatreg')
+							));
+						?></button>
+						<button type="button" class="btn btn-default btn-sm" id="legend-form-cancel"><?php esc_html_e('Cancel', 'seatreg');?></button>
+						<button type="submit" class="btn btn-primary btn-sm" id="legend-form-submit">
+							<span class="legend-form__create-only"><?php esc_html_e('Create legend', 'seatreg');?></span>
+							<span class="legend-form__edit-only"><?php esc_html_e('Save changes', 'seatreg');?></span>
+						</button>
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal"><?php esc_html_e('Close', 'seatreg');?></button>
 			</div>
 		</div>
-
-		<div id="legend-creator">
-			<div class="legend-dialog-slide">
-				<div>
-					<label for="new-legend-text" class="legend-dialog-label-step"> 
-						<span class="legend-step"><?php esc_html_e('Step 1.', 'seatreg');?> </span> <span><?php esc_html_e('Enter legend name', 'seatreg');?>:</span>
-					</label>
-				</div>
-				<input type="text" id="new-legend-text" class="form-control"><br>
-				<span id="new-legend-text-rem"></span><br>
-				<div class="next-step step-btn" data-slide="1" data-slide-open="2"><?php esc_html_e('Step 2.', 'seatreg');?>  <span class="glyphicon glyphicon-arrow-right"></span></div>
-			</div>
-
-			<div class="legend-dialog-slide">
-				<div>
-					<label class="legend-dialog-label-step">
-						<span class="legend-step"><?php esc_html_e('Step 2.', 'seatreg');?> </span><span><?php esc_html_e('Choose legend color', 'seatreg');?>:</span>
-					</label>
-				</div>
-
-				<div id="picker2" class="legends-color-picker"></div>
-				<div class="prev-step step-btn" data-slide="2" data-slide-open="1"><?php esc_html_e('Step 1.', 'seatreg');?> <span class="glyphicon glyphicon-arrow-left"></span></div>
-				<div class="next-step step-btn" data-slide="2" data-slide-open="3"><?php esc_html_e('Step 3.', 'seatreg');?> <span class="glyphicon glyphicon-arrow-right"></span></div>
-			</div>
-			<div class="legend-dialog-slide">
-				<div>
-					<label class="legend-dialog-label-step">
-						<span class="legend-step"><?php esc_html_e('Step 3.', 'seatreg');?> </span><span><?php esc_html_e('Review new legend', 'seatreg');?></span>
-					</label>
-				</div>
-
-				<div id="dummy-legend">
-					<div class="legend-box" style="background-color: #61B329"></div>
-					<span class="dialog-legend-text"></span>
-					<input type="hidden" id="hiddenColor" value="#61B329">
-				</div>
-
-				<div id="create-new-legend" class="green-toggle"><?php esc_html_e('Create new legend', 'seatreg');?></div>
-
-				<div class="prev-step step-btn" data-slide="3" data-slide-open="2"><?php esc_html_e('Step 2.', 'seatreg');?> <span class="glyphicon glyphicon-arrow-left"></span></div>
-			</div>	
 		</div>
-
-		<div class="toggle-lcreator-wrap">
-			<div id="toggle-lcreator" class="green-toggle"><?php esc_html_e('Create new legend', 'seatreg');?></div>
-		</div>
-
-		<div id="legend-change-wrap">
-			<div id="legend-change-wrap-inner">
-				<div class="legend-change-name change-wrap-section">
-					<label for="old-legend-name"><?php esc_html_e('Enter new name', 'seatreg');?></label>
-					<input type="text" id="new-legend-name" class="form-control" maxlength="20">
-					<input type="hidden" id="old-legend-name">
-					<div id="new-legend-name-info"></div>
-					<div class="d-flex justify-content-between align-items-center pr-3">
-						<div id="apply-new-legend-name" class="legend-dialog-btn green-btn"><?php esc_html_e('Change name', 'seatreg');?></div>
-						<span class="change-btn" data-slide="1" data-slide-open="2"><?php esc_html_e('Back', 'seatreg');?><span class="glyphicon glyphicon-arrow-right"></span></span>
-					</div>
-				</div>
-
-				<div class="legend-change-preview change-wrap-section">	
-					<div><?php esc_html_e('Change legend', 'seatreg');?></div>
-					<div class="change-dummy">
-						<div class="legend-box-2"></div>
-						<span class="dialog-legend-text-2"></span>
-					</div>
-					<div class="d-flex justify-content-between pr-3">
-						<span class="change-btn" data-slide="2" data-slide-open="1"><span class="glyphicon glyphicon-arrow-left"></span><?php esc_html_e('Change name', 'seatreg');?> </span>
-						<span class="change-btn" data-slide="2" data-slide-open="3"><?php esc_html_e('Change color', 'seatreg');?> <span class="glyphicon glyphicon-arrow-right"></span></span>
-					</div>
-				</div>
-
-				<div class="legend-change-color change-wrap-section" style="text-align:center">
-					<div id="legend-change-color-pic" class="legend-change-color-pic"></div>
-					<input type="hidden" id="change-chosen-color">
-					<div id="new-legend-color-info"></div>
-					<span class="change-btn btn-left" data-slide="3" data-slide-open="2"><span class="glyphicon glyphicon-arrow-left"></span> <?php esc_html_e('Back', 'seatreg');?></span>
-					<div id="apply-new-legend-color" class="legend-dialog-btn green-btn"><?php esc_html_e('Change color', 'seatreg');?></div>
-				</div>
-			</div>
-
-			<div class="close-wrap">
-				<div id="close-legend-change"><?php esc_html_e('Close legend change', 'seatreg');?></div>
-			</div>
-		</div>		
-	</div> 
-
-	<!-- end of #legend-dialog -->
+	</div>
 
 	<div class="modal vert-modal fade" id="layout-start-dialog" tabindex="-1" role="dialog" aria-hidden="true">
 		<div class="modal-dialog vert-modal-dialog">
