@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; 
 }
 require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregBookingsFile.php');
-require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/libs/tfpdf/tfpdf.php' );
+require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregTFPDF.php' );
 
-class SeatregPDF extends tFPDF {
+class SeatregPDF extends SeatregTFPDF {
     private $title = null;
     private $currentDate = null;
     private $currentTimestamp = null;
@@ -122,6 +122,6 @@ class SeatregBookingsPDF extends SeatregBookingsFile {
             $this->pdf->Ln(10);
         }
             
-        $this->pdf->Output($this->fileName .'.pdf', 'I');	
+        $this->pdf->outputInline( $this->fileName . '.pdf' );
     }
 }
