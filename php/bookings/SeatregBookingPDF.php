@@ -1,9 +1,9 @@
 <?php
 if(!defined('ABSPATH')) exit;
 
-require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/libs/tfpdf/tfpdf.php' );
+require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregTFPDF.php' );
 
-class SeatregBookingPDF extends tFPDF {
+class SeatregBookingPDF extends SeatregTFPDF {
     private $_bookingId;
     private $_bookings;
     private $_bookingData;
@@ -158,7 +158,7 @@ class SeatregBookingPDF extends tFPDF {
     public function printPDF() {
         $this->buildDocument();
 
-        $this->Output($this->getFileName(), 'I');
+        $this->outputInline( $this->getFileName() );
     }
 
     /**
