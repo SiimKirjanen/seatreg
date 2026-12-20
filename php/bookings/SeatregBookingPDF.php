@@ -162,17 +162,37 @@ class SeatregBookingPDF extends SeatregTFPDF {
     }
 
     /**
+     * Write the PDF into its own temp folder, so an email attachment keeps the booking's file name.
+     * Remove it with deleteTempFile() once the email is sent.
      *
-     * Build the document and return it as a string instead of streaming it to the browser.
-     * Used for email attachments so the PDF never has to be written to disk.
-     *
-     * @return string Raw PDF bytes
-     *
+     * @return string Path to the PDF, or '' when it could not be written.
      */
-    public function getPDFString() {
-        $this->buildDocument();
+    public function saveToTempFile() {
+        $folder = trailingslashit( get_temp_dir() ) . 'seatreg-' . wp_generate_password( 12, false );
 
-        return $this->Output('S');
+        if ( ! wp_mkdir_p( $folder ) ) {
+            return '';
+        }
+
+        $this->buildDocument();
+        $path = $folder . '/' . $this->getFileName();
+
+        if ( file_put_contents( $path, $this->Output('S') ) === false ) {
+            @rmdir( $folder );
+
+            return '';
+        }
+
+        return $path;
+    }
+
+    public static function deleteTempFile( $path ) {
+        if ( ! $path ) {
+            return;
+        }
+
+        @unlink( $path );
+        @rmdir( dirname( $path ) );
     }
 
     protected function buildDocument() {

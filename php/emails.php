@@ -101,8 +101,7 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
         }
     }
 
-    $pdfContent = '';
-    $pdfFileName = '';
+    $pdfPath = '';
 
     if( $template && SeatregTemplateService::doesTemplateKeywordExist($template, SEATREG_TEMPLATE_BOOKING_PDF_ATTACHMENT) ) {
         require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregBookingPDF.php' );
@@ -111,13 +110,10 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
 
         if( $bookingData ) {
             $pdf = new SeatregBookingPDF($bookingId, $bookings, $bookingData);
-            $pdfContent = $pdf->getPDFString();
-            $pdfFileName = $pdf->getFileName();
-            $pdfAttached = true;
+            $pdfPath = $pdf->saveToTempFile();
+            $pdfAttached = (bool) $pdfPath;
         }
     }
-
-    SeatregEmailTemplateService::prepareBookingPdfAttachment($pdfContent, $pdfFileName);
 
     $qrImage = null;
 
@@ -146,10 +142,13 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
     $isSent = wp_mail($bookerEmail, $emailSubject, $message, array(
         "Content-type: text/html",
         "FROM: $fromEmail"
-    ));
+    ), $pdfPath ? array($pdfPath) : array());
 
-    //Release the PDF and QR code so later emails in this request don't get them attached.
-    SeatregEmailTemplateService::prepareBookingPdfAttachment();
+    if( $pdfPath ) {
+        SeatregBookingPDF::deleteTempFile($pdfPath);
+    }
+
+    //Remove the QR code so later emails in this request don't get it embedded.
     remove_action( 'phpmailer_init', $embedQrCode );
 
     if($isSent) {
