@@ -217,7 +217,6 @@ function seatreg_generate_admin_strings() {
     $translations->hoverError = esc_html__('Error while creating hover', 'seatreg');
     $translations->legendChangeError = esc_html__('Error while changing legend', 'seatreg');
     $translations->legendNameTaken = esc_html__('Legend name is taken', 'seatreg');
-    $translations->lagendNameMissing = esc_html__('Legend name missing!', 'seatreg');
     $translations->legendColorTaken = esc_html__('Legend color is taken. Choose another', 'seatreg');
     $translations->legendAddedTo = esc_html__('Legend added to', 'seatreg');
     $translations->oneRoomNeeded = SeatregTerminologyService::variants(
@@ -254,7 +253,6 @@ function seatreg_generate_admin_strings() {
     $translations->illegalCharactersDetecCouponCode = esc_html__('Illegal characters detected in coupon code', 'seatreg');
     $translations->couponCodeLengthLimitExceeded = esc_html__('Coupon code can\'t be longer than 20 characters', 'seatreg');
     $translations->illegalCharactersDetecDiscount = esc_html__('Illegal characters detected in discount value', 'seatreg');
-    $translations->missingName = esc_html__('Name missing', 'seatreg');
     $translations->cantDeleteRoom = SeatregTerminologyService::variants(
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name */
         esc_html__('You can\'t delete %1$s %2$s because it contains pending or confirmed seats. You must remove them with the booking manager first.', 'seatreg'),
@@ -278,8 +276,6 @@ function seatreg_generate_admin_strings() {
     $translations->loading = esc_html__('Loading...', 'seatreg');
     $translations->selectBoxesToDelete = esc_html__('Select box/boxes you want to delete', 'seatreg');
     $translations->colorApplied = esc_html__('Color applied', 'seatreg');
-    $translations->noLegendsCreated = esc_html__('You have not made any legends yet', 'seatreg');
-    $translations->_noSelectBoxToAddLegend = esc_html__(' You have not selected any box/boxes to add legends', 'seatreg');
     $translations->_charRemaining = esc_html__(' characters remaining', 'seatreg');
     $translations->deleteRoomConfirm = SeatregTerminologyService::variants(
         /* translators: %1$s: the word the admin uses for a room, %2$s: the room name */
@@ -292,10 +288,10 @@ function seatreg_generate_admin_strings() {
         esc_html_x('Are you sure you want to delete %1$s %2$s?', 'room word is neuter', 'seatreg')
     );
     $translations->unsavedChanges = esc_html__('Unsaved changes. Are you sure you want to leave?', 'seatreg');
-    $translations->createLegend = esc_html__('Create new legend', 'seatreg');
-    $translations->cancelLegendCreation = esc_html__('Cancel legend creation', 'seatreg');
-    $translations->chooseLegend = esc_html__('Choose legend', 'seatreg');
     $translations->enterLegendName = esc_html__('Enter legend name', 'seatreg');
+    $translations->legendApply = esc_html__('Apply to selection', 'seatreg');
+    $translations->legendDeleteQuestion = esc_html__('Delete this legend? Boxes that have it keep their color.', 'seatreg');
+    $translations->edit = esc_html__('Edit', 'seatreg');
     $translations->ok = esc_html__('Ok', 'seatreg');
     $translations->cancel = esc_html__('Cancel', 'seatreg');
     $translations->open = esc_html__('Open', 'seatreg');
