@@ -68,7 +68,11 @@ function seatreg_load_admin_scripts($hook) {
 		wp_enqueue_script('jstz', plugins_url('js/jstz-1.0.4.min.js', dirname(__FILE__) ), array(), '1.0.4', true);
 		wp_enqueue_script('seatreg_builder_script', plugins_url('js/build.js', dirname(__FILE__) ), array('jquery','jquery-ui-core','alertify','vanilla_picker','powertip', 'seatreg-utils', 'seatreg_admin'), '1.19.0', true);
 
-		$seatreg_admin_strings_json = wp_json_encode(seatreg_generate_admin_strings());
+		//wp_localize_script() decodes HTML entities, and a decoded &quot; would end a string inside the JSON
+		$seatreg_admin_strings = map_deep(seatreg_generate_admin_strings(), function($text) {
+			return html_entity_decode($text, ENT_QUOTES, 'UTF-8');
+		});
+		$seatreg_admin_strings_json = wp_json_encode($seatreg_admin_strings, JSON_HEX_AMP);
 		if ($seatreg_admin_strings_json === false) {
 			$seatreg_admin_strings_json = '{}';
 		}
