@@ -135,10 +135,11 @@
 }
 
 .seatreg-map-builder-page .cre-del-room-wrapper {
-	width: 270px;
-	margin: 10px auto 0;
-	overflow: hidden;
-	text-align: center;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 5px 27px;
+	margin-top: 10px;
 	font-size: 18px;
 }
 .seatreg-map-builder-page .room-action {
@@ -151,9 +152,6 @@
 	line-height: 18px;
 }
 
-.seatreg-map-builder-page #current-room-delete {
-	float: right;
-}
 .seatreg-map-builder-page #current-room-delete:hover {
 	
 	color:red;
@@ -934,11 +932,6 @@
 	/*cursor: url("css/lasso2.cur"), auto !important;
 	cursor: url(lasso_tool_new.png) 8 8, auto !important;*/
 }
-
-.seatreg-map-builder-page #new-room-create {
-	float: left;
-}
-
 
 .seatreg-map-builder-page #new-room-create:hover {
 	color:rgb(88, 196, 15);

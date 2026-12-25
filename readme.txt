@@ -54,6 +54,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 
 = 1.81.2 =
 * Fixed opening booking PDFs in some setups.
+* Fixed the map builder not loading properly in some languages.
 
 = 1.81.1 =
 * Fixed spelling and grammar mistakes in the plugin texts.
