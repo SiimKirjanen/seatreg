@@ -709,43 +709,16 @@
 		}
 	};
 
-	//add new legend to registration
-	Registration.prototype.addLegendBox = function(text, color) {
-		var arrLength = this.allLegends.length;
-
-		for(var i = 0; i < arrLength; i++) {
-			if(this.allLegends[i].text == text) {
-				$('#new-legend-text').focus();
-				alertify.set({ 
-					labels: {
-				    	ok     : translator.translate('ok'),
-				    	cancel: translator.translate('cancel')
-					},
-					buttonFocus: "ok"  
-				});
-
-				alertify.alert(translator.translate('legendNameTaken'));
-
-				return false;
-			}
-			if(this.allLegends[i].color == color) {
-				alertify.set({ 
-					labels: {
-				    	ok     : translator.translate('ok'),
-				    	cancel: translator.translate('cancel')
-					},
-					buttonFocus: "ok"  
-				});
-
-				alertify.alert(translator.translate('legendColorTaken'));
-				return false;
-			}
-		}
-
+	Registration.prototype.addLegend = function(text, color) {
 		this.allLegends.unshift(new Legend(text,color));
 		this.needToSave = true;
-		this.updateLegendSelect();
-		return true;		
+	};
+
+	//another legend than the one named except already has this text or color
+	Registration.prototype.legendTaken = function(property, value, except) {
+		return this.allLegends.some(function(legend) {
+			return legend.text !== except && legend[property] === value;
+		});
 	};
 
 	//adds existing legend to box/boxes
@@ -853,7 +826,6 @@
 		}
 		this.needToSave = true;
 		this.removeLegendFromBoxes(legendText);
-		this.updateLegendSelect();
 		this.createLegendBox();
 	};
 
@@ -916,21 +888,10 @@
 		return true;
 	};
 
-	//change legend select element. add options
-	Registration.prototype.updateLegendSelect = function() {
-		var arrLength = this.allLegends.length;
-		$('.legend-select').empty();
-		$('.legend-select-room').empty();
-
-		for(var i = 0; i < arrLength; i++) {
-			$('.legend-select').append($('<option>').text(this.allLegends[i].text));
-		}
-
-		var arrLength2 = this.rooms[this.currentRoom].legends.length;
-
-		for(var i = 0; i < arrLength2; i++) {
-			$('.legend-select-room').append($('<option>').text(this.rooms[this.currentRoom].legends[i].text));
-		}
+	Registration.prototype.currentRoomHasLegend = function(legendText) {
+		return this.rooms[this.currentRoom].legends.some(function(legend) {
+			return legend.text === legendText;
+		});
 	};
 
 	//check if active boxes have hover text already. if so then add text to existingHover array
@@ -1185,30 +1146,6 @@
 				}
 		    }
 		}
-	};
-
-	Registration.prototype.legendNameExists = function(legendName) {
-		var legendArrayLength = this.allLegends.length;
-
-		for(var i = 0; i < legendArrayLength; i++) {
-			if(this.allLegends[i].text == legendName) {
-				return true;
-			}
-		}
-
-		return false;
-	};
-
-	Registration.prototype.legendColorExists = function(legendColor) {
-		var legendArrayLength = this.allLegends.length;
-
-		for(var i = 0; i < legendArrayLength; i++) {
-			if(this.allLegends[i].color == legendColor) {
-				return true;
-			}
-		}
-
-		return false;
 	};
 
 	Registration.prototype.initToolTip = function() {
@@ -2741,7 +2678,7 @@
 		var buildControlsHeight = $('.build-controls').outerHeight(true);
 		var extraHeight = 200;
 
-		$('.build-area-wrapper').height(screenHeight - buildHeadHeight - buildSectionHeight - buildControlsHeight - extraHeight);
+		$('.build-area-wrapper').width('').height(screenHeight - buildHeadHeight - buildSectionHeight - buildControlsHeight - extraHeight);
 	};
 
 	/*
@@ -3058,6 +2995,35 @@
 	    handle: ".modal-header"
 	});
 	
+	//Dragging the resize handle also reaches the builder as a mousedown and a click. Without this the lasso
+	//blocks the resize and the other tools draw where the handle is dropped
+	$('#build-section').each(function() {
+		var resizing = false;
+
+		this.addEventListener('mousedown', function(e) {
+			resizing = isOnResizeHandle($(this).find('.build-area-wrapper')[0], e);
+
+			if(resizing) {
+				e.stopPropagation();
+			}
+		}, true);
+
+		this.addEventListener('click', function(e) {
+			if(resizing) {
+				e.stopPropagation();
+			}
+			resizing = false;
+		}, true);
+	});
+
+	function isOnResizeHandle(element, e) {
+		var rect = element.getBoundingClientRect();
+		var handleSize = Math.max(15, element.offsetWidth - element.clientWidth);
+
+		return e.clientX <= rect.right && e.clientX > rect.right - handleSize &&
+			e.clientY <= rect.bottom && e.clientY > rect.bottom - handleSize;
+	}
+
 	//----Dialogs----
 
 	$('#hover-dialog').on('show.bs.modal', function() {
@@ -3400,53 +3366,6 @@
 		reg.changeSeatColor($(this).data('status'), $(this).val());
 	});
 
-    $('#legend-dialog').dialog({
-    	autoOpen: false,
-    	width: 500,
-    	//modal: true,
-    	position: {my:"center", at:"center", of: window},
-    	buttons: [ { text: "Close", class: 'btn btn-default', tabIndex: -1, click: function() { $( this ).dialog( "close" ); } } ],
-    	closeOnEscape: true,
-    	show: {
-			effect: "drop",
-			direction: "up"
-		},
-		hide: {
-			effect: "drop",
-			direction: "down"
-		},
-		open: function(event, ui) {
-			$('#toggle-lcreator').removeClass('change-btn-to-red change-btn-to-green red-toggle').addClass('green-toggle');
-			$('#legend-creator').removeAttr('style');
-
-			var showInfo = cahngeLegendDialogMessage();
-
-			if(showInfo) {
-				$('.legend-dialog-info').css('display','block');
-			}else {
-				$('.legend-dialog-info').css('display','none');
-			}
-
-			cleanUpLegendDialog();
-
-			if(reg.allLegends.length > 0) {
-				$('.legend-dialog-commands').css('display','block');
-			}else {
-				$('.legend-dialog-commands').css('display','none');
-			}
-
-			$('.legend-dialog-upper').css('display','block');
-		},
-		close: function(event, ui) {
-			$('#toggle-lcreator').text('Create new legend');
-			$('.legend-creator').css('display','none');
-			$('.legend-dialog-upper').css('display','block');
-			$('#legend-change-wrap').css('display','none');
-			$('.toggle-lcreator-wrap').css('display','block');
-
-		}
-    });
-
 	$('#room-selection-wrapper').on('click', '.room-reorder', function (e) {
 		e.preventDefault();
 
@@ -3480,400 +3399,191 @@
 		},
 	});
 	
-    //color picker for legends
+	var LEGEND_STARTING_COLORS = ['rgba(97,179,41,1)', 'rgba(33,150,243,1)', 'rgba(156,39,176,1)', 'rgba(255,152,0,1)', 'rgba(0,188,212,1)', 'rgba(233,30,99,1)', 'rgba(121,85,72,1)', 'rgba(96,125,139,1)'];
+	var editedLegend = null;
+	var legendColorTouched = false;
+	var $legendForm = $('#legend-form');
+	var $legendName = $('#legend-name');
+
 	var legendColorPicker = new Picker({
-		parent: document.querySelector('#picker2'),
+		parent: document.querySelector('#legend-color-picker'),
 		popup: false,
 		alpha: true,
 		editor: true,
 		editorFormat: 'rgb',
-		color: '#61B329',
-		onChange: function (color) {
-			$('#dummy-legend .legend-box').css("background-color", color.rgbaString);
-			$('#hiddenColor').val(color.rgbaString);
+		color: LEGEND_STARTING_COLORS[0],
+		onChange: function() {
+			legendColorTouched = true;
+			showLegendError('color', '');
 		},
+	});
+
+	function renderLegendDialog() {
+		var canApply = reg.activeBoxArray.length > 0;
+		var $list = $('#legend-list').empty();
+
+		$('#legend-selection').text(reg.activeBoxesInfo()).prop('hidden', !canApply);
+		$('#legend-no-selection').prop('hidden', canApply);
+		$('#legend-empty').prop('hidden', reg.allLegends.length > 0 || !$legendForm.prop('hidden'));
+
+		reg.allLegends.forEach(function(legend) {
+			$list.append(legendRow(legend, canApply));
+		});
+	}
+
+	function legendRow(legend, canApply) {
+		var $row = $('<li class="legend-row">').toggleClass('legend-row--edited', legend.text === editedLegend);
+		var $actions = $('<div class="legend-row__actions">').append(
+			$('<button type="button" class="btn btn-outline-primary btn-sm legend-row__apply">')
+				.text(translator.translate('legendApply'))
+				.prop('disabled', !canApply)
+				.on('click', function() {
+					reg.changeLegend(legend.text);
+					renderLegendDialog();
+				}),
+			legendIconButton('edit', translator.translate('edit')).on('click', function() {
+				openLegendForm(legend);
+			}),
+			legendIconButton('trash', translator.translate('delete')).on('click', function() {
+				askToDeleteLegend($row, legend);
+			})
+		);
+
+		return $row.append(
+			$('<span class="legend-row__swatch">').css('background-color', legend.color),
+			$('<span class="legend-row__name">').text(legend.text),
+			$actions
+		);
+	}
+
+	function legendIconButton(icon, label) {
+		return $('<button type="button" class="btn btn-default btn-sm legend-row__icon">')
+			.attr({ title: label, 'aria-label': label })
+			.append($('<span class="dashicons" aria-hidden="true">').addClass('dashicons-' + icon));
+	}
+
+	function askToDeleteLegend($row, legend) {
+		$row.find('.legend-row__actions').replaceWith(
+			$('<div class="legend-row__confirm">').append(
+				$('<span class="legend-row__question">').text(translator.translate('legendDeleteQuestion')),
+				$('<button type="button" class="btn btn-danger btn-sm legend-row__delete">')
+					.text(translator.translate('delete'))
+					.on('click', function() {
+						if(legend.text === editedLegend) {
+							closeLegendForm();
+						}
+
+						reg.removeLegend(legend.text);
+						renderLegendDialog();
+					}),
+				$('<button type="button" class="btn btn-default btn-sm">')
+					.text(translator.translate('cancel'))
+					.on('click', renderLegendDialog)
+			)
+		);
+	}
+
+	function unusedLegendColor() {
+		var unused = LEGEND_STARTING_COLORS.filter(function(color) {
+			return !reg.legendTaken('color', color);
+		});
+
+		return unused.length > 0 ? unused[0] : LEGEND_STARTING_COLORS[0];
+	}
+
+	function openLegendForm(legend) {
+		editedLegend = legend ? legend.text : null;
+		legendColorTouched = false;
+
+		$legendForm.attr('data-mode', legend ? 'edit' : 'create').prop('hidden', false);
+		$('#legend-new').prop('hidden', true);
+		$('#legend-remove-from-room').prop('hidden', !legend || !reg.currentRoomHasLegend(legend.text));
+		showLegendError('name', '');
+		showLegendError('color', '');
+		$legendName.val(legend ? legend.text : '');
+		legendColorPicker.setColor(legend ? legend.color : unusedLegendColor(), true);
+
+		renderLegendDialog();
+		$legendName.trigger('focus');
+	}
+
+	function closeLegendForm() {
+		editedLegend = null;
+		$legendForm.prop('hidden', true);
+		$('#legend-new').prop('hidden', false);
+		renderLegendDialog();
+	}
+
+	function showLegendError(field, message) {
+		$('#legend-' + field + '-error').text(message).toggleClass('d-block', message !== '');
+
+		if(field === 'name') {
+			$legendName.toggleClass('is-invalid', message !== '');
+		}
+	}
+
+	$('#legend-new').on('click', function() {
+		openLegendForm(null);
+	});
+
+	$('#legend-form-cancel').on('click', closeLegendForm);
+
+	$legendName.on('input', function() {
+		showLegendError('name', '');
+	});
+
+	$legendForm.on('submit', function(e) {
+		e.preventDefault();
+
+		var name = $legendName.val().trim();
+		var color = legendColorPicker.color.rgbaString;
+		var nameChanged = name !== editedLegend;
+		var colorChanged = !editedLegend || legendColorTouched;
+
+		if(name === '') {
+			showLegendError('name', translator.translate('enterLegendName'));
+			$legendName.trigger('focus');
+			return;
+		}
+
+		if(nameChanged && reg.legendTaken('text', name, editedLegend)) {
+			showLegendError('name', translator.translate('legendNameTaken'));
+			$legendName.trigger('focus');
+			return;
+		}
+
+		if(colorChanged && reg.legendTaken('color', color, editedLegend)) {
+			showLegendError('color', translator.translate('legendColorTaken'));
+			return;
+		}
+
+		if(!editedLegend) {
+			reg.addLegend(name, color);
+		}else {
+			if(colorChanged) {
+				reg.changeLegendColorTo(editedLegend, color);
+				reg.reColorLegendBoxes(editedLegend, color);
+			}
+
+			if(nameChanged) {
+				reg.changeLegendTo(editedLegend, name);
+			}
+		}
+
+		closeLegendForm();
+	});
+
+	$('#legend-remove-from-room').on('click', function() {
+		var room = reg.rooms[reg.currentRoom];
+
+		room.removeLegendFromRoomBoxes(editedLegend);
+		room.removeLegendFromRoom(editedLegend);
+		closeLegendForm();
 	});
 
 	/*
 		*--------button click listeners--------
 	*/
-
-	$('#legend-creator .step-btn').on('click', function() {
-		var currentSlide = $(this).attr('data-slide');
-		var nextSlide = $(this).attr('data-slide-open');
-
-		if(nextSlide == 1) { //step 1
-			$('#legend-creator .legend-dialog-slide').animate({
-				height: "140px"
-			},1000, "easeOutCubic");
-
-			$('#legend-creator').animate({
-				marginLeft: "+=500px"	
-			},1000,"easeOutCubic");
-
-		}else if(nextSlide == 2) { //step 2
-			if(currentSlide == 1) {  //step 1 open				
-				if($('#new-legend-text').val() !== "") {
-					if(!reg.legendNameExists($('#new-legend-text').val())) {
-						$('#legend-creator .legend-dialog-slide').animate({
-							height: "300px"
-						},1000, "easeOutCubic");
-						$('#legend-creator').animate({
-							marginLeft: "-=500px"
-						},1000,"easeOutCubic");
-					}else {
-						$('#new-legend-text-rem').html('<span style="color:red">'+ translator.translate('legendNameTaken') +'</span>');
-					}
-				}else {
-					$('#new-legend-text-rem').html('<span style="color:red">' + translator.translate('lagendNameMissing') + '</span>');
-				}
-			}else if(currentSlide == 3) { //step 3 open
-				$('#legend-creator .legend-dialog-slide').animate({
-						height: "300px"
-				},1000, "easeOutCubic");
-
-				$('#legend-creator').animate({
-					marginLeft: "+=500px"
-				},1000,"easeOutCubic");
-			}
-		}else if(nextSlide == 3) { //step 3
-			$('#legend-creator .legend-dialog-slide').animate({
-						height: "160px"
-					},1000, "easeOutCubic");
-
-			$('#legend-creator').animate({
-					marginLeft: "-=500px"
-					
-			},1000,"easeOutCubic");
-		}
-	});
-
-	function cleanUpLegendDialog() {
-		$('#dummy-legend .dialog-legend-text').text('');
-		$('#new-legend-text').val('');
-		$('#new-legend-text-rem').text('');
-		$('#new-legend-text').removeClass('input-focus');
-	}
-
-	function cahngeLegendDialogMessage() {
-		$('.legend-dialog-info').empty();
-		var showNotify = false;
-		var dialogInfoText = reg.activeBoxesInfo();
-
-		if(reg.allLegends.length == 0) {
-			showNotify = true;
-			$('.legend-dialog-info').append('<li class="legend-dialog-info-box"><span class="glyphicon glyphicon-exclamation-sign"></span>'+ translator.translate('noLegendsCreated') +'</li>');
-			$('.legend-dialog-commands').slideUp();
-		}
-
-		if(dialogInfoText != '') {
-			$('.legend-dialog-div:first').css('display','block');
-			$('#apply-legend').text('Add legend to ' + reg.activeBoxArray.length + ' boxes');
-		}else {
-			showNotify = true;
-			$('#legend-dialog .legend-dialog-info').prepend('<li class="legend-dialog-info-box"><span class="glyphicon glyphicon-exclamation-sign"></span>'+ translator.translate('_noSelectBoxToAddLegend') +'</li>');
-			$('.legend-dialog-div:first').css('display','none');
-		}
-
-		//return true when need to show notify
-		if(showNotify) {
-			return true;
-		}else {
-			return false;
-		}
-	}
-
-	$('#toggle-lcreator').on('click', function() {
-		var toggleBtn = $(this);
-
-		if($('#legend-creator').is(':visible')) {
-			//legend creator is open.now close it
-			//button animation
-			if($('html').hasClass('cssanimations')) {
-				toggleBtn.addClass('change-btn-to-green green-toggle').removeClass('change-btn-to-red red-toggle');
-				toggleBtn.text('Create new legend');
-			}else {
-				toggleBtn.addClass('green-toggle').removeClass('red-toggle').text(translator.translate('createLegend'));
-			}
-
-			//legend creator slide up
-			$('#legend-creator').slideUp(400, function() {
-				cleanUpLegendDialog(); //clean up
-				$('.legend-dialog-slide').removeAttr('style');
-
-				var showNotify = cahngeLegendDialogMessage();
-
-				if(showNotify) {
-					$('.legend-dialog-info').css('display','block');
-				}else {
-					$('.legend-dialog-info').css('display','none');
-				}
-				
-				if(reg.allLegends.length > 0) {
-					$('.legend-dialog-commands').css('display','block');
-				}else {
-					$('.legend-dialog-commands').css('display','none');
-				}
-
-				$('.legend-dialog-upper').slideDown();
-		
-			});
-
-		}else {
-			//legend creator is closed. must open it
-			$('#legend-creator').removeAttr('style');
-
-			if($('.legend-dialog-commands').is(':visible')) {
-				//dialog-commands are visible
-
-				$('.legend-dialog-upper').slideUp(400, function() {
-					if($('html').hasClass('cssanimations')) {
-						toggleBtn.addClass('change-btn-to-red red-toggle').removeClass('change-btn-to-green green-toggle');
-						toggleBtn.text(translator.translate('cancelLegendCreation'));
-					}else {
-						toggleBtn.removeClass('green-toggle').addClass('red-toggle').text(translator.translate('cancelLegendCreation'));					
-					}
-
-					$('#legend-creator').slideDown(400);
-				});
-
-			}else {
-				$('#new-legend-text').val('');
-
-				if($('html').hasClass('cssanimations')) {
-					toggleBtn.addClass('change-btn-to-red red-toggle').removeClass('change-btn-to-green green-toggle');
-					toggleBtn.text(translator.translate('cancelLegendCreation'));
-				}else {
-					toggleBtn.addClass('red-toggle').removeClass('green-toggle').text(translator.translate('cancelLegendCreation'));	
-				}
-
-				$('.legend-dialog-upper').slideUp(400, function() {
-					$('#legend-creator').slideDown();
-				});
-			}
-		}
-	});
-	
-	$('#create-new-legend').on('click', function() {
-		if($('#new-legend-text').val() != '') {
-			var added = reg.addLegendBox($('#new-legend-text').val(), $('#hiddenColor').val());
-
-			if(added) {
-				$('.legend-dialog-info-legend').remove();
-				var showInfo = cahngeLegendDialogMessage(); 
-
-				if(showInfo) {
-					$('.legend-dialog-info').css('display','block');
-				}else {
-					$('.legend-dialog-info').css('display','none');
-				}
-
-				$('#legend-creator').slideUp(400, function() {
-					cleanUpLegendDialog();
-
-					if($('html').hasClass('cssanimations')) {
-						$('#toggle-lcreator').addClass('change-btn-to-green green-toggle').removeClass('change-btn-to-red red-toggle');
-						$('#toggle-lcreator').text('Create new legend');
-					}else {
-						$('#toggle-lcreator').addClass('green-toggle').removeClass('red-toggle').text(translator.translate('createLegend'));
-					}
-
-					$('.legend-dialog-commands').css('display','block');
-					$('.legend-dialog-upper').slideDown();
-				});
-			}
-			
-		}else {
-			$('#new-legend-text').addClass('input-focus').focus();
-			$('#new-legend-text-rem').text(translator.translate('missingName'));
-		}
-	});
-
-	$('#apply-legend').on('click', function() {
-		var selectedLegend = $('#use-select :selected').text();
-
-		if(selectedLegend == '') {
-			alertify.alert(translator.translate('chooseLegend'));
-		}else {
-			reg.changeLegend(selectedLegend);
-		}
-	});
-
-	$('#delete-legend').on('click', function() {
-		var selectedLegend = $('#delete-select :selected').text();
-
-		if(selectedLegend != '') {
-			reg.removeLegend(selectedLegend);
-			var showInfo = cahngeLegendDialogMessage();
-
-			if(showInfo) {
-				$('.legend-dialog-info').css('display','block');
-			}else {
-				$('.legend-dialog-info').css('display','none');
-			}
-		}
-	});
-
-	$('#change-legend').on('click', function() {
-		if($('#legend-change-select :selected').text() != '') {
-			openLegendChangeSection($('#legend-change-select :selected').text());
-		}
-	});
-
-	$('#close-legend-change').on('click', function() {
-		closeLegendChangeSection();
-	});
-
-	//open legend change section in dialog
-	function openLegendChangeSection(legendName) {
-		var legend = legendName;
-		var color = null;
-
-		var arrLength = reg.allLegends.length;
-		for(var i = 0; i < arrLength; i++) {
-			if(reg.allLegends[i].text == legendName) {
-				color = reg.allLegends[i].color;
-				break;
-			}
-		}
-
-		$('#legend-change-wrap-inner').removeAttr('style');
-		$('#legend-change-wrap .legend-box-2').css('background-color', color);
-		$('#legend-change-wrap .dialog-legend-text-2').text(legend);
-		$('.toggle-lcreator-wrap').css('display','none');
-	
-		$('.legend-dialog-upper').slideUp(400, function() {
-			$('#legend-change-wrap-inner').css('margin-left','-500px');
-			$('#legend-change-wrap').slideDown(400, function() {
-			});
-		});
-	}
-
-	function colorToHex(color) {
-	    if (color.substr(0, 1) === '#') {
-	        return color;
-	    }
-
-	    var digits = /(.*?)rgb\((\d+), (\d+), (\d+)\)/.exec(color);
-	    var red = parseInt(digits[2]);
-	    var green = parseInt(digits[3]);
-	    var blue = parseInt(digits[4]);
-		var rgb = blue | (green << 8) | (red << 16);
-		
-	    return digits[1] + '#' + rgb.toString(16);
-	}
-
-	function closeLegendChangeSection() {
-		$('#legend-change-wrap').slideUp(400, function() {
-			$('.toggle-lcreator-wrap').css('display','block');
-			$('.legend-dialog-upper').slideDown(400);
-		})
-	}
-
-	var changeLegendsColorPicker = null;
-	$('#legend-change-wrap-inner .change-btn').on('click', function() {
-		var currentSlide = $(this).attr('data-slide');
-		var targetSlide = $(this).attr('data-slide-open');
-		
-
-		if(targetSlide == 1) {
-			$('#new-legend-name-info').empty();
-			$('#new-legend-name, #old-legend-name').val($('#legend-change-wrap-inner .dialog-legend-text-2').text());
-			$('#legend-change-wrap-inner').animate({
-				marginLeft: "+=500px",
-				height: "150px"
-			},1000,"easeOutCubic");
-		}else if(targetSlide == 3) {
-			$('#new-legend-color-info').empty();
-			var currentColor = $('#legend-change-wrap-inner .legend-box-2').css('background-color');
-
-			if ( changeLegendsColorPicker ) {
-				changeLegendsColorPicker.setColor(currentColor);		    
-				//$('#legend-change-color-pic').colpickSetColor(currentColor.replace('#',''),true);
-			}else {
-				changeLegendsColorPicker = new Picker({
-					parent: document.querySelector('#legend-change-color-pic'),
-					popup: false,
-					alpha: true,
-					editor: false,
-					editorFormat: 'rgb',
-					color: currentColor,
-					onChange: function (color) {
-						$('#change-chosen-color').val(color.rgbaString);	
-					},
-				});
-			}
-			$('#legend-change-wrap-inner').animate({
-				marginLeft: "-=500px",
-				height: "300px"
-			},1000,"easeOutCubic");
-
-		}else if(targetSlide == 2) {
-			if(currentSlide == 1) {
-				$('#legend-change-wrap-inner').animate({
-					marginLeft: "-=500px",
-					height: "150px"
-				},1000,"easeOutCubic");
-			}else {
-				$('#legend-change-wrap-inner').animate({
-					marginLeft: "+=500px",
-					height: "150px"
-				},1000,"easeOutCubic");
-			}	
-		}
-	});
-
-	$('#apply-new-legend-name').on('click', function() {
-		var newLegend = $('#new-legend-name').val();
-		var oldLegend = $('#old-legend-name').val();
-
-		if(newLegend != '') {
-			if(!reg.legendNameExists(newLegend)) {
-				reg.changeLegendTo(oldLegend, newLegend);
-				$('.dialog-legend-text-2').text(newLegend);
-				$('#legend-change-wrap-inner').animate({
-					marginLeft: "-=500px",
-				},1000,"easeOutCubic");
-			}else {
-				$('#new-legend-name-info').html('<span style="color:red">'+ translator.translate('legendNameTaken') +'</span>');
-			}
-		}else {
-			$('#new-legend-name-info').html('<span style="color:red">'+ translator.translate('enterLegendName') +'</span>');
-			$('#new-legend-name').focus();
-		}
-	});
-
-	$('#apply-new-legend-color').on('click', function() {
-		var chosenColor = $('#change-chosen-color').val();
-		var legendName = $('#legend-change-wrap-inner .dialog-legend-text-2').text();
-
-		if(!reg.legendColorExists(chosenColor)) {
-			reg.changeLegendColorTo(legendName,chosenColor);
-			reg.reColorLegendBoxes(legendName,chosenColor);
-
-			$('.legend-box-2').css('background-color',chosenColor);
-			$('#legend-change-wrap-inner').animate({
-					marginLeft: "+=500px",
-					height: "130px"
-			},1000,"easeOutCubic");
-		}else {
-			$('#new-legend-color-info').html('<span style="color:red">'+ translator.translate('legendColorTaken') +'</span>');
-		}
-	});
-
-	$('#delete-legend-from-room').on('click', function() {
-		var selectedLegend = $('#legend-delete-select-room :selected').text();
-
-		if(selectedLegend != '') {
-			reg.rooms[reg.currentRoom].removeLegendFromRoom(selectedLegend);
-			reg.rooms[reg.currentRoom].removeLegendFromRoomBoxes(selectedLegend);
-			reg.updateLegendSelect();
-		}
-	});
-
-	$('#new-legend-text').keyup(function() {
-		$('#dummy-legend .dialog-legend-text').text($(this).val());
-	});
 
 	//adds new room
 	$('#new-room-create').on('click', function() {
@@ -3980,13 +3690,11 @@
 		}	
 	});
 
-	//legend inoc click
 	$('.legend-option').on('click', function() {
-			if(reg.canOpenColor == true) {
-				reg.updateLegendSelect();
-				$('#legend-creator').css('display','none');
-				$("#legend-dialog").dialog("open");
-			}
+		if(reg.canOpenColor == true) {
+			closeLegendForm();
+			$('#legend-dialog').modal('show');
+		}
 	});
 
 	//palette icon click

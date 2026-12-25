@@ -138,6 +138,10 @@ class LayoutBuilderPage {
 		return this.page.locator('.mouse-action-boxes .action9');
 	}
 
+	get buildArea() {
+		return this.page.locator('.build-area-wrapper');
+	}
+
 	get gridBoxes() {
 		return this.page.locator('.build-area .skeleton-box');
 	}
@@ -459,8 +463,7 @@ class LayoutBuilderPage {
 		await expectModalHidden(this.priceDialog);
 	}
 
-	/* Legend dialog. A jQuery UI dialog, not a Bootstrap modal, and its creator is
-	   a three step slider animated with jQuery. */
+	/* Legend dialog */
 
 	get legendButton() {
 		return this.page.locator('.legend-option');
@@ -470,37 +473,22 @@ class LayoutBuilderPage {
 		return this.page.locator('#legend-dialog');
 	}
 
-	get legendCreatorToggle() {
-		return this.page.locator('#toggle-lcreator');
+	get newLegendButton() {
+		return this.page.locator('#legend-new');
 	}
 
 	get legendNameInput() {
-		return this.page.locator('#new-legend-text');
+		return this.page.locator('#legend-name');
 	}
 
-	/**
-	 * Both ends of a step carry the same data-slide-open, so the step it leaves is
-	 * part of the selector.
-	 *
-	 * @param {number} from Step the button sits on
-	 * @param {number} to   Step it opens
-	 */
-	legendCreatorStep(from, to) {
-		return this.page.locator(
-			`#legend-creator .step-btn[data-slide="${from}"][data-slide-open="${to}"]`
-		);
+	get legendFormSubmit() {
+		return this.page.locator('#legend-form-submit');
 	}
 
-	get createLegendButton() {
-		return this.page.locator('#create-new-legend');
-	}
-
-	get legendSelect() {
-		return this.page.locator('#use-select');
-	}
-
-	get applyLegendButton() {
-		return this.page.locator('#apply-legend');
+	legendRow(legendName) {
+		return this.legendDialog.locator('.legend-row', {
+			has: this.page.locator('.legend-row__name').getByText(legendName, { exact: true }),
+		});
 	}
 
 	/* Controls */
@@ -770,6 +758,18 @@ class LayoutBuilderPage {
 		await expect(this.seats).toHaveCount(placed + count);
 	}
 
+	/** Drags the browser's own resize handle, which has no element to locate. */
+	async resizeBuildArea(deltaX, deltaY) {
+		const { x, y, width, height } = await this.buildArea.boundingBox();
+		const handleX = x + width - 6;
+		const handleY = y + height - 6;
+
+		await this.page.mouse.move(handleX, handleY);
+		await this.page.mouse.down();
+		await this.page.mouse.move(handleX + deltaX, handleY + deltaY, { steps: 5 });
+		await this.page.mouse.up();
+	}
+
 	/**
 	 * The builder puts the text into the layout on keyup, so it has to be typed
 	 * key by key - a filled value never reaches the model. Blurring is part of
@@ -989,21 +989,15 @@ class LayoutBuilderPage {
 	 */
 	async createAndApplyLegend(legendName) {
 		await this.legendButton.click();
-		await expect(this.legendDialog).toBeVisible();
+		await expectModalShown(this.legendDialog);
 
-		await this.legendCreatorToggle.click();
+		await this.newLegendButton.click();
 		await this.legendNameInput.fill(legendName);
-		await this.legendCreatorStep(1, 2).click();
-		await this.legendCreatorStep(2, 3).click();
-		await this.createLegendButton.click();
+		await this.legendFormSubmit.click();
+		await this.legendRow(legendName).locator('.legend-row__apply').click();
 
-		await expect(this.legendSelect).toContainText(legendName);
-		await this.legendSelect.selectOption(legendName);
-		await this.applyLegendButton.click();
-
-		// jQuery UI renders the dialog's own Close button outside #legend-dialog.
-		await this.page.keyboard.press('Escape');
-		await expect(this.legendDialog).toBeHidden();
+		await this.legendDialog.locator('.modal-footer button[data-dismiss="modal"]').click();
+		await expectModalHidden(this.legendDialog);
 	}
 
 	/**
