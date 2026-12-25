@@ -171,17 +171,18 @@ class SeatregBookingPDF extends SeatregTFPDF {
      * @return string Path to the PDF, or '' when it could not be written.
      */
     public function saveToTempFile() {
+        $this->buildDocument();
+        $content = $this->Output('S');
         $folder = trailingslashit( get_temp_dir() ) . 'seatreg-' . wp_generate_password( 12, false );
 
         if ( ! @mkdir( $folder, 0700 ) ) {
             return '';
         }
 
-        $this->buildDocument();
         $path = $folder . '/' . $this->getFileName();
 
-        if ( file_put_contents( $path, $this->Output('S') ) === false ) {
-            @rmdir( $folder );
+        if ( file_put_contents( $path, $content ) === false ) {
+            self::deleteTempFile( $path );
 
             return '';
         }

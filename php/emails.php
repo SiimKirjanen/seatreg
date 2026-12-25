@@ -104,18 +104,6 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
     $pdfPath = '';
     $pdfRequested = $template && SeatregTemplateService::doesTemplateKeywordExist($template, SEATREG_TEMPLATE_BOOKING_PDF_ATTACHMENT);
 
-    if( $pdfRequested ) {
-        require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregBookingPDF.php' );
-
-        $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
-
-        if( $bookingData ) {
-            $pdf = new SeatregBookingPDF($bookingId, $bookings, $bookingData);
-            $pdfPath = $pdf->saveToTempFile();
-            $pdfAttached = (bool) $pdfPath;
-        }
-    }
-
     $qrImage = null;
 
     if( extension_loaded('gd') && $qrType ) {
@@ -140,17 +128,31 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
         'logo' => SeatregEmailTemplateService::prepareLogo($registration->email_logo, $registration->email_logo_position)
     ));
 
-    $isSent = wp_mail($bookerEmail, $emailSubject, $message, array(
-        "Content-type: text/html",
-        "FROM: $fromEmail"
-    ), $pdfPath ? array($pdfPath) : array());
+    try {
+        if( $pdfRequested ) {
+            require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregBookingPDF.php' );
 
-    if( $pdfPath ) {
-        SeatregBookingPDF::deleteTempFile($pdfPath);
+            $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
+
+            if( $bookingData ) {
+                $pdf = new SeatregBookingPDF($bookingId, $bookings, $bookingData);
+                $pdfPath = $pdf->saveToTempFile();
+                $pdfAttached = (bool) $pdfPath;
+            }
+        }
+
+        $isSent = wp_mail($bookerEmail, $emailSubject, $message, array(
+            "Content-type: text/html",
+            "FROM: $fromEmail"
+        ), $pdfPath ? array($pdfPath) : array());
+    } finally {
+        if( $pdfPath ) {
+            SeatregBookingPDF::deleteTempFile($pdfPath);
+        }
+
+        //Remove the QR code so later emails in this request don't get it embedded.
+        remove_action( 'phpmailer_init', $embedQrCode );
     }
-
-    //Remove the QR code so later emails in this request don't get it embedded.
-    remove_action( 'phpmailer_init', $embedQrCode );
 
     if($isSent) {
         $activityMessage = $qrImage ? "Approved booking email with QR Code sent to $bookerEmail": "Approved booking email sent to $bookerEmail";
