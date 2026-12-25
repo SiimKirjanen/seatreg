@@ -102,8 +102,9 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
     }
 
     $pdfPath = '';
+    $pdfRequested = $template && SeatregTemplateService::doesTemplateKeywordExist($template, SEATREG_TEMPLATE_BOOKING_PDF_ATTACHMENT);
 
-    if( $template && SeatregTemplateService::doesTemplateKeywordExist($template, SEATREG_TEMPLATE_BOOKING_PDF_ATTACHMENT) ) {
+    if( $pdfRequested ) {
         require_once( SEATREG_PLUGIN_FOLDER_DIR . 'php/bookings/SeatregBookingPDF.php' );
 
         $bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
@@ -156,6 +157,8 @@ function seatreg_send_approved_booking_email($bookingId, $registrationCode, $tem
 
         if( $pdfAttached ) {
             $activityMessage .= ' with booking PDF attached';
+        }else if( $pdfRequested ) {
+            $activityMessage .= ', but the booking PDF could not be attached';
         }
 
         seatreg_add_activity_log('booking', $bookingId, $activityMessage, false);

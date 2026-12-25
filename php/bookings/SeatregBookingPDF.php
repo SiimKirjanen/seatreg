@@ -152,7 +152,10 @@ class SeatregBookingPDF extends SeatregTFPDF {
     }
 
     public function getFileName() {
-        return sanitize_file_name( $this->_bookingData->registration_name . '_' . $this->_bookingId ) . '.pdf';
+        // A file name can be 255 bytes at most and one letter can take 4 of them.
+        $name = mb_substr( $this->_bookingData->registration_name, 0, 50, 'UTF-8' );
+
+        return sanitize_file_name( $name . '_' . $this->_bookingId ) . '.pdf';
     }
 
     public function printPDF() {
