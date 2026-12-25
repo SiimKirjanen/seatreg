@@ -553,9 +553,12 @@
 	float: left;
 	width: 910px;
 	height: 300px;
+	min-width: 200px;
+	min-height: 150px;
+	max-width: calc(100% - 47px);
 	border: 1px solid black;
 	overflow: scroll;
-	
+	resize: both;
 }
 .seatreg-map-builder-page .build-area {
 	position: relative;

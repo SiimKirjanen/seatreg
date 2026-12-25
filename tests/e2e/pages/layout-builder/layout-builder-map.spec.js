@@ -58,6 +58,21 @@ test.describe('Layout builder map', () => {
 		await builder.nameFirstRoom(ROOM);
 	});
 
+	test('resizes the build area without drawing in it', async () => {
+		for (const tool of [builder.seatTool, builder.lassoTool]) {
+			await tool.click();
+
+			const before = await builder.buildArea.boundingBox();
+			await builder.resizeBuildArea(-100, -30);
+			const after = await builder.buildArea.boundingBox();
+
+			expect(after.width).toBeCloseTo(before.width - 100, 0);
+			expect(after.height).toBeCloseTo(before.height - 30, 0);
+		}
+
+		await expect(builder.seats).toHaveCount(0);
+	});
+
 	test('prefixes the numbers of the selected seats only', async () => {
 		await builder.placeSeats(2);
 
