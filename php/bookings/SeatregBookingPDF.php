@@ -170,7 +170,7 @@ class SeatregBookingPDF extends SeatregTFPDF {
     public function saveToTempFile() {
         $folder = trailingslashit( get_temp_dir() ) . 'seatreg-' . wp_generate_password( 12, false );
 
-        if ( ! wp_mkdir_p( $folder ) ) {
+        if ( ! @mkdir( $folder, 0700 ) ) {
             return '';
         }
 
