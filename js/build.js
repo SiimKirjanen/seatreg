@@ -2678,7 +2678,7 @@
 		var buildControlsHeight = $('.build-controls').outerHeight(true);
 		var extraHeight = 200;
 
-		$('.build-area-wrapper').height(screenHeight - buildHeadHeight - buildSectionHeight - buildControlsHeight - extraHeight);
+		$('.build-area-wrapper').width('').height(screenHeight - buildHeadHeight - buildSectionHeight - buildControlsHeight - extraHeight);
 	};
 
 	/*
@@ -2995,6 +2995,35 @@
 	    handle: ".modal-header"
 	});
 	
+	//Dragging the resize handle also reaches the builder as a mousedown and a click. Without this the lasso
+	//blocks the resize and the other tools draw where the handle is dropped
+	$('#build-section').each(function() {
+		var resizing = false;
+
+		this.addEventListener('mousedown', function(e) {
+			resizing = isOnResizeHandle($(this).find('.build-area-wrapper')[0], e);
+
+			if(resizing) {
+				e.stopPropagation();
+			}
+		}, true);
+
+		this.addEventListener('click', function(e) {
+			if(resizing) {
+				e.stopPropagation();
+			}
+			resizing = false;
+		}, true);
+	});
+
+	function isOnResizeHandle(element, e) {
+		var rect = element.getBoundingClientRect();
+		var handleSize = Math.max(15, element.offsetWidth - element.clientWidth);
+
+		return e.clientX <= rect.right && e.clientX > rect.right - handleSize &&
+			e.clientY <= rect.bottom && e.clientY > rect.bottom - handleSize;
+	}
+
 	//----Dialogs----
 
 	$('#hover-dialog').on('show.bs.modal', function() {

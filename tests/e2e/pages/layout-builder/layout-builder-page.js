@@ -138,6 +138,10 @@ class LayoutBuilderPage {
 		return this.page.locator('.mouse-action-boxes .action9');
 	}
 
+	get buildArea() {
+		return this.page.locator('.build-area-wrapper');
+	}
+
 	get gridBoxes() {
 		return this.page.locator('.build-area .skeleton-box');
 	}
@@ -752,6 +756,18 @@ class LayoutBuilderPage {
 		}
 
 		await expect(this.seats).toHaveCount(placed + count);
+	}
+
+	/** Drags the browser's own resize handle, which has no element to locate. */
+	async resizeBuildArea(deltaX, deltaY) {
+		const { x, y, width, height } = await this.buildArea.boundingBox();
+		const handleX = x + width - 6;
+		const handleY = y + height - 6;
+
+		await this.page.mouse.move(handleX, handleY);
+		await this.page.mouse.down();
+		await this.page.mouse.move(handleX + deltaX, handleY + deltaY, { steps: 5 });
+		await this.page.mouse.up();
 	}
 
 	/**
