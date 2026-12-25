@@ -152,7 +152,10 @@ class SeatregBookingPDF extends SeatregTFPDF {
     }
 
     public function getFileName() {
-        return sanitize_file_name( $this->_bookingData->registration_name . '_' . $this->_bookingId ) . '.pdf';
+        // A file name can be 255 bytes at most and one letter can take 4 of them.
+        $name = mb_substr( $this->_bookingData->registration_name, 0, 50, 'UTF-8' );
+
+        return sanitize_file_name( $name . '_' . $this->_bookingId ) . '.pdf';
     }
 
     public function printPDF() {
@@ -162,17 +165,38 @@ class SeatregBookingPDF extends SeatregTFPDF {
     }
 
     /**
+     * Write the PDF into its own temp folder, so an email attachment keeps the booking's file name.
+     * Remove it with deleteTempFile() once the email is sent.
      *
-     * Build the document and return it as a string instead of streaming it to the browser.
-     * Used for email attachments so the PDF never has to be written to disk.
-     *
-     * @return string Raw PDF bytes
-     *
+     * @return string Path to the PDF, or '' when it could not be written.
      */
-    public function getPDFString() {
+    public function saveToTempFile() {
         $this->buildDocument();
+        $content = $this->Output('S');
+        $folder = trailingslashit( get_temp_dir() ) . 'seatreg-' . wp_generate_password( 12, false );
 
-        return $this->Output('S');
+        if ( ! @mkdir( $folder, 0700 ) ) {
+            return '';
+        }
+
+        $path = $folder . '/' . $this->getFileName();
+
+        if ( file_put_contents( $path, $content ) === false ) {
+            self::deleteTempFile( $path );
+
+            return '';
+        }
+
+        return $path;
+    }
+
+    public static function deleteTempFile( $path ) {
+        if ( ! $path ) {
+            return;
+        }
+
+        @unlink( $path );
+        @rmdir( dirname( $path ) );
     }
 
     protected function buildDocument() {
