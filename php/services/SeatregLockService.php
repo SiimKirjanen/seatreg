@@ -16,6 +16,11 @@ class SeatregLockService {
     public static function lock($name) {
         global $wpdb;
 
+        //SQLite has no named locks
+        if( SeatregDatabaseService::isSQLite() ) {
+            return true;
+        }
+
         return $wpdb->get_var( $wpdb->prepare('SELECT GET_LOCK(%s, %d)', self::lockName($name), SEATREG_LOCK_TIMEOUT_SECONDS) ) === '1';
     }
 
