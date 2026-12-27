@@ -41,7 +41,7 @@ Runs WordPress with PHP compiled to WebAssembly, the same runtime as the Live Pr
 
 ```bash
 npm ci
-npm run playground     # starts WordPress at http://127.0.0.1:9400, logged in as admin
+npm run playground     # starts WordPress at http://127.0.0.1:9400 with the Live Preview demo registration, logged in as admin
 ```
 
 ## Build

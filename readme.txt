@@ -54,6 +54,7 @@ It is commonly used for events and conferences, theaters and cinemas, classes an
 
 = 1.81.3 =
 * Improved compatibility with the Live Preview.
+* The Live Preview now opens with a sample registration and bookings.
 * Fixed custom boxes with a legend or hover text being offered for booking.
 
 = 1.81.2 =
