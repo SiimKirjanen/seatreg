@@ -1,6 +1,6 @@
 === SeatReg ===
 Donate link: https://www.paypal.com/donate?hosted_button_id=9QSGHYKHL6NMU&source=url
-Tags: reservation, online booking, event management, online registration, seat plan
+Tags: seating chart, seating plan, seat reservation, seat booking, event booking
 Requires at least: 5.3
 Requires PHP: 7.2.28
 Tested up to: 7.1
@@ -8,34 +8,77 @@ Stable tag: 1.81.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
-Create and manage online registrations. Design your own registration layout and manage bookings.
- 
+Let visitors book specific seats on your own seating chart. Design the seating plan, take payments, and manage bookings.
 
 == Description ==
 
-Create and manage online registrations with ease. Design your own registration layout and manage bookings.
+SeatReg lets visitors choose and book their exact seat on an interactive seating chart. You design the seating plan, add it to your site with a shortcode or share it as a direct link, and manage the bookings that come in.
 
-SeatReg is built around a visual seat map. You design the layout in the map builder, add it to your site with a shortcode or share it as a direct link, and manage the bookings that come in. Visitors open the map, select a seat, and complete their booking.
+It suits any situation where people reserve a specific seat or spot:
 
-It is commonly used for events and conferences, theaters and cinemas, classes and workshops, restaurants and venues, churches, and coworking spaces — situations where people reserve a specific seat or spot.
+* Theaters, cinemas and concerts
+* Conferences and other events
+* Classes and workshops
+* Coworking spaces
 
-**Features**
+Not booking seats? You can rename "seat" and "room" to words that fit, such as booth, stall or bed.
 
-* Map Builder: Design your registration layout in the map builder. Create, delete, resize, and move elements, and add prices, legends, seat numbers, hover text, and custom colors.
-* Registration Overview: View your registrations and the number of open, approved, and pending bookings.
-* Customizable Settings: Control the booking flow through the settings, and add custom fields to collect additional data from customers.
-* Email Templates: Customize the emails sent to customers.
-* Export: Export bookings to PDF, XLSX, or TEXT.
-* Calendar Mode: Manage date-based bookings with calendar mode.
-* Responsive Registration View: Share a scrollable, resizable registration view via a direct link, or embed it in your pages with a shortcode.
-* Payments: Built-in PayPal and Stripe payments, or use your WooCommerce store's payment methods.
-* Coupons: Create coupon codes that apply a discount during checkout.
-* Companion App: A web app for managing bookings — view them, scan QR codes, and receive notifications.
-  
+**How it works**
+
+1. Create a registration and design your seating plan.
+2. Add it to a page with the shortcode, or share the direct link.
+3. Visitors open the map, select their seats, and fill in the booking form.
+4. Manage the bookings that come in.
+
+**Design your seating plan**
+
+* Seats: add, move, resize, rotate and number them.
+* Rooms: split a larger plan into several rooms, such as a main hall and a balcony.
+* Prices: give a seat one price, or several to choose from, such as adult and child.
+* Look: use your own colors, a background image, and a legend that explains what the colors mean.
+* Hover text: show extra information about a seat.
+* Locked seats: close a seat for booking, or protect it with a password.
+* Reuse: start a new registration from a plan you have already made.
+
+**Take bookings**
+
+* Responsive seat map: visitors can zoom and move the map on a computer or a phone.
+* Custom fields: ask for the extra information you need.
+* Calendar mode: use the same seating plan again for each date.
+* Limits: set start and end dates, booking limits, a password or a login requirement.
+
+**Get paid**
+
+* PayPal and Stripe payments are built in.
+* WooCommerce: use the payment methods your store already offers.
+* Custom payments: describe your own payment option, such as a bank transfer.
+* Coupons: create codes that give a discount.
+
+**Manage bookings**
+
+* Booking manager: search, add, edit, approve and remove bookings.
+* Overview: see the number of open, approved and pending bookings.
+* Emails: customize the emails sent to bookers, and include a QR code or a booking PDF.
+* Export: save bookings as PDF, XLSX, TEXT or CSV.
+* Companion app: a web app for viewing bookings, scanning QR codes and receiving notifications.
+
 == Installation ==
  
 1. Install SeatReg either via the WordPress.org plugin directory, or by uploading the files to your server.
 2. Activate the plugin through the ‘Plugins’ menu in WordPress.
+3. Open SeatReg in the admin menu and create your first registration.
+4. Click "Layout" on the registration, design your seating plan and save it.
+5. Add the registration to a page with its shortcode, or share its direct link.
+
+== Frequently Asked Questions ==
+
+= How can I translate SeatReg? =
+
+You can add or improve a translation for your language on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/seatreg/). Approved translations are available to everyone who uses SeatReg.
+
+If your site has one language, you can use Loco Translate.
+
+If your site has several languages, you can use Polylang. Your registration is then shown in the language of the page you added it to. You can also translate the texts you enter yourself, such as custom field labels.
 
 == Screenshots ==
 
