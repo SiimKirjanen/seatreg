@@ -1152,22 +1152,22 @@ SeatReg.prototype.paintSeatDialog = function(clickBox) {
 		$('#confirm-dialog-mob-hover').html(hover);
 	}
 
-	if( !Array.isArray(price) ) {
-		//Not multi price
-		$('#confirm-dialog-bottom').append('<div class="seatreg-btn green-btn add-to-cart" data-price="' + price + '">' + translator.translate('addToBooking') + '</div>');
-	}else if( this.isPaymentEnabled() ) {
-		//Multi price
-		$('#confirm-dialog-bottom').append('<div class="multi-price-title">Price selction</div><div class="multi-price-wrap"></div>');
-
-		price.forEach(function(price) {
-			$('#confirm-dialog-bottom .multi-price-wrap').append('<div><strong>'+ getCurrencySymbolFromISO(this.payPalCurrencyCode) + price.price + '</strong> <span class="mullti-price-description">' + escapeHtml(price.description) + '</span></div><div class="seatreg-btn green-btn add-to-cart" data-price="' + price.price + '" data-price-uuid="' + price.uuid + '">' + translator.translate('addToBooking') + '</div>');
-		});
-	}else {
-		//Fallback
-		$('#confirm-dialog-bottom').append('<div class="seatreg-btn green-btn add-to-cart" data-price="0">' + translator.translate('addToBooking') + '</div>');
-	}
-
 	if(type != 'box') {
+		if( !Array.isArray(price) ) {
+			//Not multi price
+			$('#confirm-dialog-bottom').append('<div class="seatreg-btn green-btn add-to-cart" data-price="' + price + '">' + translator.translate('addToBooking') + '</div>');
+		}else if( this.isPaymentEnabled() ) {
+			//Multi price
+			$('#confirm-dialog-bottom').append('<div class="multi-price-title">Price selction</div><div class="multi-price-wrap"></div>');
+
+			price.forEach(function(price) {
+				$('#confirm-dialog-bottom .multi-price-wrap').append('<div><strong>'+ getCurrencySymbolFromISO(this.payPalCurrencyCode) + price.price + '</strong> <span class="mullti-price-description">' + escapeHtml(price.description) + '</span></div><div class="seatreg-btn green-btn add-to-cart" data-price="' + price.price + '" data-price-uuid="' + price.uuid + '">' + translator.translate('addToBooking') + '</div>');
+			});
+		}else {
+			//Fallback
+			$('#confirm-dialog-bottom').append('<div class="seatreg-btn green-btn add-to-cart" data-price="0">' + translator.translate('addToBooking') + '</div>');
+		}
+
 		if(!isSelected) {
 			if(isLocked) {
 				var text = seatregFormat(seatregAgree(translator.translate('spotIsLocked'), this.seatNouns), [this.seatNouns.singularUpper]);
