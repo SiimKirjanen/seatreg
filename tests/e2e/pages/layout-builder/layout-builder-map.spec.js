@@ -13,6 +13,7 @@ const SEAT_PREFIX = 'A';
 const REORDER_FROM = 10;
 const SEAT_PASSWORD = 'letmein7f3a';
 const LAYOUT_TEXT = 'Stage';
+const CUSTOM_BOX_HOVER_TEXT = 'Emergency exit';
 
 /* What gets typed into the colour picker, and what the browser computes it to.
    The picker hands the plugin an rgba string, which renders as rgb at full
@@ -320,6 +321,20 @@ test.describe('Layout builder map', () => {
 		await registration.openSeat(2);
 		await expect(registration.seatHoverText).toBeHidden();
 		await registration.closeSeatDialog();
+	});
+
+	test('shows the hover text of a custom box without offering it for booking', async () => {
+		await builder.addCustomBox();
+		await builder.selectCustomBox();
+		await builder.setHoverText(CUSTOM_BOX_HOVER_TEXT);
+
+		await builder.save();
+
+		const registration = await builder.openRegistration();
+
+		await registration.openCustomBox();
+		await expect(registration.seatHoverText).toHaveText(CUSTOM_BOX_HOVER_TEXT);
+		await expect(registration.addToBookingButton).toHaveCount(0);
 	});
 
 	test('puts a background image on the room and takes it off again', async () => {
