@@ -3324,11 +3324,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			), 
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			'%s',
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking approved (Booking manager)');
 		SeatregActionsService::triggerBookingApprovedActionViaManager($action->booking_id);
@@ -3348,11 +3349,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			),
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			array('%d', '%s'),
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking deleted (Booking manager)');
 		SeatregActionsService::triggerBookingRemovedAction($action->booking_id);
@@ -3368,11 +3370,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			), 
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			'%s',
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking unapproved (Booking manager)');
 		SeatregActionsService::triggerBookingPendingActionViaManager($action->booking_id);
@@ -3380,7 +3383,7 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 }
 
 //edit booking
-function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_name, $booking_id, $seat_id, $id, $calendarDate, $bookerEmail, $email) {
+function seatreg_edit_booking($regCode, $custom_fields, $seat_nr, $room_uuid, $f_name, $l_name, $booking_id, $seat_id, $id, $calendarDate, $bookerEmail, $email) {
 	global $seatreg_db_table_names;
 	global $wpdb;
 
@@ -3405,6 +3408,7 @@ function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_
 		$updateFields, 
 		array(
 			'booking_id' => $booking_id,
+			'registration_code' => $regCode,
 			'id' => $id,
 		),
 		'%s'
@@ -3417,6 +3421,7 @@ function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_
 		), 
 		array(
 			'booking_id' => $booking_id,
+			'registration_code' => $regCode,
 		),
 		'%s'
 	);
@@ -5177,6 +5182,7 @@ function seatreg_edit_booking_callback() {
 	}
 
 	if( seatreg_edit_booking( 
+			sanitize_text_field($_POST['code']),
 			$bookingEdit->editCustomField, 
 			$statusArray['newSeatNr'], 
 			$statusArray['roomUUID'], 

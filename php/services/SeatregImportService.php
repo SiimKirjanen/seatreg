@@ -10,6 +10,7 @@ class SeatregImportService {
     private $failedImports = array();
     private $successfulImports = array();
     private $importCount = 0;
+    private $newBookingIds = array();
 
     public function __construct($code) {
         $this->seatregCode = $code;
@@ -68,12 +69,21 @@ class SeatregImportService {
             $bookingData->room_uuid,
             $this->seatregCode,
             $bookingData->status,
-            $bookingData->booking_id,
+            $this->getNewBookingId($bookingData->booking_id),
             SeatregRandomGenerator::generateRandom(),
             null,
             $bookingData->multi_price_selection,
             $bookingData->booker_email
         );
+    }
+
+    // The same file can be imported to several registrations, so its booking IDs are not reused.
+    private function getNewBookingId($fileBookingId) {
+        if( !isset($this->newBookingIds[$fileBookingId]) ) {
+            $this->newBookingIds[$fileBookingId] = SeatregRandomGenerator::generateRandom();
+        }
+
+        return $this->newBookingIds[$fileBookingId];
     }
 
     public function importBookings($importedBookingsData) {

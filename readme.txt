@@ -99,6 +99,7 @@ If your site has several languages, you can use Polylang. Your registration is t
 * Improved compatibility with the Live Preview.
 * The Live Preview now opens with a sample registration and bookings.
 * Fixed custom boxes with a legend or hover text being offered for booking.
+* Fixed changes to imported bookings sometimes affecting another registration.
 
 = 1.81.2 =
 * Security improvements.
