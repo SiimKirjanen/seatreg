@@ -5,6 +5,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class SeatregPublicApiService {
+    private const PUBLIC_BOOKING_FIELDS = array(
+        'id',
+        'booking_id',
+        'status',
+        'first_name',
+        'last_name',
+        'email',
+        'booker_email',
+        'seat_id',
+        'seat_nr',
+        'room_uuid',
+        'booking_date',
+        'booking_confirm_date',
+        'custom_field_data',
+        'calendar_date',
+    );
 
     /**
      *
@@ -70,13 +86,9 @@ class SeatregPublicApiService {
         $calendarDate = $options->using_calendar === '1' ? $_GET['calendar_date'] : null;
         $bookings = SeatregBookingRepository::getConfirmedAndApprovedBookingsByRegistrationCode($apiTokenOrError->registration_code, $calendarDate);
 
-        foreach ($bookings as $booking) {
-            $booking->room_name = SeatregRegistrationService::getRoomNameFromLayout($layOut->roomData, $booking->room_uuid);
-        }
-        
         return (object) [
             'message' => SEATREG_API_OK_MESSAGE,
-            'bookings' => $bookings,
+            'bookings' => self::toPublicBookings($bookings, $layOut->roomData ?? []),
             'options' => (object)[
                 'usingCalendar' => $options->using_calendar,
                 'calendarDates' => $options->calendar_dates,
@@ -101,15 +113,20 @@ class SeatregPublicApiService {
             $bookings = SeatregBookingRepository::getNormalModeBookings($apiTokenOrError->registration_code);
         }
 
-        foreach ($bookings as $booking) {
-            $booking->room_name = SeatregRegistrationService::getRoomNameFromLayout($layOut->roomData, $booking->room_uuid);
-        }
-
         return (object) [
             'message' => SEATREG_API_OK_MESSAGE,
-            'bookings' => $bookings,
+            'bookings' => self::toPublicBookings($bookings, $layOut->roomData ?? []),
         ];
 
+    }
+
+    private static function toPublicBookings($bookings, $roomsLayout) {
+        return array_map(function($booking) use($roomsLayout) {
+            $publicBooking = array_intersect_key( (array)$booking, array_flip(self::PUBLIC_BOOKING_FIELDS) );
+            $publicBooking['room_name'] = SeatregRegistrationService::getRoomNameFromLayout($roomsLayout, $booking->room_uuid);
+
+            return (object)$publicBooking;
+        }, $bookings);
     }
 
     public static function insertApiToken($registrationCode, $apiToken) {
