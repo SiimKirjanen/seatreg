@@ -18,7 +18,12 @@
 			},
 			"options": {
 				"activate": true
-			}
+			},
+			"ifAlreadyInstalled": "skip"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; include WP_PLUGIN_DIR . '/seatreg/php/live-preview/demo-content.php';"
 		}
 	]
 }
