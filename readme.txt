@@ -12,7 +12,7 @@ Create and manage online registrations where visitors book their spot on a layou
 
 == Description ==
 
-SeatReg lets visitors choose and book their exact seat on an interactive seating chart. You design the seating plan, add it to your site with a shortcode or share it as a direct link, and manage the bookings that come in.
+SeatReg lets visitors choose and book their exact seat on an interactive seating chart. You design the seating plan, add it to your site with a block, a shortcode or a direct link, and manage the bookings that come in.
 
 It suits any situation where people reserve a specific seat or spot:
 
@@ -26,7 +26,7 @@ Not booking seats? You can rename "seat" and "room" to words that fit, such as b
 **How it works**
 
 1. Create a registration and design your seating plan.
-2. Add it to a page with the shortcode, or share the direct link.
+2. Place the SeatReg block or shortcode on a page, or share the direct link.
 3. Visitors open the map, select their seats, and fill in the booking form.
 4. Manage the bookings that come in.
 
@@ -68,7 +68,7 @@ Not booking seats? You can rename "seat" and "room" to words that fit, such as b
 2. Activate the plugin through the ‘Plugins’ menu in WordPress.
 3. Open SeatReg in the admin menu and create your first registration.
 4. Click "Layout" on the registration, design your seating plan and save it.
-5. Add the registration to a page with its shortcode, or share its direct link.
+5. Place the SeatReg block or the registration's shortcode on a page, or share its direct link.
 
 == Frequently Asked Questions ==
 
@@ -94,6 +94,10 @@ If your site has several languages, you can use Polylang. Your registration is t
 10. Companion app QR code scanning
 
 == Changelog ==
+
+= 1.82.0 =
+* You can now add a registration to a page with the SeatReg block. Needs WordPress 6.3 or newer.
+* Fixed the shortcode not opening on the chosen room when its name contains special characters.
 
 = 1.81.3 =
 * Improved compatibility with the Live Preview.

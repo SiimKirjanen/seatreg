@@ -46,6 +46,23 @@ class SeatregRegistrationRepository {
 
     /**
      *
+     * Return only the code and name of all registrations that are not deleted. Newest first.
+     *
+     */
+    public static function getRegistrationNames() {
+        global $wpdb;
+	    global $seatreg_db_table_names;
+
+        return $wpdb->get_results(
+            "SELECT registration_code, registration_name
+            FROM $seatreg_db_table_names->table_seatreg
+            WHERE is_deleted = 0
+            ORDER BY registration_create_timestamp DESC, id DESC"
+        );
+    }
+
+    /**
+     *
      * Return the registrations a layout could be copied from. Newest first. The layout
      * comes along so the caller can tell an empty one from a drawn one.
      *

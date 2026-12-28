@@ -49,7 +49,7 @@
                 return "Room not found";
             }
 
-            $queryArgs['room'] = $atts['room'];
+            $queryArgs['room'] = rawurlencode( $atts['room'] );
         }
 
         $queryArgs['page_id'] = SEATREG_PAGE_ID;
