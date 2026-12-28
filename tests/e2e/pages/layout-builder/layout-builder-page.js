@@ -134,6 +134,10 @@ class LayoutBuilderPage {
 		return this.page.locator('.mouse-action-boxes .action2');
 	}
 
+	get customBoxTool() {
+		return this.page.locator('.mouse-action-boxes .action5');
+	}
+
 	get textTool() {
 		return this.page.locator('.mouse-action-boxes .action9');
 	}
@@ -168,6 +172,10 @@ class LayoutBuilderPage {
 
 	get textBoxes() {
 		return this.page.locator('.build-area .text-box');
+	}
+
+	get customBoxes() {
+		return this.page.locator('.build-area .drag-box:not(.can-register):not(.text-box)');
 	}
 
 	/** In the order the seats were placed. */
@@ -786,6 +794,25 @@ class LayoutBuilderPage {
 
 		await input.pressSequentially(text);
 		await input.blur();
+	}
+
+	/** @param {number} options.at Grid box to place it over */
+	async addCustomBox({ at = 0 } = {}) {
+		const placed = await this.customBoxes.count();
+
+		await this.customBoxTool.click();
+		await this.gridBoxes.nth(at).click();
+
+		await expect(this.customBoxes).toHaveCount(placed + 1);
+	}
+
+	/** @param {number} index In the order the custom boxes were placed */
+	async selectCustomBox(index = 0) {
+		const box = this.customBoxes.nth(index);
+
+		await this.selectTool.click();
+		await box.click();
+		await expect(box).toHaveClass(/active-box/);
 	}
 
 	async selectSeat(number) {

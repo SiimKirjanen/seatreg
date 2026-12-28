@@ -134,6 +134,10 @@ class RegistrationPage {
 		return this.page.locator('#boxes .box.text-box');
 	}
 
+	get customBoxes() {
+		return this.page.locator('#boxes .box:not([data-seat]):not(.text-box)');
+	}
+
 	get roomBackgroundImage() {
 		return this.page.locator('#boxes img.room-image');
 	}
@@ -372,6 +376,12 @@ class RegistrationPage {
 
 	async openSeat(number) {
 		await this.seat(number).click();
+		await expect(this.seatDialog).toBeVisible();
+	}
+
+	/** Only a custom box with a legend or hover text opens the dialog. */
+	async openCustomBox(index = 0) {
+		await this.customBoxes.nth(index).click();
 		await expect(this.seatDialog).toBeVisible();
 	}
 
