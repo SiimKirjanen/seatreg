@@ -8,7 +8,7 @@ Stable tag: 1.81.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
-Let visitors book specific seats on your own seating chart. Design the seating plan, take payments, and manage bookings.
+Create and manage online registrations where visitors book their spot on a layout you design.
 
 == Description ==
 
