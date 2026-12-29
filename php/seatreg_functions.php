@@ -4540,6 +4540,12 @@ function seatreg_seat_password_check_callback() {
 		wp_send_json_error("Missing data");
 	}
 
+	$registration = SeatregRegistrationRepository::getRegistrationByCode( $_POST['registration-code'] );
+
+	if( !$registration || (int)$registration->is_deleted !== 0 ) {
+		wp_send_json_error("Registration not found");
+	}
+
 	$layout = SeatregRegistrationRepository::getRegistrationLayout( $_POST['registration-code'] );
 	$hasPassword = SeatregLayoutService::checkIfSeatHasPassword($layout, $_POST['seat-id']);
 
@@ -4558,6 +4564,12 @@ add_action( 'wp_ajax_nopriv_seatreg_check_coupon', 'seatreg_check_coupon_callbac
 function seatreg_check_coupon_callback() {
 	if ( empty($_POST['registration-code']) || empty($_POST['coupon']) ) {
 		wp_send_json_error("Missing data");
+	}
+
+	$registration = SeatregRegistrationRepository::getRegistrationByCode( $_POST['registration-code'] );
+
+	if( !$registration || (int)$registration->is_deleted !== 0 ) {
+		wp_send_json_error("Registration not found");
 	}
 
 	if ( !SeatregCouponRepository::areCouponsEnabled($_POST['registration-code']) ) {
@@ -4582,7 +4594,7 @@ add_action( 'wp_ajax_nopriv_seatreg_fetch_bookings_and_info', 'seatreg_fetch_boo
 function seatreg_fetch_bookings_and_info_callback() {
 	$data = SeatregRegistrationRepository::getRegistrationWithOptionsByCode( $_POST['registration-code'] ?? null );
 
-	if( !$data || !SeatregAuthService::registrationPasswordMatches($data->registration_password, wp_unslash($_POST['pw'] ?? '')) ) {
+	if( !$data || (int)$data->is_deleted !== 0 || !SeatregAuthService::registrationPasswordMatches($data->registration_password, wp_unslash($_POST['pw'] ?? '')) ) {
 		wp_send_json_error('Not allowed', 403);
 	}
 
@@ -4687,7 +4699,7 @@ function seatreg_resend_receipt_callback() {
 	$bookings = SeatregBookingRepository::getBookingsById($bookingId);
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
-	if( !$bookings || !$bookingData || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
+	if( !$bookings || !$bookingData || (int)$bookingData->is_deleted !== 0 || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
 		$resp->setError( esc_html__('The receipt cannot be sent for this booking', 'seatreg') );
 	}else if( !SeatregBookingService::claimReceiptResend($bookingId) ) {
 		$resp->setError( esc_html__('The receipt has been sent again too many times. Please try again later', 'seatreg') );

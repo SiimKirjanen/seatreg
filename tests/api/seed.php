@@ -114,6 +114,16 @@ $seatreg_api_test_registrations = array(
 			array( 'Second day', 'apiseat1', 1, SEATREG_BOOKING_APPROVED, '2030-01-11', 0 ),
 		),
 	),
+	array(
+		'code'       => 'apitest004',
+		'name'       => 'API test deleted registration',
+		'token'      => 'apitest-token-deleted',
+		'is_deleted' => 1,
+		'options'    => array( 'public_api_enabled' => 1 ),
+		'bookings'   => array(
+			array( 'Approved', 'apiseat1', 1, SEATREG_BOOKING_APPROVED, null, 0 ),
+		),
+	),
 );
 
 foreach ( $seatreg_api_test_registrations as $registration ) {
@@ -128,6 +138,7 @@ foreach ( $seatreg_api_test_registrations as $registration ) {
 			'registration_name'             => $registration['name'],
 			'registration_create_timestamp' => time(),
 			'registration_layout'           => seatreg_api_test_layout(),
+			'is_deleted'                    => $registration['is_deleted'] ?? 0,
 		)
 	);
 
@@ -160,6 +171,7 @@ foreach ( $seatreg_api_test_registrations as $registration ) {
 				'booking_id'        => $registration['code'] . '-booking-' . $index,
 				'conf_code'         => $registration['code'] . '-conf-' . $index,
 				'booker_email'      => 'api-test@example.com',
+				'seat_passwords'    => wp_json_encode( array( $seatId => 'api-test-password' ) ),
 				'calendar_date'     => $calendarDate,
 				'is_deleted'        => $isDeleted,
 			)
