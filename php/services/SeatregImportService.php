@@ -10,7 +10,7 @@ class SeatregImportService {
     private $failedImports = array();
     private $successfulImports = array();
     private $importCount = 0;
-    private $newBookingIds = array();
+    private $newBookingCodes = array();
 
     public function __construct($code) {
         $this->seatregCode = $code;
@@ -59,6 +59,8 @@ class SeatregImportService {
     }
 
     private function insertData($bookingData) {
+        $newCodes = $this->getNewBookingCodes($bookingData->booking_id);
+
         return seatreg_add_booking(
             sanitize_text_field($bookingData->first_name),
             sanitize_text_field($bookingData->last_name),
@@ -69,8 +71,8 @@ class SeatregImportService {
             $bookingData->room_uuid,
             $this->seatregCode,
             $bookingData->status,
-            $this->getNewBookingId($bookingData->booking_id),
-            SeatregRandomGenerator::generateRandom(),
+            $newCodes->bookingId,
+            $newCodes->confCode,
             null,
             $bookingData->multi_price_selection,
             $bookingData->booker_email
@@ -78,12 +80,15 @@ class SeatregImportService {
     }
 
     // The same file can be imported to several registrations, so its booking IDs are not reused.
-    private function getNewBookingId($fileBookingId) {
-        if( !isset($this->newBookingIds[$fileBookingId]) ) {
-            $this->newBookingIds[$fileBookingId] = SeatregRandomGenerator::generateRandom();
+    private function getNewBookingCodes($fileBookingId) {
+        if( !isset($this->newBookingCodes[$fileBookingId]) ) {
+            $this->newBookingCodes[$fileBookingId] = (object) [
+                'bookingId' => SeatregRandomGenerator::generateRandom(),
+                'confCode' => SeatregRandomGenerator::generateRandom(),
+            ];
         }
 
-        return $this->newBookingIds[$fileBookingId];
+        return $this->newBookingCodes[$fileBookingId];
     }
 
     public function importBookings($importedBookingsData) {
@@ -98,6 +103,7 @@ class SeatregImportService {
                     $inserted = $this->insertData($importedBooking);
 
                     if( $inserted ) {
+                        $this->existingBookings[] = $importedBooking;
                         $this->successfulImports[] = (object)['bookingData' => $importedBooking, 'is_valid' => true, 'messages' => []]; 
                     }else {
                         $this->failedImports[] = (object)['bookingData' => $importedBooking, 'is_valid' => false, 'messages' => ['Failed to insert booking']]; 

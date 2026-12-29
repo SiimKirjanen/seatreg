@@ -1214,6 +1214,9 @@ $('#import-bookings-finalization-modal').on('generate.markup', function (event, 
             return count + (row.is_valid ? 0 : 1);
         }, 0);
 
+		$bookingsWrap.empty();
+		$modal.find('button[data-action="start-booking-import"]').css('display', '');
+
         $modal.find('[data-element="modal-info"]').html(
 			'<p>You are trying to import total of ' + csvData.length + ' bookings. <span class="warn-text">'  + problematicRowsCount + '</span> of those have conflicts and cant be imported</p>'
 		);

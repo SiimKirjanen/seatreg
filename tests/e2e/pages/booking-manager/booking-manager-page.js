@@ -871,6 +871,15 @@ class BookingManagerPage {
 		await expectModalShown(this.importModal);
 	}
 
+	/** Without the reload openImportModal() does, so what the first file left behind is still there. */
+	async openImportModalAgain() {
+		await this.importFinalizationModal.locator('.modal-footer [data-dismiss="modal"]').click();
+		await expectModalHidden(this.importFinalizationModal);
+
+		await this.importBookingsButton.click();
+		await expectModalShown(this.importModal);
+	}
+
 	/**
 	 * Hand the file over and wait for the server to have read it. Which modal is
 	 * left on screen is the answer, so it is not judged here: a file that was read
