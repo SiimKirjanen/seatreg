@@ -8,7 +8,7 @@ Stable tag: 1.81.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
-Create and manage online registrations where visitors book their spot on a layout you design.
+Create and manage online bookings for seats, booths, desks and other spots. Design a seating chart and let visitors pick their spot.
 
 == Description ==
 
@@ -40,14 +40,14 @@ Not booking seats? You can rename "seat" and "room" to words that fit, such as b
 * Locked seats: close a seat for booking, or protect it with a password.
 * Reuse: start a new registration from a plan you have already made.
 
-**Take bookings**
+**Accept bookings**
 
 * Responsive seat map: visitors can zoom and move the map on a computer or a phone.
 * Custom fields: ask for the extra information you need.
 * Calendar mode: use the same seating plan again for each date.
 * Limits: set start and end dates, booking limits, a password or a login requirement.
 
-**Get paid**
+**Accept payments**
 
 * PayPal and Stripe payments are built in.
 * WooCommerce: use the payment methods your store already offers.
