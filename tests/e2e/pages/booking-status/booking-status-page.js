@@ -132,6 +132,11 @@ class BookingStatusPage {
 		await expect(this.shell).toBeVisible({ timeout: TIMEOUTS.NAVIGATION });
 	}
 
+	/** By address, as the link is gone from the page once the PDF is not to be had. */
+	requestPdf(url) {
+		return this.page.request.get(url);
+	}
+
 	/** The toasts fade on their own, so the server's answer is what is waited for. */
 	async resendReceipt() {
 		const answered = this.page.waitForResponse(

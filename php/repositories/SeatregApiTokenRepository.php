@@ -16,7 +16,8 @@ class SeatregApiTokenRepository {
             ON a.registration_code = b.registration_code
             INNER JOIN $seatreg_db_table_names->table_seatreg AS c
             ON a.registration_code = c.registration_code
-            WHERE a.api_token = %s",
+            WHERE a.api_token = %s
+            AND c.is_deleted = 0",
             $apiToken
         ) );
        
