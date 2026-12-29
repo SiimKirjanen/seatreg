@@ -1202,7 +1202,7 @@ $('#seatreg-booking-manager').on('change', 'input[name="csv-file"]', function() 
 	}
 });
 
-$('#import-bookings-finalization-modal').on('generate.markup', function (event, response) {
+$('#seatreg-booking-manager').on('generate.markup', '#import-bookings-finalization-modal', function (event, response) {
     var $modal = $(this);
 	var $bookingsWrap = $modal.find('[data-element="modal-bookings-wrap"]');
 
@@ -1291,13 +1291,13 @@ function normalizeImportData(csvRow) {
 	};
 }
 
-$('#import-bookings-finalization-modal').on('click', '[data-action="remove-row"]', function() {
+$('#seatreg-booking-manager').on('click', '#import-bookings-finalization-modal [data-action="remove-row"]', function() {
 	if (window.confirm("Are you sure you want to remove this import?")) {
 		$(this).closest('.import-bookings-finalization-modal__booking').remove();
 	}
 });
 
-$('#import-bookings-finalization-modal button[data-action="start-booking-import"]').on('click', function (event) {
+$('#seatreg-booking-manager').on('click', '#import-bookings-finalization-modal button[data-action="start-booking-import"]', function (event) {
 	var bookingsImportData = [];
 	var $importBtn = $('#import-bookings-finalization-modal button[data-action="start-booking-import"]');
 	var importBtnText = $importBtn.text();

@@ -257,12 +257,14 @@ test.describe('Booking manager modals', () => {
 		await manager.openStatusTab('deleted');
 		await manager.permanentlyDelete(bookingId);
 
-		await manager.openImportModal();
+		/* Not reloaded: the delete has just redrawn the list and its modals. */
+		await manager.openImportModal({ reload: false });
 		await manager.uploadBookingsCsv(exported);
 
 		await expect(manager.importRows).toHaveCount(SEATS.length);
 
-		await manager.openImportModalAgain();
+		await manager.closeImportFinalizationModal();
+		await manager.openImportModal({ reload: false });
 		await manager.uploadBookingsCsv(`${exported}${repeated}\n`);
 
 		await expect(manager.importRows).toHaveCount(SEATS.length + 1);

@@ -851,33 +851,23 @@ class BookingManagerPage {
 	}
 
 	/**
-	 * Always onto a screen that has just loaded.
-	 *
-	 * What the server makes of the file is drawn by a handler bound to the
-	 * finalization modal as it stood at load rather than delegated
-	 * (seatreg_admin.js:1107), so anything that re-renders the list - a search, a
-	 * sort, any bulk action - replaces that modal with one nothing is listening
-	 * to, and the import then finalizes an empty list without saying so.
-	 *
-	 * The reload also lets go of a file that was refused. The trigger empties the
+	 * The reload lets go of a file that was refused. The trigger empties the
 	 * input on its way in, but not while its own backdrop is over it, and until
 	 * something does, picking the same file again is no change for the browser to
 	 * report.
 	 */
-	async openImportModal() {
-		await this.reload();
+	async openImportModal({ reload = true } = {}) {
+		if (reload) {
+			await this.reload();
+		}
 
 		await this.importBookingsButton.click();
 		await expectModalShown(this.importModal);
 	}
 
-	/** Without the reload openImportModal() does, so what the first file left behind is still there. */
-	async openImportModalAgain() {
+	async closeImportFinalizationModal() {
 		await this.importFinalizationModal.locator('.modal-footer [data-dismiss="modal"]').click();
 		await expectModalHidden(this.importFinalizationModal);
-
-		await this.importBookingsButton.click();
-		await expectModalShown(this.importModal);
 	}
 
 	/**

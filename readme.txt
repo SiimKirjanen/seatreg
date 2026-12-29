@@ -99,9 +99,7 @@ If your site has several languages, you can use Polylang. Your registration is t
 * Improved compatibility with the Live Preview.
 * The Live Preview now opens with a sample registration and bookings.
 * Fixed custom boxes with a legend or hover text being offered for booking.
-* Fixed changes to imported bookings sometimes affecting another registration.
-* Fixed importing bookings sometimes booking the same seat twice.
-* Fixed bookings with several seats being split up when exported to CSV and imported.
+* Fixed several booking import problems, such as the same seat being booked twice and bookings with several seats being split up.
 * Fixed the public API still returning the bookings of a deleted registration.
 * Fixed booking PDFs and receipts still being available after the registration was deleted.
 * The public API no longer returns seat passwords and other internal booking data.
