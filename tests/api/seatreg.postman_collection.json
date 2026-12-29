@@ -245,6 +245,46 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Deleted registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401 token_not_found\", () => {",
+									"    pm.response.to.have.status(401);",
+									"    pm.expect(pm.response.json().code).to.eql(\"token_not_found\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/validate-token?api_token={{deletedToken}}&seatreg_api={{apiVersion}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"validate-token"
+							],
+							"query": [
+								{
+									"key": "api_token",
+									"value": "{{deletedToken}}"
+								},
+								{
+									"key": "seatreg_api",
+									"value": "{{apiVersion}}"
+								}
+							]
+						}
+					}
 				}
 			]
 		},
@@ -315,6 +355,11 @@
 									"",
 									"pm.test(\"says calendar mode is off\", () => {",
 									"    pm.expect(pm.response.json().options.usingCalendar).to.eql(\"0\");",
+									"});",
+									"",
+									"pm.test(\"returns only the public booking fields\", () => {",
+									"    const fields = [\"booker_email\",\"booking_confirm_date\",\"booking_date\",\"booking_id\",\"calendar_date\",\"custom_field_data\",\"email\",\"first_name\",\"id\",\"last_name\",\"room_name\",\"room_uuid\",\"seat_id\",\"seat_nr\",\"status\"];",
+									"    pm.response.json().bookings.forEach((booking) => pm.expect(Object.keys(booking).sort()).to.eql(fields));",
 									"});"
 								]
 							}
@@ -402,6 +447,50 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Deleted registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401 token_not_found\", () => {",
+									"    pm.response.to.have.status(401);",
+									"    pm.expect(pm.response.json().code).to.eql(\"token_not_found\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bookings?api_token={{deletedToken}}&seatreg_api={{apiVersion}}&calendar_date=2030-01-10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookings"
+							],
+							"query": [
+								{
+									"key": "api_token",
+									"value": "{{deletedToken}}"
+								},
+								{
+									"key": "seatreg_api",
+									"value": "{{apiVersion}}"
+								},
+								{
+									"key": "calendar_date",
+									"value": "2030-01-10"
+								}
+							]
+						}
+					}
 				}
 			]
 		},
@@ -428,6 +517,11 @@
 									"",
 									"pm.test(\"names the room each booking is in\", () => {",
 									"    pm.response.json().bookings.forEach((booking) => pm.expect(booking.room_name).to.eql(\"API hall\"));",
+									"});",
+									"",
+									"pm.test(\"returns only the public booking fields\", () => {",
+									"    const fields = [\"booker_email\",\"booking_confirm_date\",\"booking_date\",\"booking_id\",\"calendar_date\",\"custom_field_data\",\"email\",\"first_name\",\"id\",\"last_name\",\"room_name\",\"room_uuid\",\"seat_id\",\"seat_nr\",\"status\"];",
+									"    pm.response.json().bookings.forEach((booking) => pm.expect(Object.keys(booking).sort()).to.eql(fields));",
 									"});"
 								]
 							}
@@ -501,6 +595,46 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Deleted registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401 token_not_found\", () => {",
+									"    pm.response.to.have.status(401);",
+									"    pm.expect(pm.response.json().code).to.eql(\"token_not_found\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notification-bookings?api_token={{deletedToken}}&seatreg_api={{apiVersion}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notification-bookings"
+							],
+							"query": [
+								{
+									"key": "api_token",
+									"value": "{{deletedToken}}"
+								},
+								{
+									"key": "seatreg_api",
+									"value": "{{apiVersion}}"
+								}
+							]
+						}
+					}
 				}
 			]
 		}
@@ -525,6 +659,10 @@
 		{
 			"key": "calendarToken",
 			"value": "apitest-token-calendar"
+		},
+		{
+			"key": "deletedToken",
+			"value": "apitest-token-deleted"
 		}
 	]
 }

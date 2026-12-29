@@ -20,10 +20,18 @@ const SEAT_PRICE = 25;
 const RECEIPT_RESENDS = 3;
 const RESEND_LIMIT_REACHED = 'sent again too many times';
 
+const PDF_REFUSED = 'Booking not found or feature disabled';
+
 const PAYPAL = {
 	businessEmail: 'payments@example.com',
 	buttonId: 'ABCD1234EFGH',
 };
+
+/** The type goes first, so a PDF served by mistake is not printed into the report. */
+async function expectPdfRefused(response) {
+	expect(response.headers()['content-type']).not.toContain('application/pdf');
+	expect(await response.text()).toContain(PDF_REFUSED);
+}
 
 /* The page the booker is handed after booking. Its address is the whole credential
    - there is no lookup form - so every test here makes a booking first.
@@ -157,10 +165,12 @@ test.describe('Booking status page', () => {
 
 		await bookingStatus.goto(code, booking.id);
 
-		/* Asserted but never followed: generating a PDF caches the absolute font
-		   path under php/libs/tfpdf/, which the container and the host share, so
-		   each would break PDF generation for the other. */
 		await expect(bookingStatus.pdfLink).toHaveAttribute('href', new RegExp(`id=${booking.id}`));
+
+		const pdfUrl = await bookingStatus.pdfLink.getAttribute('href');
+		const pdf = await bookingStatus.requestPdf(pdfUrl);
+
+		expect(pdf.headers()['content-type']).toContain('application/pdf');
 
 		// Approved is the status the plugin offers a PDF for out of the box
 		await settings.open(code);
@@ -170,12 +180,21 @@ test.describe('Booking status page', () => {
 		await bookingStatus.goto(code, booking.id);
 
 		await expect(bookingStatus.pdfLink).toHaveCount(0);
+
+		const refused = await bookingStatus.requestPdf(pdfUrl);
+
+		await expectPdfRefused(refused);
 	});
 
 	test('shows nothing of the booking once its registration is deleted', async () => {
-		await settings.allowBookings();
+		// Approved, as that is the status a PDF is offered for out of the box
+		await settings.allowBookings({ approved: true });
 
 		const booking = await settings.makeBooking(code);
+
+		await bookingStatus.goto(code, booking.id);
+
+		const pdfUrl = await bookingStatus.pdfLink.getAttribute('href');
 
 		await settings.deleteRegistration(code);
 		await bookingStatus.goto(code, booking.id);
@@ -183,5 +202,9 @@ test.describe('Booking status page', () => {
 		await expect(bookingStatus.content).toContainText('Registration does not exist');
 		await expect(bookingStatus.content).not.toContainText(booking.id);
 		await expect(bookingStatus.registrationName).not.toHaveText(registrationName);
+
+		const pdf = await bookingStatus.requestPdf(pdfUrl);
+
+		await expectPdfRefused(pdf);
 	});
 });
