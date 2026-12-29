@@ -54,6 +54,7 @@ class SeatregCSVService {
 
     public function validateData($file) {
         $validatedData = array();
+        $importableSeatIds = array();
         $file_handle = fopen($file['tmp_name'], 'r');
 
         while (($row = fgetcsv($file_handle)) !== false) {
@@ -83,6 +84,15 @@ class SeatregCSVService {
             if( !$seatBookedValidation->is_valid ) {
                 $obj->is_valid = false;
                 $obj->messages = array_merge($obj->messages, $seatBookedValidation->messages);
+            }
+
+            if( in_array($row[SEATREG_CSV_COL_SEAT_ID], $importableSeatIds, true) ) {
+                $obj->is_valid = false;
+                $obj->messages[] = esc_html($this->seatNouns->singularUpper . ' ' . $row[SEATREG_CSV_COL_SEAT_NR]) . ' is in the file more than once';
+            }
+
+            if( $obj->is_valid ) {
+                $importableSeatIds[] = $row[SEATREG_CSV_COL_SEAT_ID];
             }
 
             $validatedData[] = $obj;

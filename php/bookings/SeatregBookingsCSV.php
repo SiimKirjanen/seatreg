@@ -28,9 +28,13 @@ class SeatregBookingsCSV extends SeatregBookingsFile {
     public function printCsv() {
         $customFieldsLength = count($this->_customFields);
         $output = fopen('php://output', 'w');
+        $exportedBookingIds = array();
 
         foreach ($this->_registrations as $registration) {
-            $booking_id = SeatregRandomGenerator::generateRandom();
+            if( !isset($exportedBookingIds[$registration->booking_id]) ) {
+                $exportedBookingIds[$registration->booking_id] = SeatregRandomGenerator::generateRandom();
+            }
+
             $csvRow = array_fill(0, 14, '');
             $usedCouponString = SeatregCouponService::getAppliedCouponString(json_decode($registration->applied_coupon) ?? null);
 
@@ -44,7 +48,7 @@ class SeatregBookingsCSV extends SeatregBookingsFile {
             $csvRow[SEATREG_CSV_COL_BOOKING_CONFIRM_DATE] = $registration->booking_confirm_date;
             $csvRow[SEATREG_CSV_COL_CUSTOM_FIELD_DATA] = $this->cleanJSONForCsv($registration->custom_field_data);
             $csvRow[SEATREG_CSV_COL_STATUS] = $registration->status;
-            $csvRow[SEATREG_CSV_COL_BOOKING_ID] = $booking_id;
+            $csvRow[SEATREG_CSV_COL_BOOKING_ID] = $exportedBookingIds[$registration->booking_id];
             $csvRow[SEATREG_CSV_COL_BOOKER_EMAIL] = $registration->booker_email;
             $csvRow[SEATREG_CSV_COL_MULTI_PRICE_SELECTION] = $this->cleanJSONForCsv($registration->multi_price_selection);
             $csvRow[SEATREG_CSV_COL_LOGGED_IN_USER_ID] = $registration->logged_in_user_id;
