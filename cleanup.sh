@@ -27,6 +27,11 @@ FILES_TO_REMOVE=(
     "node_modules"
     "cleanup.sh"
     # Library development scripts and demos
+    "js/jquery-clock-timepicker/index.html"
+    "js/jquery-ui-multidatespicker/index.html"
+    "js/vanilla-picker/demo"
+    "js/vanilla-picker/docs"
+    "js/vanilla-picker/scripts"
     "php/libs/stripe-php/build.php"
     "php/libs/stripe-php/update_certs.php"
     "php/libs/stripe-php/Makefile"
