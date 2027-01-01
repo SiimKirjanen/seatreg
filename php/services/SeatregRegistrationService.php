@@ -154,7 +154,8 @@ class SeatregRegistrationService {
                 'page_background_color' => $registrationData->page_background_color,
                 'page_text_color' => $registrationData->page_text_color,
                 'page_heading_color' => $registrationData->page_heading_color,
-                'page_logo' => $registrationData->page_logo
+                'page_logo' => $registrationData->page_logo,
+                'show_powered_by' => $registrationData->show_powered_by
             ),
     		'%s'
     	);

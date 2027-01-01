@@ -1346,7 +1346,7 @@ function resizeend() {
 function setMiddleSecSize(roomSizeWidth, roomSizeHeight) {
 	var navHeight = $('#room-nav-wrap').outerHeight(true);
 	var infoHeight = $('.top-info-bar').outerHeight(true) || 0;
-	var poweredByHeight = $('#powered-by').outerHeight(true);
+	var poweredByHeight = $('#powered-by').outerHeight(true) || 0;
 	var cartWidth = $('#controls-wrapper').outerWidth(true);
 	var topZoomHeight = seatReg.zoomControlsOnTop ? $('#zoom-controller').outerHeight(true) : 0;
 	var legendWidth = 0;
