@@ -18,7 +18,7 @@ const APOSTROPHE_EMAIL = "zoe.o'vaher@example.com";
    edit modal always has somewhere to move a booking to. */
 const FREE_SEAT = 4;
 
-const RENAMED_TO = 'Mari';
+const RENAMED_TO = "D'Arcy";
 const READDRESSED_TO = 'mari.vaher@example.com';
 
 const COMPANY = { label: 'Company', type: 'text' };

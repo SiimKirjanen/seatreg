@@ -103,6 +103,8 @@ If your site has several languages, you can use Polylang. Your registration is t
 * Fixed the public API still returning the bookings of a deleted registration.
 * Fixed booking PDFs and receipts still being available after the registration was deleted.
 * The public API no longer returns seat passwords and other internal booking data.
+* Fixed quotes in settings and booking names getting backslashes when saved.
+* Fixed custom styles that contain quotes not working.
 
 = 1.81.2 =
 * Security improvements.

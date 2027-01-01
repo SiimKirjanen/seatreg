@@ -19,7 +19,8 @@
 	}
 
 	$registrationName = esc_html(wp_unslash($data->registration_name));
-	$showPwdForm = !SeatregAuthService::registrationPasswordMatches($data->registration_password, $_POST['reg_pwd'] ?? null);
+	$submittedPassword = wp_unslash($_POST['reg_pwd'] ?? null);
+	$showPwdForm = !SeatregAuthService::registrationPasswordMatches($data->registration_password, $submittedPassword);
 	$registrationTime = seatreg_registration_time_status( $data->registration_start_timestamp,  $data->registration_end_timestamp );
 	$registrationTimeRestoriction = SeatregTimeRepository::getTimeInfoForRegistrationView($data->registration_start_time, $data->registration_end_time);
 	$hasFailedTimeRestriction = !$registrationTimeRestoriction->registrationStartCheck  || !$registrationTimeRestoriction->registrationEndCheck;
@@ -455,7 +456,7 @@
 				</form>
 			</div>
 
-			<input type="hidden" name="pw" id="sub-pwd" value="<?php if(!empty($_POST['reg_pwd'])) { echo esc_attr($_POST['reg_pwd']); } ?>" />
+			<input type="hidden" name="pw" id="sub-pwd" value="<?php if(!empty($submittedPassword)) { echo esc_attr($submittedPassword); } ?>" />
 
 			<div id="bottom-wrapper">
 				<div class="mobile-cart">

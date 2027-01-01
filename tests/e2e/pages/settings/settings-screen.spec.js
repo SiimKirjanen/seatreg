@@ -3,7 +3,7 @@ const { SettingsPage } = require('./settings-page');
 const { uniqueRegistrationName } = require('../../utils/registrations');
 
 const MAX_SEATS = '4';
-const INFO_TEXT = 'Doors open at 18:00.';
+const INFO_TEXT = `Doors open at 6 o'clock, ask for "Mari".`;
 const PDF_LOGO_POSITION = 'bottom-right';
 
 /* Sentences the summary writes for a setting and for its opposite. A fresh
