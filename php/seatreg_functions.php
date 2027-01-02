@@ -1825,7 +1825,7 @@ function seatreg_generate_booking_manager() {
 	}
 
 	if( SeatregDataValidation::searchDataExists() ) {
-		$searchTerm = sanitize_text_field($_GET[ 's' ]);
+		$searchTerm = sanitize_text_field( wp_unslash($_GET[ 's' ]) );
 		$validation = SeatregDataValidation::validateSearchData($searchTerm);
 
 		if( !$validation->valid ) {
@@ -3241,10 +3241,11 @@ function seatreg_get_specific_bookings( $code, $order, $searchTerm, $bookingStat
 			if( stripos($booking->seat_nr, $searchTerm) !== false ) {
 				return true;
 			}
-			if( stripos($booking->first_name, $searchTerm) !== false ) {
+			//Names saved before 1.82.0 can hold a backslash before each quote
+			if( stripos(wp_unslash($booking->first_name), $searchTerm) !== false ) {
 				return true;
 			}
-			if( stripos($booking->last_name, $searchTerm) !== false ) {
+			if( stripos(wp_unslash($booking->last_name), $searchTerm) !== false ) {
 				return true;
 			}
 			if( stripos($booking->email, $searchTerm) !== false ) {
@@ -4895,7 +4896,7 @@ function seatreg_get_booking_manager_callback() {
 
 	$order = sanitize_text_field($_POST['data']['orderby']);
 	$code = sanitize_text_field($_POST['code']);
-	$search = sanitize_text_field($_POST['data']['searchTerm']); 
+	$search = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) ); 
 	$calendarDate = assignIfNotEmpty($_GET['calendar-date'], null);
 
 	if( strlen($code) > SEATREG_REGISTRATION_NAME_MAX_LENGTH ) {
@@ -4976,7 +4977,7 @@ function seatreg_confirm_del_bookings_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( sanitize_text_field($_POST['code']) , $order, $searchTerm, $calendarDate );
 
@@ -5022,7 +5023,7 @@ function seatreg_permanently_delete_booking_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( $code, $order, $searchTerm, $calendarDate );
 
@@ -5041,7 +5042,7 @@ function seatreg_search_bookings_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( sanitize_text_field($_POST['code']) , $order, $searchTerm, $calendarDate );
 

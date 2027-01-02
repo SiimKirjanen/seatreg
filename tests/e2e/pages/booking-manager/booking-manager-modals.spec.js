@@ -355,6 +355,7 @@ test.describe('Booking manager modals', () => {
 		await manager.closeModal(manager.editModal);
 
 		await manager.reload();
+		await manager.search(RENAMED_TO);
 		await manager.openMoreInfo('pending', bookingId, { seat: FREE_SEAT });
 
 		await expect(manager.bookedName('pending', bookingId, { seat: FREE_SEAT })).toHaveText(

@@ -109,7 +109,7 @@ class SeatregBookingsFile {
             $bookingCustomFieldData = json_decode($booking->custom_field_data);
 
             if( isset( $_GET['name'] ) ) {
-                if( !str_contains( strtolower($booking->first_name . $booking->last_name), strtolower($_GET['name']) ) ) {
+                if( !str_contains( strtolower(wp_unslash($booking->first_name . $booking->last_name)), strtolower(wp_unslash($_GET['name'])) ) ) {
                     return false;
                 }
             }
