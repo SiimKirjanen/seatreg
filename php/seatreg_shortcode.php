@@ -9,6 +9,7 @@
             'mobile_height' => '',
             'mobile_max_width'    => '720', // default mobile breakpoint
             'room'          => '', // name of the room the registration opens on
+            'room_uuid'     => '', // used by the block instead of room
         ), $atts, 'seatreg' );
 
         if ( empty($atts['code']) || empty($atts['height']) ) {
@@ -36,7 +37,9 @@
             'c' => $atts['code'],
         );
 
-        if ( !empty($atts['room']) ) {
+        $roomUuid = $atts['room_uuid'];
+
+        if ( $atts['room'] !== '' ) {
             $registration = SeatregRegistrationRepository::getRegistrationByCode( $atts['code'] );
 
             if ( !$registration ) {
@@ -45,11 +48,15 @@
 
             $roomData = SeatregLayoutService::getRoomDataFromLayout( $registration->registration_layout );
 
-            if ( !SeatregLayoutService::findRoomUuidByName( $roomData, $atts['room'] ) ) {
+            $roomUuid = SeatregLayoutService::findRoomUuidByName( $roomData, $atts['room'] );
+
+            if ( !$roomUuid ) {
                 return "Room not found";
             }
+        }
 
-            $queryArgs['room'] = rawurlencode( $atts['room'] );
+        if ( $roomUuid !== '' ) {
+            $queryArgs['room_uuid'] = rawurlencode( $roomUuid );
         }
 
         $queryArgs['page_id'] = SEATREG_PAGE_ID;

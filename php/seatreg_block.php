@@ -42,29 +42,13 @@ function seatreg_render_block( $attributes ) {
 
     $registration = seatreg_shortcode( array(
         'code' => $attributes['code'],
-        'room' => seatreg_get_block_room_name( $attributes['code'], $attributes['roomUuid'] ),
+        'room_uuid' => $attributes['roomUuid'],
         'height' => $attributes['height'],
         'mobile_height' => isset($attributes['mobileHeight']) ? $attributes['mobileHeight'] : '',
         'mobile_max_width' => $attributes['mobileMaxWidth']
     ) );
 
     return '<div ' . get_block_wrapper_attributes() . '>' . $registration . '</div>';
-}
-
-function seatreg_get_block_room_name( $registrationCode, $roomUuid ) {
-    $registration = $roomUuid === '' ? null : SeatregRegistrationRepository::getRegistrationByCode($registrationCode);
-
-    if( !$registration ) {
-        return '';
-    }
-
-    foreach( SeatregLayoutService::getRoomDataFromLayout($registration->registration_layout) as $roomData ) {
-        if( $roomData->room->uuid === $roomUuid ) {
-            return $roomData->room->name;
-        }
-    }
-
-    return '';
 }
 
 add_action( 'rest_api_init', 'seatreg_register_block_rest_routes' );

@@ -97,10 +97,16 @@ function seatreg_public_scripts_and_styles() {
 		$isLoggedIn = SeatregAuthService::isLoggedIn();
 		$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($data->registration_code);
 		$seatColors = SeatregSeatColorService::getColors($data->registration_layout);
-		$initialRoomUuid = !empty($_GET['room']) ? SeatregLayoutService::findRoomUuidByName(
-			SeatregLayoutService::getRoomDataFromLayout($data->registration_layout),
-			sanitize_text_field( wp_unslash($_GET['room']) )
-		) : null;
+		$initialRoomUuid = null;
+
+		if( !empty($_GET['room_uuid']) ) {
+			$initialRoomUuid = sanitize_text_field( wp_unslash($_GET['room_uuid']) );
+		}else if( !empty($_GET['room']) ) {
+			$initialRoomUuid = SeatregLayoutService::findRoomUuidByName(
+				SeatregLayoutService::getRoomDataFromLayout($data->registration_layout),
+				sanitize_text_field( wp_unslash($_GET['room']) )
+			);
+		}
 
 		$inlineScript = 'function showErrorView(title) {';
 			$inlineScript .= "jQuery('body').addClass('error-view').html('";

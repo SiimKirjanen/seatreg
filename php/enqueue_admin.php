@@ -124,7 +124,7 @@ function seatreg_load_block_editor_script() {
 		return;
 	}
 
-	wp_enqueue_script('seatreg_block', plugins_url('js/seatreg_block.js', dirname(__FILE__) ), array('wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-html-entities', 'wp-url'), '1.0.2', true);
+	wp_enqueue_script('seatreg_block', plugins_url('js/seatreg_block.js', dirname(__FILE__) ), array('wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-html-entities', 'wp-url'), '1.0.3', true);
 
 	//React escapes what it renders, so these are not passed through esc_html__()
 	$settings = array(

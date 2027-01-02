@@ -98,7 +98,7 @@
 		const query = { seatreg: 'registration', c: attributes.code, page_id: settings.pageId };
 
 		if(selectedRoom) {
-			query.room = selectedRoom.name;
+			query.room_uuid = selectedRoom.uuid;
 		}
 
 		return el('iframe', {
