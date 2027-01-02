@@ -97,6 +97,7 @@ If your site has several languages, you can use Polylang. Your registration is t
 
 = 1.82.0 =
 * The "Powered by SeatReg" link on the registration page is now off by default and can be turned on in the settings.
+* Fixed quotes not working correctly in settings, custom styles and booking names.
 
 = 1.81.3 =
 * Improved compatibility with the Live Preview.
@@ -106,8 +107,6 @@ If your site has several languages, you can use Polylang. Your registration is t
 * Fixed the public API still returning the bookings of a deleted registration.
 * Fixed booking PDFs and receipts still being available after the registration was deleted.
 * The public API no longer returns seat passwords and other internal booking data.
-* Fixed quotes in settings and booking names getting backslashes when saved.
-* Fixed custom styles that contain quotes not working.
 
 = 1.81.2 =
 * Security improvements.
