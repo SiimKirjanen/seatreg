@@ -133,6 +133,9 @@ require( 'php/seatreg_filters.php' );
 //shortcode
 require( 'php/seatreg_shortcode.php' );
 
+//block
+require( 'php/seatreg_block.php' );
+
 //CRON
 if ( ! wp_next_scheduled( 'seatreg_pending_booking_expiration' ) ) {
     wp_schedule_event( time(), 'seatreg_expiration_schedult', 'seatreg_pending_booking_expiration' );

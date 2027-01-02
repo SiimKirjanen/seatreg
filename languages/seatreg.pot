@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T14:51:06+00:00\n"
-"Project-Id-Version: SeatReg 1.81.1\n"
+"POT-Creation-Date: 2026-12-28T16:12:31+00:00\n"
+"Project-Id-Version: SeatReg 1.81.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/seatreg\n"
 "X-Domain: seatreg\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: seatreg.php:5
-msgid "Create and manage online registrations. Design your own registration layout and manage bookings."
+msgid "Create and manage online registrations where visitors book their spot on a layout you design."
 msgstr ""
 
 #. Author of the plugin
@@ -46,7 +46,7 @@ msgid "File generated: %s"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a seat, capitalized
-#: php/bookings/SeatregBookingPDF.php:180
+#: php/bookings/SeatregBookingPDF.php:204
 #: php/bookings/SeatregBookingsPDF.php:63
 #: php/bookings/SeatregBookingsTxt.php:30
 #: php/bookings/SeatregBookingsXlsx.php:61
@@ -55,14 +55,14 @@ msgid "%s number"
 msgstr ""
 
 #. translators: %s: the word the admin uses for a room, capitalized
-#: php/bookings/SeatregBookingPDF.php:182
+#: php/bookings/SeatregBookingPDF.php:206
 #: php/bookings/SeatregBookingsPDF.php:75
 #: php/bookings/SeatregBookingsXlsx.php:81
 #, php-format
 msgid "%s name"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:196
+#: php/bookings/SeatregBookingPDF.php:220
 #: php/bookings/SeatregBookingsPDF.php:78
 #: php/bookings/SeatregBookingsTxt.php:44
 #: php/bookings/SeatregBookingsXlsx.php:65
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Label"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:199
+#: php/bookings/SeatregBookingPDF.php:223
 #: php/bookings/SeatregBookingsPDF.php:85
 #: php/bookings/SeatregBookingsTxt.php:51
 #: php/bookings/SeatregBookingsXlsx.php:74
@@ -85,7 +85,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:200
+#: php/bookings/SeatregBookingPDF.php:224
 #: php/bookings/SeatregBookingsPDF.php:87
 #: php/bookings/SeatregBookingsTxt.php:53
 #: php/bookings/SeatregBookingsXlsx.php:86
@@ -101,12 +101,12 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:201
+#: php/bookings/SeatregBookingPDF.php:225
 #: php/bookings/SeatregBookingsPDF.php:88
 msgid "Booking time"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:205
+#: php/bookings/SeatregBookingPDF.php:229
 #: php/bookings/SeatregBookingsPDF.php:92
 #: php/bookings/SeatregBookingsTxt.php:58
 #: php/bookings/SeatregBookingsXlsx.php:93
@@ -119,7 +119,7 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:209
+#: php/bookings/SeatregBookingPDF.php:233
 #: php/bookings/SeatregBookingsPDF.php:96
 #: php/bookings/SeatregBookingsTxt.php:62
 #: php/bookings/SeatregBookingsXlsx.php:88
@@ -131,7 +131,7 @@ msgstr ""
 msgid "Calendar date"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:212
+#: php/bookings/SeatregBookingPDF.php:236
 #: php/bookings/SeatregBookingsPDF.php:99
 #: php/bookings/SeatregBookingsTxt.php:65
 #: php/bookings/SeatregBookingsXlsx.php:89
@@ -140,7 +140,7 @@ msgstr ""
 msgid "Booking id"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:213
+#: php/bookings/SeatregBookingPDF.php:237
 #: php/bookings/SeatregBookingsPDF.php:100
 #: php/bookings/SeatregBookingsTxt.php:66
 #: php/bookings/SeatregBookingsXlsx.php:90
@@ -151,12 +151,12 @@ msgstr ""
 msgid "Booking status"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:218
+#: php/bookings/SeatregBookingPDF.php:242
 #: php/bookings/SeatregBookingsPDF.php:104
 msgid "Booking approval time"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:222
+#: php/bookings/SeatregBookingPDF.php:246
 #: php/bookings/SeatregBookingsPDF.php:110
 #: php/bookings/SeatregBookingsTxt.php:77
 #: php/bookings/SeatregBookingsXlsx.php:92
@@ -164,13 +164,13 @@ msgstr ""
 msgid "Payment status"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:225
+#: php/bookings/SeatregBookingPDF.php:249
 #: php/bookings/SeatregBookingsPDF.php:114
 #: php/bookings/SeatregBookingsTxt.php:81
 msgid "Payment received"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:252
+#: php/bookings/SeatregBookingPDF.php:276
 #: php/seatreg_functions.php:1916
 #: php/seatreg_strings.php:721
 #: php/services/SeatregBookingService.php:390
@@ -180,7 +180,7 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:253
+#: php/bookings/SeatregBookingPDF.php:277
 #: php/seatreg_functions.php:1915
 #: php/seatreg_strings.php:118
 #: php/seatreg_strings.php:173
@@ -194,19 +194,19 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:266
+#: php/bookings/SeatregBookingPDF.php:290
 #: php/bookings/SeatregBookingsFile.php:61
 #: php/bookings/SeatregBookingsXlsx.php:27
 msgid "Checked"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:268
+#: php/bookings/SeatregBookingPDF.php:292
 #: php/bookings/SeatregBookingsFile.php:63
 #: php/bookings/SeatregBookingsXlsx.php:29
 msgid "Unchecked"
 msgstr ""
 
-#: php/bookings/SeatregBookingPDF.php:282
+#: php/bookings/SeatregBookingPDF.php:306
 #: php/bookings/SeatregBookingsFile.php:75
 msgid " not set"
 msgstr ""
@@ -323,37 +323,95 @@ msgstr ""
 msgid "discount"
 msgstr ""
 
-#: php/emails.php:172
+#: php/emails.php:176
 #: php/seatreg_functions.php:922
 msgid "Booking email verification"
 msgstr ""
 
 #. translators: %s: Registration name
-#: php/emails.php:178
+#: php/emails.php:182
 #, php-format
 msgid "Thank you for booking at %s"
 msgstr ""
 
-#: php/emails.php:179
+#: php/emails.php:183
 msgid "Click on the link below to complete email verification"
 msgstr ""
 
-#: php/emails.php:181
+#: php/emails.php:185
 msgid "If you can't click it, copy and paste it into your web browser"
 msgstr ""
 
-#: php/emails.php:204
+#: php/emails.php:208
 msgid "Booking update"
 msgstr ""
 
-#: php/emails.php:209
+#: php/emails.php:213
 #: php/seatreg_strings.php:106
 msgid "Your booking is now in pending state. Registration admin needs to approve it"
 msgstr ""
 
-#: php/emails.php:210
+#: php/emails.php:214
 #: registration/index.php:538
 msgid "You can view your booking at the following link"
+msgstr ""
+
+#: php/enqueue_admin.php:143
+msgid "Registration settings"
+msgstr ""
+
+#: php/enqueue_admin.php:144
+#: php/views/parts/registration-card.php:74
+#: php/views/sections/overview.php:125
+msgid "Registration"
+msgstr ""
+
+#: php/enqueue_admin.php:145
+msgid "Select a registration"
+msgstr ""
+
+#: php/enqueue_admin.php:146
+msgid "Choose the registration to show on this page."
+msgstr ""
+
+#: php/enqueue_admin.php:147
+msgid "There are no registrations yet. Create one in SeatReg first."
+msgstr ""
+
+#: php/enqueue_admin.php:148
+msgid "The registration shown here no longer exists. Choose another one."
+msgstr ""
+
+#: php/enqueue_admin.php:149
+msgid "What the registration opens on."
+msgstr ""
+
+#: php/enqueue_admin.php:150
+msgid "Default"
+msgstr ""
+
+#: php/enqueue_admin.php:151
+msgid "Height (px)"
+msgstr ""
+
+#: php/enqueue_admin.php:152
+msgid "Height on small screens (px)"
+msgstr ""
+
+#: php/enqueue_admin.php:153
+msgid "Leave empty to use the same height on every screen."
+msgstr ""
+
+#: php/enqueue_admin.php:154
+msgid "Small screen width (px)"
+msgstr ""
+
+#: php/enqueue_admin.php:155
+msgid "Screens up to this width use the small screen height."
+msgstr ""
+
+#: php/enqueue_admin.php:156
+msgid "Registration preview"
 msgstr ""
 
 #: php/enqueue_public.php:198
@@ -1122,6 +1180,35 @@ msgstr ""
 
 #: php/seatreg_admin_panel.php:250
 msgid "The app is located at:"
+msgstr ""
+
+#: php/seatreg_block.php:15
+msgid "SeatReg registration"
+msgstr ""
+
+#: php/seatreg_block.php:16
+msgid "Shows a registration so visitors can book on this page."
+msgstr ""
+
+#: php/seatreg_block.php:20
+msgid "booking"
+msgstr ""
+
+#: php/seatreg_block.php:21
+msgid "reservation"
+msgstr ""
+
+#: php/seatreg_block.php:22
+msgid "seating chart"
+msgstr ""
+
+#: php/seatreg_block.php:86
+#: php/seatreg_functions.php:3697
+#: php/seatreg_functions.php:4430
+#: php/seatreg_functions.php:4726
+#: php/seatreg_functions.php:4765
+#: registration/index.php:18
+msgid "Registration not found"
 msgstr ""
 
 #: php/seatreg_filters.php:185
@@ -2782,14 +2869,6 @@ msgstr ""
 #: php/seatreg_functions.php:3681
 #: php/services/SeatregRegistrationService.php:190
 msgid "Something went wrong while copying the registration"
-msgstr ""
-
-#: php/seatreg_functions.php:3697
-#: php/seatreg_functions.php:4430
-#: php/seatreg_functions.php:4726
-#: php/seatreg_functions.php:4765
-#: registration/index.php:18
-msgid "Registration not found"
 msgstr ""
 
 #: php/seatreg_functions.php:3701
@@ -5494,11 +5573,6 @@ msgstr ""
 #: php/views/sections/overview.php:117
 #, php-format
 msgid "Until %s"
-msgstr ""
-
-#: php/views/parts/registration-card.php:74
-#: php/views/sections/overview.php:125
-msgid "Registration"
 msgstr ""
 
 #: php/views/parts/registration-card.php:76

@@ -11,10 +11,7 @@ const IFRAME_HEIGHT = 600;
 const UNKNOWN_CODE = 'not-a-registration-code';
 const INVALID_CODE = 'Invalid registration code';
 
-/* The shortcode is the only way a registration reaches a page of the site's own,
-   and the only part of the plugin a visitor meets without a ?seatreg= address.
-
-   The Home screen's shortcode modal is covered from home-modals.spec.js: it shows
+/* The Home screen's shortcode modal is covered from home-modals.spec.js: it shows
    the text to copy, which is a different thing from the text working. */
 
 test.describe('SeatReg shortcode', () => {

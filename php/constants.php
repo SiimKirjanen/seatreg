@@ -205,3 +205,8 @@ define('SEATREG_VALID_CURRENCY_CODES', array(
 
 // Options API
 define("SEATREG_COMPANION_APP_ENABLED", 'seatreg_companion_app_enabled');
+
+// Block
+define("SEATREG_BLOCK_NAME", 'seatreg/registration');
+// The first version with block API version 3
+define("SEATREG_BLOCK_MIN_WP_VERSION", '6.3');

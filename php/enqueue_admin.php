@@ -115,3 +115,47 @@ function seatreg_load_admin_scripts($hook) {
 		));
 	}
 }
+
+add_action('enqueue_block_editor_assets', 'seatreg_load_block_editor_script');
+function seatreg_load_block_editor_script() {
+	$block = WP_Block_Type_Registry::get_instance()->get_registered(SEATREG_BLOCK_NAME);
+
+	if( !$block ) {
+		return;
+	}
+
+	wp_enqueue_script('seatreg_block', plugins_url('js/seatreg_block.js', dirname(__FILE__) ), array('wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-html-entities', 'wp-url'), '1.0.3', true);
+
+	//React escapes what it renders, so these are not passed through esc_html__()
+	$settings = array(
+		'blockName' => SEATREG_BLOCK_NAME,
+		'registrationUrl' => SeatregLinksService::getRegistrationURL(),
+		'pageId' => SEATREG_PAGE_ID,
+		'defaultHeight' => $block->attributes['height']['default'],
+		'registrations' => array_map(function($registration) {
+			return array(
+				'code' => $registration->registration_code,
+				'name' => $registration->registration_name
+			);
+		}, SeatregRegistrationRepository::getRegistrationNames()),
+		'strings' => array(
+			'title' => $block->title,
+			'settings' => __('Registration settings', 'seatreg'),
+			'registration' => __('Registration', 'seatreg'),
+			'selectRegistration' => __('Select a registration', 'seatreg'),
+			'instructions' => __('Choose the registration to show on this page.', 'seatreg'),
+			'noRegistrations' => __('There are no registrations yet. Create one in SeatReg first.', 'seatreg'),
+			'registrationMissing' => __('The registration shown here no longer exists. Choose another one.', 'seatreg'),
+			'roomHelp' => __('What the registration opens on.', 'seatreg'),
+			'defaultRoom' => __('Default', 'seatreg'),
+			'height' => __('Height (px)', 'seatreg'),
+			'mobileHeight' => __('Height on small screens (px)', 'seatreg'),
+			'mobileHeightHelp' => __('Leave empty to use the same height on every screen.', 'seatreg'),
+			'mobileMaxWidth' => __('Small screen width (px)', 'seatreg'),
+			'mobileMaxWidthHelp' => __('Screens up to this width use the small screen height.', 'seatreg'),
+			'previewTitle' => __('Registration preview', 'seatreg')
+		)
+	);
+
+	wp_add_inline_script('seatreg_block', 'window.seatregBlock = ' . wp_json_encode($settings, JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
+}
