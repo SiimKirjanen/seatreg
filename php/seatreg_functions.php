@@ -1825,7 +1825,7 @@ function seatreg_generate_booking_manager() {
 	}
 
 	if( SeatregDataValidation::searchDataExists() ) {
-		$searchTerm = sanitize_text_field($_GET[ 's' ]);
+		$searchTerm = sanitize_text_field( wp_unslash($_GET[ 's' ]) );
 		$validation = SeatregDataValidation::validateSearchData($searchTerm);
 
 		if( !$validation->valid ) {
@@ -3241,10 +3241,11 @@ function seatreg_get_specific_bookings( $code, $order, $searchTerm, $bookingStat
 			if( stripos($booking->seat_nr, $searchTerm) !== false ) {
 				return true;
 			}
-			if( stripos($booking->first_name, $searchTerm) !== false ) {
+			//Names saved before 1.82.0 can hold a backslash before each quote
+			if( stripos(wp_unslash($booking->first_name), $searchTerm) !== false ) {
 				return true;
 			}
-			if( stripos($booking->last_name, $searchTerm) !== false ) {
+			if( stripos(wp_unslash($booking->last_name), $searchTerm) !== false ) {
 				return true;
 			}
 			if( stripos($booking->email, $searchTerm) !== false ) {
@@ -3646,7 +3647,7 @@ Admin form submit stuff
 add_action('admin_post_seatreg_create_submit', 'seatreg_create_submit_handler'); 
 function seatreg_create_submit_handler() {
 	seatreg_nonce_check();
-	$registrationName = $_POST['new-registration-name']; 
+	$registrationName = wp_unslash($_POST['new-registration-name'] ?? '');
 
 	if( empty($registrationName) ) {
 		wp_die('Registration name not provided');
@@ -3683,14 +3684,14 @@ function seatreg_copy_registration_handler() {
 		wp_die('Code is missing');
 	}
 
-	$registrationName = sanitize_text_field($_POST['new-registration-name']); 
+	$registrationName = sanitize_text_field( wp_unslash($_POST['new-registration-name']) );
 	$nameValidation = SeatregDataValidation::validateRegistrationName($registrationName);
 
 	if( !$nameValidation->valid ) {
 		wp_die( esc_html($nameValidation->errorMessage) );
 	}
 
-	if( SeatregRegistrationService::copyRegistration( $_POST['registration_code'], $_POST['new-registration-name'] ) ) {
+	if( SeatregRegistrationService::copyRegistration( $_POST['registration_code'], $registrationName ) ) {
 		wp_redirect( SEATREG_HOME_PAGE );
 
 		die();
@@ -3767,6 +3768,8 @@ function seatreg_update() {
 	global $wpdb;
 	global $seatreg_db_table_names;
 
+	$_POST = wp_unslash($_POST);
+
 	if( !SeatregDataValidation::registrationCodeDataExists($_POST) ) {
 		wp_die('Missing registration code');
 	}
@@ -3838,10 +3841,10 @@ function seatreg_update() {
 		wp_die( esc_html($registrationNameValidation->errorMessage) );
 	}
 
-	$roomNounSingular = trim( sanitize_text_field( isset($_POST['room-noun-singular']) ? wp_unslash($_POST['room-noun-singular']) : '' ) );
-	$roomNounPlural = trim( sanitize_text_field( isset($_POST['room-noun-plural']) ? wp_unslash($_POST['room-noun-plural']) : '' ) );
-	$seatNounSingular = trim( sanitize_text_field( isset($_POST['seat-noun-singular']) ? wp_unslash($_POST['seat-noun-singular']) : '' ) );
-	$seatNounPlural = trim( sanitize_text_field( isset($_POST['seat-noun-plural']) ? wp_unslash($_POST['seat-noun-plural']) : '' ) );
+	$roomNounSingular = trim( sanitize_text_field( isset($_POST['room-noun-singular']) ? $_POST['room-noun-singular'] : '' ) );
+	$roomNounPlural = trim( sanitize_text_field( isset($_POST['room-noun-plural']) ? $_POST['room-noun-plural'] : '' ) );
+	$seatNounSingular = trim( sanitize_text_field( isset($_POST['seat-noun-singular']) ? $_POST['seat-noun-singular'] : '' ) );
+	$seatNounPlural = trim( sanitize_text_field( isset($_POST['seat-noun-plural']) ? $_POST['seat-noun-plural'] : '' ) );
 
 	//A lone singular would pair with the default plural and read wrong, and a plural cannot be derived across languages
 	if( ($roomNounSingular === '') !== ($roomNounPlural === '') ) {
@@ -3860,10 +3863,10 @@ function seatreg_update() {
 		}
 	}
 
-	$wooCommerceButtonText = mb_substr( trim( sanitize_text_field( isset($_POST['woocommerce-button-text']) ? wp_unslash($_POST['woocommerce-button-text']) : '' ) ), 0, 255 );
+	$wooCommerceButtonText = mb_substr( trim( sanitize_text_field( isset($_POST['woocommerce-button-text']) ? $_POST['woocommerce-button-text'] : '' ) ), 0, 255 );
 
-	$roomNounGender = isset($_POST['room-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['room-noun-gender']) ) : '';
-	$seatNounGender = isset($_POST['seat-noun-gender']) ? sanitize_text_field( wp_unslash($_POST['seat-noun-gender']) ) : '';
+	$roomNounGender = isset($_POST['room-noun-gender']) ? sanitize_text_field( $_POST['room-noun-gender'] ) : '';
+	$seatNounGender = isset($_POST['seat-noun-gender']) ? sanitize_text_field( $_POST['seat-noun-gender'] ) : '';
 
 	foreach( array($roomNounGender, $seatNounGender) as $gender ) {
 		$genderValidation = SeatregDataValidation::validateNounGender($gender);
@@ -3873,21 +3876,21 @@ function seatreg_update() {
 		}
 	}
 
-	$customFileds = stripslashes_deep( $_POST['custom-fields'] );
+	$customFileds = $_POST['custom-fields'];
 	$customFiledsValidation = SeatregDataValidation::validateCustomFieldCreation($customFileds);
 
 	if( !$customFiledsValidation->valid ) {
 		wp_die( esc_html($customFiledsValidation->errorMessage) );
 	}
 
-	$customPayments = stripslashes_deep( $_POST['custom-payments'] );
+	$customPayments = $_POST['custom-payments'];
 	$customPaymentsValidation = SeatregDataValidation::validateCustomPaymentCreation($customPayments);
 
 	if( !$customPaymentsValidation->valid ) {
 		wp_die( esc_html($customPaymentsValidation->errorMessage) );
 	}
 
-	$coupons = stripslashes_deep( $_POST['coupons'] );
+	$coupons = $_POST['coupons'];
 	$couponsValidation = SeatregDataValidation::validateCouponCreation($coupons);
 
 	if( !$couponsValidation->valid ) {
@@ -4064,19 +4067,19 @@ function seatreg_update() {
 	}
 
 	if( !empty($_POST['custom-footer-text']) ) {
-	    $_POST['custom-footer-text'] = wp_kses_post(wpautop(wp_unslash($_POST['custom-footer-text'])));
+	    $_POST['custom-footer-text'] = wp_kses_post(wpautop($_POST['custom-footer-text']));
 	}else {
 		$_POST['custom-footer-text'] = null;
 	}
 
 	if( !empty($_POST['booking-not-found-text']) ) {
-	    $_POST['booking-not-found-text'] = wp_kses_post(wpautop(wp_unslash($_POST['booking-not-found-text'])));
+	    $_POST['booking-not-found-text'] = wp_kses_post(wpautop($_POST['booking-not-found-text']));
 	}else {
 		$_POST['booking-not-found-text'] = null;
 	}
 
 	if( !empty($_POST['payment-return-text']) ) {
-	    $_POST['payment-return-text'] = wp_kses_post(wpautop(wp_unslash($_POST['payment-return-text'])));
+	    $_POST['payment-return-text'] = wp_kses_post(wpautop($_POST['payment-return-text']));
 	}else {
 		$_POST['payment-return-text'] = null;
 	}
@@ -4893,7 +4896,7 @@ function seatreg_get_booking_manager_callback() {
 
 	$order = sanitize_text_field($_POST['data']['orderby']);
 	$code = sanitize_text_field($_POST['code']);
-	$search = sanitize_text_field($_POST['data']['searchTerm']); 
+	$search = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) ); 
 	$calendarDate = assignIfNotEmpty($_GET['calendar-date'], null);
 
 	if( strlen($code) > SEATREG_REGISTRATION_NAME_MAX_LENGTH ) {
@@ -4974,7 +4977,7 @@ function seatreg_confirm_del_bookings_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( sanitize_text_field($_POST['code']) , $order, $searchTerm, $calendarDate );
 
@@ -5020,7 +5023,7 @@ function seatreg_permanently_delete_booking_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( $code, $order, $searchTerm, $calendarDate );
 
@@ -5039,7 +5042,7 @@ function seatreg_search_bookings_callback() {
 	}
 
 	if( !empty( $_POST['data']['searchTerm'] ) ) {
-		$searchTerm = sanitize_text_field($_POST['data']['searchTerm']);
+		$searchTerm = sanitize_text_field( wp_unslash($_POST['data']['searchTerm']) );
 	}
 	seatreg_generate_booking_manager_html( sanitize_text_field($_POST['code']) , $order, $searchTerm, $calendarDate );
 
@@ -5103,10 +5106,10 @@ function seatreg_add_booking_with_manager_callback() {
 		}
 
 		$bookingToAdd = new stdClass();
-		$bookingToAdd->firstName = sanitize_text_field($_POST['first-name'][$key]);
-		$bookingToAdd->lastName = sanitize_text_field($_POST['last-name'][$key]);
+		$bookingToAdd->firstName = sanitize_text_field( wp_unslash($_POST['first-name'][$key]) );
+		$bookingToAdd->lastName = sanitize_text_field( wp_unslash($_POST['last-name'][$key]) );
 		$bookingToAdd->seatId = sanitize_text_field($_POST['seat-id'][$key]);
-		$bookingToAdd->roomName = sanitize_text_field($_POST['room'][$key]);
+		$bookingToAdd->roomName = sanitize_text_field( wp_unslash($_POST['room'][$key]) );
 		$bookingToAdd->customfield = SeatregCustomFieldService::bookingData($customFields[$key], $createdCustomFields);
 		$bookingToAdd->email = sanitize_email($email);
 		$bookingToAdd->status = $bookingStatus;
@@ -5193,9 +5196,9 @@ function seatreg_edit_booking_callback() {
 	seatreg_ajax_security_check(SEATREG_MANAGE_BOOKINGS_CAPABILITY);
 
 	$bookingEdit = new stdClass();
-	$bookingEdit->firstName = sanitize_text_field($_POST['fname']);
-	$bookingEdit->lastName = sanitize_text_field($_POST['lname']);
-	$bookingEdit->roomName = sanitize_text_field($_POST['room']);
+	$bookingEdit->firstName = sanitize_text_field( wp_unslash($_POST['fname']) );
+	$bookingEdit->lastName = sanitize_text_field( wp_unslash($_POST['lname']) );
+	$bookingEdit->roomName = sanitize_text_field( wp_unslash($_POST['room']) );
 	$bookingEdit->seatId = sanitize_text_field($_POST['seatid']);
 	$bookingEdit->bookingId = sanitize_text_field($_POST['bookingid']);
 	$bookingEdit->editCustomField = stripslashes_deep($_POST['customfield']);
@@ -5253,7 +5256,7 @@ function seatreg_save_booking_approved_email_custom_text() {
 
 	$bookingService = new SeatregBookingService();
 	$code = sanitize_text_field($_POST['code']);
-	$customEmailTemplateText = sanitize_text_field($_POST['data']['emailTemplateText']);
+	$customEmailTemplateText = sanitize_text_field( wp_unslash($_POST['data']['emailTemplateText']) );
 	$rowsUpdated = $bookingService->updateBookingCustomTextForApprovedEmail($code, $customEmailTemplateText);
 	
 	if( $rowsUpdated !== false ) {
