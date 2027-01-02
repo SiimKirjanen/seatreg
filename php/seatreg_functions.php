@@ -717,6 +717,17 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			<div class="form-group">
+				<label for="show-powered-by"><?php esc_html_e('Show Powered by SeatReg', 'seatreg'); ?></label>
+				<p class="help-block"><?php esc_html_e('Show a "Powered by SeatReg" link at the bottom of the registration page. The link is not shown on small screens.', 'seatreg'); ?></p>
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="show-powered-by" name="show-powered-by" value="0" <?php echo $options[0]->show_powered_by === '1' ? 'checked':'' ?>>
+						<?php esc_html_e('Show Powered by SeatReg', 'seatreg'); ?>
+					</label>
+				</div>
+			</div>
+
+			<div class="form-group">
 				<label><?php esc_html_e('Show booking data', 'seatreg'); ?></label>
 				<p class="help-block"><?php esc_html_e('Show booking data in registration view. You can select custom fields here once they are created', 'seatreg'); ?>.</p>
 				<div class="checkbox">
@@ -2969,6 +2980,7 @@ function seatreg_set_up_db() {
 			require_name tinyint(0) NOT NULL DEFAULT 1,
 			show_info_button tinyint(0) NOT NULL DEFAULT 1,
 			zoom_on_top tinyint(0) NOT NULL DEFAULT 0,
+			show_powered_by tinyint(1) NOT NULL DEFAULT 0,
 			wp_user_booking_limit INT DEFAULT NULL,
 			wp_user_bookings_seat_limit INT DEFAULT NULL,
 			one_person_checkout tinyint(0) NOT NULL DEFAULT 0,
@@ -4101,6 +4113,12 @@ function seatreg_update() {
 	}else {
 		$_POST['zoom-on-top'] = 1;
 	}
+
+	if( !isset($_POST['show-powered-by']) ) {
+		$_POST['show-powered-by'] = 0;
+	}else {
+		$_POST['show-powered-by'] = 1;
+	}
 	
 	if( !isset($_POST['require-wp-login']) ) {
 		$_POST['require-wp-login'] = 0;
@@ -4250,6 +4268,7 @@ function seatreg_update() {
 				'require_name' => $_POST['require-name'],
 				'show_info_button' => $_POST['show-info-button'],
 				'zoom_on_top' => $_POST['zoom-on-top'],
+				'show_powered_by' => $_POST['show-powered-by'],
 				'require_wp_login' => $_POST['require-wp-login'],
 				'wp_user_booking_limit' => (int)$_POST['wp-user-booking-limit'] > 0 ? (int)$_POST['wp-user-booking-limit'] : null,
 				'wp_user_bookings_seat_limit' => (int)$_POST['wp-user-bookings-seat-limit'] > 0 ? (int)$_POST['wp-user-bookings-seat-limit'] : null,

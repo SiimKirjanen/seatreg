@@ -30,6 +30,7 @@
 	$showInfoButton = $data->show_info_button === '1';
 	$requireName = $data->require_name === '1';
 	$zoom_on_top = $data->zoom_on_top === '1';
+	$showPoweredBy = $data->show_powered_by === '1';
 	$couponsEnabled = SeatregCouponRepository::areCouponsEnabled($data->registration_code);
 	
 	$needsToLogIn = $requireWPLogin && !SeatregAuthService::isLoggedIn();
@@ -501,12 +502,14 @@
 				</div>
 			</div>
 
+			<?php if ($showPoweredBy): ?>
 			<div id="powered-by" class="powered-by">
 				<a href="https://wordpress.org/plugins/seatreg/" target="_blank" class="powered-by__link">
 					<span class="powered-by__text"><?php esc_html_e('Powered by', 'seatreg'); ?></span>
 					<img src="<?php echo esc_url(SEATREG_PLUGIN_FOLDER_URL . '/img/seatreg_logo.png'); ?>" class="powered-by__logo" alt="SeatReg" />	
 				</a>		
 			</div>
+			<?php endif; ?>
 
 			<div id="email-conf" class="dialog-box">
 				<div id="email-conf-inner" class="dialog-box-inner border-box animated zoomIn">

@@ -95,6 +95,9 @@ If your site has several languages, you can use Polylang. Your registration is t
 
 == Changelog ==
 
+= 1.82.0 =
+* The "Powered by SeatReg" link on the registration page is now off by default and can be turned on in the settings.
+
 = 1.81.3 =
 * Improved compatibility with the Live Preview.
 * The Live Preview now opens with a sample registration and bookings.
