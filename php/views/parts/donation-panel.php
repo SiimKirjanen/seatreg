@@ -6,7 +6,7 @@
 		<p>With PayPal:</p>
 		<form action="https://www.paypal.com/donate" method="post" target="_blank">
 			<input type="hidden" name="hosted_button_id" value="9QSGHYKHL6NMU" />
-			<input type="image" class="donate-img" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif" border="0" name="submit" title="Donate with PayPal" alt="Donate with PayPal" />
+			<input type="image" class="donate-img" src="<?php echo esc_url(SEATREG_PLUGIN_FOLDER_URL . 'img/paypal-donate.gif'); ?>" border="0" name="submit" title="Donate with PayPal" alt="Donate with PayPal" />
 		</form>
 	</div>
 	<p>
