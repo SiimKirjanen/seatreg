@@ -717,6 +717,17 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			<div class="form-group">
+				<label for="show-powered-by"><?php esc_html_e('Show Powered by SeatReg', 'seatreg'); ?></label>
+				<p class="help-block"><?php esc_html_e('Show a "Powered by SeatReg" link at the bottom of the registration page. The link is not shown on small screens.', 'seatreg'); ?></p>
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="show-powered-by" name="show-powered-by" value="0" <?php echo $options[0]->show_powered_by === '1' ? 'checked':'' ?>>
+						<?php esc_html_e('Show Powered by SeatReg', 'seatreg'); ?>
+					</label>
+				</div>
+			</div>
+
+			<div class="form-group">
 				<label><?php esc_html_e('Show booking data', 'seatreg'); ?></label>
 				<p class="help-block"><?php esc_html_e('Show booking data in registration view. You can select custom fields here once they are created', 'seatreg'); ?>.</p>
 				<div class="checkbox">
@@ -2969,6 +2980,7 @@ function seatreg_set_up_db() {
 			require_name tinyint(0) NOT NULL DEFAULT 1,
 			show_info_button tinyint(0) NOT NULL DEFAULT 1,
 			zoom_on_top tinyint(0) NOT NULL DEFAULT 0,
+			show_powered_by tinyint(1) NOT NULL DEFAULT 0,
 			wp_user_booking_limit INT DEFAULT NULL,
 			wp_user_bookings_seat_limit INT DEFAULT NULL,
 			one_person_checkout tinyint(0) NOT NULL DEFAULT 0,
@@ -3324,11 +3336,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			), 
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			'%s',
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking approved (Booking manager)');
 		SeatregActionsService::triggerBookingApprovedActionViaManager($action->booking_id);
@@ -3348,11 +3361,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			),
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			array('%d', '%s'),
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking deleted (Booking manager)');
 		SeatregActionsService::triggerBookingRemovedAction($action->booking_id);
@@ -3368,11 +3382,12 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 			), 
 			array(
 				'booking_id' => $action->booking_id,
+				'registration_code' => $regCode,
 				'calendar_date' => $calendarDate,
 				'is_deleted' => 0
 			),
 			'%s',
-			array('%s', '%s', '%d')
+			array('%s', '%s', '%s', '%d')
 		);
 		seatreg_add_activity_log('booking', $action->booking_id, 'Booking unapproved (Booking manager)');
 		SeatregActionsService::triggerBookingPendingActionViaManager($action->booking_id);
@@ -3380,7 +3395,7 @@ function seatreg_confirm_or_delete_booking($action, $regCode, $calendarDate) {
 }
 
 //edit booking
-function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_name, $booking_id, $seat_id, $id, $calendarDate, $bookerEmail, $email) {
+function seatreg_edit_booking($regCode, $custom_fields, $seat_nr, $room_uuid, $f_name, $l_name, $booking_id, $seat_id, $id, $calendarDate, $bookerEmail, $email) {
 	global $seatreg_db_table_names;
 	global $wpdb;
 
@@ -3405,6 +3420,7 @@ function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_
 		$updateFields, 
 		array(
 			'booking_id' => $booking_id,
+			'registration_code' => $regCode,
 			'id' => $id,
 		),
 		'%s'
@@ -3417,6 +3433,7 @@ function seatreg_edit_booking($custom_fields, $seat_nr, $room_uuid, $f_name, $l_
 		), 
 		array(
 			'booking_id' => $booking_id,
+			'registration_code' => $regCode,
 		),
 		'%s'
 	);
@@ -4094,6 +4111,12 @@ function seatreg_update() {
 	}else {
 		$_POST['zoom-on-top'] = 1;
 	}
+
+	if( !isset($_POST['show-powered-by']) ) {
+		$_POST['show-powered-by'] = 0;
+	}else {
+		$_POST['show-powered-by'] = 1;
+	}
 	
 	if( !isset($_POST['require-wp-login']) ) {
 		$_POST['require-wp-login'] = 0;
@@ -4243,6 +4266,7 @@ function seatreg_update() {
 				'require_name' => $_POST['require-name'],
 				'show_info_button' => $_POST['show-info-button'],
 				'zoom_on_top' => $_POST['zoom-on-top'],
+				'show_powered_by' => $_POST['show-powered-by'],
 				'require_wp_login' => $_POST['require-wp-login'],
 				'wp_user_booking_limit' => (int)$_POST['wp-user-booking-limit'] > 0 ? (int)$_POST['wp-user-booking-limit'] : null,
 				'wp_user_bookings_seat_limit' => (int)$_POST['wp-user-bookings-seat-limit'] > 0 ? (int)$_POST['wp-user-bookings-seat-limit'] : null,
@@ -4535,6 +4559,12 @@ function seatreg_seat_password_check_callback() {
 		wp_send_json_error("Missing data");
 	}
 
+	$registration = SeatregRegistrationRepository::getRegistrationByCode( $_POST['registration-code'] );
+
+	if( !$registration || (int)$registration->is_deleted !== 0 ) {
+		wp_send_json_error("Registration not found");
+	}
+
 	$layout = SeatregRegistrationRepository::getRegistrationLayout( $_POST['registration-code'] );
 	$hasPassword = SeatregLayoutService::checkIfSeatHasPassword($layout, $_POST['seat-id']);
 
@@ -4553,6 +4583,12 @@ add_action( 'wp_ajax_nopriv_seatreg_check_coupon', 'seatreg_check_coupon_callbac
 function seatreg_check_coupon_callback() {
 	if ( empty($_POST['registration-code']) || empty($_POST['coupon']) ) {
 		wp_send_json_error("Missing data");
+	}
+
+	$registration = SeatregRegistrationRepository::getRegistrationByCode( $_POST['registration-code'] );
+
+	if( !$registration || (int)$registration->is_deleted !== 0 ) {
+		wp_send_json_error("Registration not found");
 	}
 
 	if ( !SeatregCouponRepository::areCouponsEnabled($_POST['registration-code']) ) {
@@ -4577,7 +4613,7 @@ add_action( 'wp_ajax_nopriv_seatreg_fetch_bookings_and_info', 'seatreg_fetch_boo
 function seatreg_fetch_bookings_and_info_callback() {
 	$data = SeatregRegistrationRepository::getRegistrationWithOptionsByCode( $_POST['registration-code'] ?? null );
 
-	if( !$data || !SeatregAuthService::registrationPasswordMatches($data->registration_password, wp_unslash($_POST['pw'] ?? '')) ) {
+	if( !$data || (int)$data->is_deleted !== 0 || !SeatregAuthService::registrationPasswordMatches($data->registration_password, wp_unslash($_POST['pw'] ?? '')) ) {
 		wp_send_json_error('Not allowed', 403);
 	}
 
@@ -4682,7 +4718,7 @@ function seatreg_resend_receipt_callback() {
 	$bookings = SeatregBookingRepository::getBookingsById($bookingId);
 	$bookingData = SeatregBookingRepository::getDataRelatedToBooking($bookingId);
 
-	if( !$bookings || !$bookingData || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
+	if( !$bookings || !$bookingData || (int)$bookingData->is_deleted !== 0 || $bookings[0]->status !== '2' || $bookingData->send_approved_booking_email !== '1' ) {
 		$resp->setError( esc_html__('The receipt cannot be sent for this booking', 'seatreg') );
 	}else if( !SeatregBookingService::claimReceiptResend($bookingId) ) {
 		$resp->setError( esc_html__('The receipt has been sent again too many times. Please try again later', 'seatreg') );
@@ -5177,6 +5213,7 @@ function seatreg_edit_booking_callback() {
 	}
 
 	if( seatreg_edit_booking( 
+			sanitize_text_field($_POST['code']),
 			$bookingEdit->editCustomField, 
 			$statusArray['newSeatNr'], 
 			$statusArray['roomUUID'], 

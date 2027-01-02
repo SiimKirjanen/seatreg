@@ -164,9 +164,7 @@ test.describe('Booking manager modals', () => {
 
 	/* The round trip the import modal itself describes: the file it takes is the
 	   one the booking manager writes. Exported rows carry the seat and room ids
-	   the layout gave them, which is the only place a valid one can come from -
-	   and a fresh booking id, so a row can be imported back without clashing with
-	   the booking it came from. */
+	   the layout gave them, which is the only place a valid one can come from. */
 	test('imports the bookings from an exported file, and refuses a file it cannot read', async () => {
 		await manager.openForRegistration(code);
 
@@ -203,9 +201,7 @@ test.describe('Booking manager modals', () => {
 		await manager.reload();
 		await manager.openStatusTab('pending');
 
-		/* Back under a booking id of its own: the export writes a new one into
-		   every row, which is what lets a file be imported beside what it came
-		   from rather than only in place of it. */
+		/* Found by address: an imported booking gets a booking id of its own. */
 		await expect(
 			manager
 				.statusPanel('pending')
@@ -245,6 +241,52 @@ test.describe('Booking manager modals', () => {
 		await expect(
 			manager.statusPanel('pending').locator(`.reg-seat-item[data-email="${SEATS[0].email}"]`)
 		).toHaveAttribute('data-booker-email', '');
+	});
+
+	test('keeps the seats of an imported booking together, and takes a repeated seat only once', async () => {
+		await settings.allowSeatsPerBooking(SEATS.length);
+
+		await manager.openForRegistration(code);
+
+		const { bookingId } = await manager.addBooking({ seats: SEATS, bookerEmail: BOOKER_EMAIL });
+
+		const exported = await manager.exportedBookings('csv', { s1: 'on', s2: 'on' });
+		const [repeated] = exported.split('\n');
+
+		await manager.applyBookingAction('pending', bookingId, 'delete');
+		await manager.openStatusTab('deleted');
+		await manager.permanentlyDelete(bookingId);
+
+		/* Not reloaded: the delete has just redrawn the list and its modals. */
+		await manager.openImportModal({ reload: false });
+		await manager.uploadBookingsCsv(exported);
+
+		await expect(manager.importRows).toHaveCount(SEATS.length);
+
+		await manager.closeImportFinalizationModal();
+		await manager.openImportModal({ reload: false });
+		await manager.uploadBookingsCsv(`${exported}${repeated}\n`);
+
+		await expect(manager.importRows).toHaveCount(SEATS.length + 1);
+		await expect(manager.importConflicts).toHaveCount(1);
+
+		const answer = await manager.startBookingImport();
+
+		expect(answer.success).toBe(true);
+
+		await manager.reload();
+		await manager.openStatusTab('pending');
+
+		const imported = manager
+			.statusPanel('pending')
+			.locator(`.reg-seat-item[data-booker-email="${BOOKER_EMAIL}"]`);
+
+		await expect(imported).toHaveCount(SEATS.length);
+
+		const importedId = await imported.first().getAttribute('data-booking-id');
+
+		expect(importedId).not.toBe(bookingId);
+		await expect(manager.bookingRow('pending', importedId)).toHaveCount(SEATS.length);
 	});
 
 	/* The modal filters nothing on screen - it writes the address of the export

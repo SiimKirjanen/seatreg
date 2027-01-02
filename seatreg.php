@@ -2,7 +2,7 @@
 /*
 	Plugin Name: SeatReg
 	Plugin URI: https://github.com/SiimKirjanen/seatreg
-	Description: Create and manage online registrations where visitors book their spot on a layout you design.
+	Description: Create and manage online bookings for seats, booths, desks and other spots. Design a seating chart and let visitors pick their spot.
 	Author: Siim Kirjanen
 	Author URI: https://github.com/SiimKirjanen
 	Text Domain: seatreg

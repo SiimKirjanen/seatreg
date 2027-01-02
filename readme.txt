@@ -8,7 +8,7 @@ Stable tag: 1.81.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
  
-Create and manage online registrations where visitors book their spot on a layout you design.
+Create and manage online bookings for seats, booths, desks and other spots. Design a seating chart and let visitors pick their spot.
 
 == Description ==
 
@@ -40,14 +40,14 @@ Not booking seats? You can rename "seat" and "room" to words that fit, such as b
 * Locked seats: close a seat for booking, or protect it with a password.
 * Reuse: start a new registration from a plan you have already made.
 
-**Take bookings**
+**Accept bookings**
 
 * Responsive seat map: visitors can zoom and move the map on a computer or a phone.
 * Custom fields: ask for the extra information you need.
 * Calendar mode: use the same seating plan again for each date.
 * Limits: set start and end dates, booking limits, a password or a login requirement.
 
-**Get paid**
+**Accept payments**
 
 * PayPal and Stripe payments are built in.
 * WooCommerce: use the payment methods your store already offers.
@@ -98,11 +98,16 @@ If your site has several languages, you can use Polylang. Your registration is t
 = 1.82.0 =
 * You can now add a registration to a page with the SeatReg block. Needs WordPress 6.3 or newer.
 * Fixed the shortcode not opening on the chosen room when its name contains special characters.
+* The "Powered by SeatReg" link on the registration page is now off by default and can be turned on in the settings.
 
 = 1.81.3 =
 * Improved compatibility with the Live Preview.
 * The Live Preview now opens with a sample registration and bookings.
 * Fixed custom boxes with a legend or hover text being offered for booking.
+* Fixed several booking import problems, such as the same seat being booked twice and bookings with several seats being split up.
+* Fixed the public API still returning the bookings of a deleted registration.
+* Fixed booking PDFs and receipts still being available after the registration was deleted.
+* The public API no longer returns seat passwords and other internal booking data.
 
 = 1.81.2 =
 * Security improvements.
