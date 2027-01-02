@@ -51,6 +51,8 @@ function seatreg_update_db_check() {
 
 add_action( 'seatreg_pending_booking_expiration', 'seatreg_pending_bookings_expiration_time_job');
 function seatreg_pending_bookings_expiration_time_job() {
+	//Before the bookings that were not paid in time are removed
+	SeatregNanoService::checkPayments(SEATREG_NANO_JOB_CHECK_SECONDS);
 	SeatregJobService::pendingBookingExpirationTimeJob();
 }
 

@@ -130,6 +130,24 @@
   }
 }
 
+.nano-payment-button {
+  cursor: pointer;
+  min-width: 230px;
+  height: 56px;
+  padding: 0 16px;
+  margin-top: 5px;
+  color: #ffffff;
+  background-color: #1f6fb8;
+  border: 2px solid #1f6fb8;
+  border-radius: 6px;
+  font-size: 18px;
+
+  &:hover {
+    background-color: #185a96;
+    border-color: #185a96;
+  }
+}
+
 .custom-payment-box {
   display: flex;
   align-items: center;

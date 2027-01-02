@@ -379,6 +379,8 @@ function seatreg_generate_admin_strings() {
     $translations->pleaseEnterPayPalClientSecret = esc_html__('Please enter PayPal client secret', 'seatreg');
     $translations->pleaseEnterStripeApiKey = esc_html__('Please enter Stripe API key', 'seatreg');
     $translations->pleaseProvideStripeApiSecretKey = esc_html__('Please provide Stripe API secret key', 'seatreg');
+    $translations->pleaseEnterNanoAddress = esc_html__('Please enter a correct Nano address', 'seatreg');
+    $translations->pleaseEnterNanoNodeUrl = esc_html__('Please enter Nano node URL', 'seatreg');
     $translations->pricesAdded = esc_html__('Prices added', 'seatreg');
     $translations->noSeatsSelected = SeatregTerminologyService::variants(
         /* translators: %s: the word the admin uses for seats, plural */

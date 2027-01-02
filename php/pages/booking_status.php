@@ -70,7 +70,7 @@
 					echo ' <button id="send-receipt" data-booking-id="'. esc_html($bookingId) .'">'. esc_html__('Send again', 'seatreg') .'</button><br>';
 				}
 
-				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && in_array($bookingData->payment_status, array(null, SEATREG_PAYMENT_NONE, SEATREG_PAYMENT_CANCELLED), true) ) {
+				if( SeatregPaymentRepository::hasPaymentEnabled($bookingData) && SeatregPaymentService::canStartPayment($bookingData) ) {
 					$bookingTotalCost = SeatregBookingService::getBookingTotalCost($bookingId, $bookingData->registration_layout);
 					if ( $couponsEnabled && $appliedCoupon ) {
 						$bookingTotalCost = SeatregBookingService::applyCouponDiscountToTotalCost($bookingTotalCost, $appliedCoupon);
@@ -121,6 +121,10 @@
 
 					if( SeatregWooCommerceService::isUsable($bookingData) && $bookingHasCost ) {
 						echo SeatregPaymentService::generateWooCommerceCheckoutForm($bookingId, SeatregWooCommerceService::getButtonText($bookingData));
+					}
+
+					if( SeatregNanoService::isUsable($bookingData) && $bookingHasCost ) {
+						echo SeatregPaymentService::generateNanoPaymentForm($bookingId);
 					}
 
 					if( $bookingData->custom_payment === '1' && $bookingHasCost ) {

@@ -15,6 +15,7 @@ $seatreg_db_table_names->table_seatreg_payments = $wpdb->prefix . "seatreg_payme
 $seatreg_db_table_names->table_seatreg_payments_log = $wpdb->prefix . "seatreg_payments_log";
 $seatreg_db_table_names->table_seatreg_activity_log = $wpdb->prefix . "seatreg_activity_log";
 $seatreg_db_table_names->table_seatreg_api_tokens = $wpdb->prefix . "seatreg_api_tokens";
+$seatreg_db_table_names->table_seatreg_nano_quotes = $wpdb->prefix . "seatreg_nano_quotes";
 
 /*
    Useful functions
@@ -110,6 +111,10 @@ function seatreg_is_booking_confirm_page() {
 		return true;
 	}
 	return false;
+}
+
+function seatreg_is_nano_payment_page() {
+	return isset($_GET['seatreg']) && $_GET['seatreg'] === 'nano-payment';
 }
 
 function seatreg_is_payment_return_page() {
@@ -1476,6 +1481,45 @@ function seatreg_generate_settings_form() {
 			</div>
 
 			<div class="form-group">
+				<label for="nano-payments"><?php esc_html_e('Nano payments', 'seatreg'); ?></label>
+				<p class="help-block">
+					<?php esc_html_e('Let bookers pay with Nano (XNO), a digital currency without transfer fees. The payment goes straight to your own wallet and no account with a payment company is needed.', 'seatreg'); ?>
+				</p>
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="nano-payments" name="nano-payments" value="0" <?php echo $options[0]->nano_payments == '1' ? 'checked':'' ?> >
+						<?php esc_html_e('Turn on Nano payments', 'seatreg'); ?>
+					</label>
+				</div>
+				<div class="payment-configuration">
+					<label for="nano-address"><?php esc_html_e('Nano address', 'seatreg'); ?></label>
+					<p class="help-block">
+						<?php esc_html_e('The address of your wallet where the payments go. Never enter the secret seed or key of the wallet here.', 'seatreg'); ?>
+					</p>
+					<input type="text" class="form-control" id="nano-address" name="nano-address" autocomplete="off" maxlength="65" placeholder="nano_..." value="<?php echo esc_attr($options[0]->nano_address); ?>">
+					<br>
+
+					<label for="nano-node-url"><?php esc_html_e('Nano node URL', 'seatreg'); ?></label>
+					<p class="help-block">
+						<?php esc_html_e('The Nano node (RPC) that is asked whether a payment has arrived. Use your own, or a public one you trust, for example https://rainstorm.city/api. The price in XNO is calculated with the exchange rate from CoinGecko.', 'seatreg'); ?>
+					</p>
+					<input type="url" class="form-control" id="nano-node-url" name="nano-node-url" autocomplete="off" maxlength="255" placeholder="https://" value="<?php echo esc_attr($options[0]->nano_node_url); ?>">
+					<br>
+
+					<label for="payment-mark-confirmed-nano"><?php esc_html_e('Set paid booking approved', 'seatreg'); ?></label>
+					<p class="help-block">
+						<?php esc_html_e('Set booking approved automatically when payment has been completed', 'seatreg'); ?>.
+					</p>
+					<div class="checkbox">
+						<label>
+							<input type="checkbox" id="payment-mark-confirmed-nano" name="payment-mark-confirmed-nano" value="0" <?php echo $options[0]->payment_completed_set_booking_confirmed_nano == '1' ? 'checked': ''; ?> >
+							<?php esc_html_e('Set approved', 'seatreg'); ?>
+						</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="form-group">
 				<label for="custom-payment"><?php esc_html_e('Custom payment (legacy)', 'seatreg'); ?></label>
 				<p class="help-block">
 					<?php esc_html_e('This payment method is suitable for manual payments. Allows you to control the payment flow.', 'seatreg'); ?>
@@ -2312,7 +2356,7 @@ function seatreg_generate_payment_section($booking, $optionsData, $readOnly = fa
 		?>
 		<form>
 			<p>
-				<?php esc_html_e('You can change the payment status manually if needed. PayPal, Stripe and WooCommerce payments will do it automatically.', 'seatreg'); ?>
+				<?php esc_html_e('You can change the payment status manually if needed. PayPal, Stripe, WooCommerce and Nano payments will do it automatically.', 'seatreg'); ?>
 			</p>
 			<div style="display:flex;gap:12px;" class="mb-4">
 				<select class="form-control" style="width: 250px" name="payment-status">
@@ -2931,6 +2975,10 @@ function seatreg_set_up_db() {
 			woocommerce_button_text varchar(255) DEFAULT NULL,
 			woocommerce_button_background_color varchar(7) DEFAULT NULL,
 			woocommerce_button_text_color varchar(7) DEFAULT NULL,
+			nano_payments tinyint(1) NOT NULL DEFAULT 0,
+			nano_address varchar(65) DEFAULT NULL,
+			nano_node_url varchar(255) DEFAULT NULL,
+			payment_completed_set_booking_confirmed_nano tinyint(1) NOT NULL DEFAULT 0,
 			using_seats tinyint(1) NOT NULL DEFAULT 1,
 			email_from_address varchar(255) DEFAULT NULL,
 			email_background_color varchar(7) DEFAULT NULL,
@@ -3064,6 +3112,24 @@ function seatreg_set_up_db() {
 
 		dbDelta( $sql7 );
 
+		$sql8 = "CREATE TABLE $seatreg_db_table_names->table_seatreg_nano_quotes (
+			id int(11) NOT NULL AUTO_INCREMENT,
+			booking_id varchar(40) NOT NULL,
+			registration_code varchar(40) NOT NULL,
+			address varchar(65) NOT NULL,
+			amount_micro bigint(20) NOT NULL,
+			price varchar(20) NOT NULL,
+			currency varchar(3) NOT NULL,
+			time_added int(11) NOT NULL,
+			block_hash char(64) DEFAULT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY address_amount (address,amount_micro),
+			UNIQUE KEY block_hash (block_hash),
+			KEY booking_id (booking_id)
+		) $charset_collate;";
+
+		dbDelta( $sql8 );
+
 		update_option( "seatreg_db_current_version", SEATREG_DB_VERSION );
 	}
 }
@@ -3074,7 +3140,7 @@ function seatreg_get_registration_data($code) {
 	global $seatreg_db_table_names;
 
 	$registration = $wpdb->get_results( $wpdb->prepare(
-		"SELECT a.*, b.paypal_payments, b.paypal_rest_payments, b.stripe_payments, b.custom_payment, b.woocommerce_payments, b.using_seats, b.using_calendar, b.calendar_dates, b.custom_payments, b.room_noun_singular, b.room_noun_plural, b.room_noun_gender, b.seat_noun_singular, b.seat_noun_plural, b.seat_noun_gender
+		"SELECT a.*, b.paypal_payments, b.paypal_rest_payments, b.stripe_payments, b.custom_payment, b.woocommerce_payments, b.nano_payments, b.using_seats, b.using_calendar, b.calendar_dates, b.custom_payments, b.room_noun_singular, b.room_noun_plural, b.room_noun_gender, b.seat_noun_singular, b.seat_noun_plural, b.seat_noun_gender
 		FROM $seatreg_db_table_names->table_seatreg AS a
 		INNER JOIN $seatreg_db_table_names->table_seatreg_options AS b
 		ON a.registration_code = b.registration_code
@@ -3818,6 +3884,28 @@ function seatreg_update() {
 		wp_die('OpenSSL extension is required to store Stripe credentials');
 	}
 
+	$nanoAddress = trim( sanitize_text_field($_POST['nano-address'] ?? '') );
+	$nanoNodeUrl = esc_url_raw( trim($_POST['nano-node-url'] ?? ''), array('http', 'https') );
+
+	if( isset($_POST['nano-payments']) ) {
+		if( !SeatregNanoService::isAddressFormatCorrect($nanoAddress) || $nanoNodeUrl === '' || $_POST['paypal-currency-code'] === "" ) {
+			wp_die('Missing Nano configuration');
+		}
+
+		//Only asked when something changed, so the other settings can be saved while the node is down
+		if( $oldOptions->nano_payments !== '1' || $oldOptions->nano_address !== $nanoAddress || $oldOptions->nano_node_url !== $nanoNodeUrl ) {
+			try {
+				$nanoAddressValid = SeatregNanoService::isAddressValid($nanoAddress, $nanoNodeUrl);
+			} catch(Exception $e) {
+				wp_die( esc_html__('The Nano node did not answer. Please check its URL.', 'seatreg'), '', array('back_link' => true) );
+			}
+
+			if( !$nanoAddressValid ) {
+				wp_die( esc_html__('The Nano address is not correct. Please check it for typing mistakes.', 'seatreg'), '', array('back_link' => true) );
+			}
+		}
+	}
+
 	$registrationName = sanitize_text_field($_POST['registration-name']);
 	$registrationNameValidation = SeatregDataValidation::validateRegistrationName($registrationName);
 	$selectedShowBookingData = null;
@@ -3989,6 +4077,9 @@ function seatreg_update() {
 	}else {
 		$_POST['payment-mark-confirmed-woocommerce'] = 1;
 	}
+
+	$_POST['nano-payments'] = isset($_POST['nano-payments']) ? 1 : 0;
+	$_POST['payment-mark-confirmed-nano'] = isset($_POST['payment-mark-confirmed-nano']) ? 1 : 0;
 
 	if(!isset($_POST['payment-mark-confirmed-stripe'])) {
 		$_POST['payment-mark-confirmed-stripe'] = 0;  
@@ -4211,6 +4302,10 @@ function seatreg_update() {
 				'woocommerce_button_text' => $wooCommerceButtonText === '' ? null : $wooCommerceButtonText,
 				'woocommerce_button_background_color' => $customizeWooCommerceButtonColors && !empty($_POST['woocommerce-button-background-color']) ? sanitize_hex_color($_POST['woocommerce-button-background-color']) : null,
 				'woocommerce_button_text_color' => $customizeWooCommerceButtonColors && !empty($_POST['woocommerce-button-text-color']) ? sanitize_hex_color($_POST['woocommerce-button-text-color']) : null,
+				'nano_payments' => $_POST['nano-payments'],
+				'nano_address' => $nanoAddress === '' ? null : $nanoAddress,
+				'nano_node_url' => $nanoNodeUrl === '' ? null : $nanoNodeUrl,
+				'payment_completed_set_booking_confirmed_nano' => $_POST['payment-mark-confirmed-nano'],
 				'using_seats' => $_POST['using-seats'],
 				'room_noun_singular' => $roomNounSingular === '' ? null : $roomNounSingular,
 				'room_noun_plural' => $roomNounPlural === '' ? null : $roomNounPlural,

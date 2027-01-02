@@ -9,7 +9,7 @@ define('SEATREG_SETTINGS_PAGE', admin_url('/admin.php?page=seatreg-options'));
 define('SEATREG_PAGE_ID', 'seatreg');
 
 // DB
-define('SEATREG_DB_VERSION', '1.69');
+define('SEATREG_DB_VERSION', '1.70');
 define('SEATREG_LOCK_TIMEOUT_SECONDS', 10);
 define('SEATREG_RECEIPT_RESEND_LIMIT', 3);
 define('SEATREG_RECEIPT_RESEND_WINDOW_SECONDS', HOUR_IN_SECONDS);
@@ -84,6 +84,17 @@ define('SEATREG_WOOCOMMERCE_ORDER_DUPLICATE_PAYMENT_META', '_seatreg_duplicate_p
 define('SEATREG_WOOCOMMERCE_ORDERS_LIST_COLUMN', 'seatreg_booking');
 define('SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_BG_COLOR', '#2b6cb0');
 define('SEATREG_WOOCOMMERCE_BUTTON_DEFAULT_TEXT_COLOR', '#ffffff');
+
+// Nano
+define('SEATREG_NANO_RATE_URL', 'https://api.coingecko.com/api/v3/simple/price');
+define('SEATREG_NANO_QUOTE_SECONDS', 3600);
+define('SEATREG_NANO_LATE_PAYMENT_SECONDS', 600);
+define('SEATREG_NANO_CLOCK_DIFFERENCE_SECONDS', 120);
+define('SEATREG_NANO_SEARCH_SECONDS', 604800);
+define('SEATREG_NANO_PAGE_CHECK_SECONDS', 5);
+define('SEATREG_NANO_JOB_CHECK_SECONDS', 30);
+define('SEATREG_NANO_AMOUNT_ATTEMPTS', 1000);
+define('SEATREG_NANO_MAX_BLOCKS', '500');
 
 // Encryption
 //The version in the prefix lets the cipher change later without having to guess which form an already stored value is in

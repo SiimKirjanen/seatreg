@@ -12,6 +12,9 @@ const PAYPAL_CLIENT_SECRET_MISSING = 'Please enter PayPal client secret';
 const PAYPAL_BUSINESS_EMAIL_MISSING = 'Please enter PayPal business email';
 const PAYPAL_BUTTON_ID_MISSING = 'Please enter PayPal button id';
 
+const NANO_ADDRESS_NOT_VALID = 'Please enter a correct Nano address';
+const NANO_NODE_URL_MISSING = 'Please enter Nano node URL';
+
 const STRIPE_SECRET_KEY = 'sk_test_e2e';
 const STRIPE_PUBLISHABLE_KEY = 'pk_test_e2e';
 const INVALID_CURRENCY_CODE = 'ZZZ';
@@ -20,6 +23,8 @@ const CURRENCY_CODE = 'EUR';
 const PAYPAL_CLIENT_ID = 'paypal-client-id-e2e';
 const PAYPAL_CLIENT_SECRET = 'paypal-client-secret-e2e';
 const PAYPAL_BUSINESS_EMAIL = 'payments@example.com';
+
+const NANO_ADDRESS = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
 
 /* A provider missing something is refused before the form is ever posted. Every
    provider has the same few branches, so they are walked in one test.
@@ -77,10 +82,19 @@ test.describe('Settings payments', () => {
 		await settings.set('paypalBusinessEmail', PAYPAL_BUSINESS_EMAIL);
 		await settings.saveExpectingError(PAYPAL_BUTTON_ID_MISSING);
 
+		await settings.set('paypalLegacyEnabled', false);
+		await settings.set('nanoEnabled', true);
+		await settings.set('nanoAddress', NANO_ADDRESS.slice(0, -1));
+		await settings.saveExpectingError(NANO_ADDRESS_NOT_VALID);
+
+		await settings.set('nanoAddress', NANO_ADDRESS);
+		await settings.saveExpectingError(NANO_NODE_URL_MISSING);
+
 		await settings.reload();
 
 		await expect(settings.field('paypalRestEnabled')).not.toBeChecked();
 		await expect(settings.field('paypalLegacyEnabled')).not.toBeChecked();
 		await expect(settings.field('paypalClientId')).toHaveValue('');
+		await expect(settings.field('nanoEnabled')).not.toBeChecked();
 	});
 });

@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter( 'show_admin_bar', 'seatreg_hide_admin_bar' );
 function seatreg_hide_admin_bar(){
 	if( is_user_logged_in() ) {
-		if( seatreg_is_registration_view_page() || seatreg_is_companion_app_page() || seatreg_is_booking_confirm_page() || seatreg_is_booking_check_page() ) {
+		if( seatreg_is_registration_view_page() || seatreg_is_companion_app_page() || seatreg_is_booking_confirm_page() || seatreg_is_booking_check_page() || seatreg_is_nano_payment_page() ) {
 			return false;
 		}
 		return true;
@@ -154,6 +154,18 @@ function seatreg_custom_pages() {
 
 	if( isset($_GET['seatreg']) && $_GET['seatreg'] === 'woocommerce-order' ) {
 		include SEATREG_PLUGIN_FOLDER_DIR  . 'php/payment/woocommerce/create-woocommerce-order.php';
+
+		die();
+	}
+
+	if( seatreg_is_nano_payment_page() ) {
+		include SEATREG_PLUGIN_FOLDER_DIR  . 'php/payment/nano/nano-payment.php';
+
+		die();
+	}
+
+	if( isset($_GET['seatreg']) && $_GET['seatreg'] === 'nano-payment-check' ) {
+		include SEATREG_PLUGIN_FOLDER_DIR  . 'php/payment/nano/check-nano-payment.php';
 
 		die();
 	}

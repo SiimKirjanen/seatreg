@@ -10,7 +10,7 @@
     <?php if($seatregData->use_pending === '0'): ?>
         <div class="approved-booking-email-text__warning"><?php esc_html_e('Note that pending bookings are turned off!', 'seatreg'); ?></div>
     <?php endif; ?>
-    <?php if($seatregData->payment_completed_set_booking_confirmed === '1' || $seatregData->payment_completed_set_booking_confirmed_stripe === '1'): ?>
+    <?php if($seatregData->payment_completed_set_booking_confirmed === '1' || $seatregData->payment_completed_set_booking_confirmed_stripe === '1' || $seatregData->payment_completed_set_booking_confirmed_nano === '1'): ?>
         <div class="approved-booking-email-text__warning"><?php esc_html_e('Note that one of the payment options is set up so that when payment is completed the booking is approved automatically!', 'seatreg'); ?></div>
     <?php endif; ?>     
     <div class="approved-booking-email-text__input-wrapper">

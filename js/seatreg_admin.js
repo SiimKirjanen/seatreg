@@ -248,6 +248,7 @@
 					custom_payment: data._response.data.registration[0].custom_payment,
 					custom_payments: data._response.data.registration[0].custom_payments,
 					woocommerce_payments: data._response.data.registration[0].woocommerce_payments,
+					nano_payments: data._response.data.registration[0].nano_payments,
 					using_seats: data._response.data.registration[0].using_seats
 				};
 				window.seatreg.roomNouns = data._response.data.roomNouns;
@@ -2622,6 +2623,33 @@ $('#seatreg-settings-submit').on('click', function(e) {
 		return true;
 	}
 
+	if($('#nano-payments').is(":checked")) {
+		if( !/^(?:nano|xrb)_[13][13-9a-km-uw-z]{59}$/.test( $('#nano-address').val().trim() ) ) {
+			e.preventDefault();
+			alertify.error(translator.translate('pleaseEnterNanoAddress'));
+
+			return true;
+		}
+		if($('#nano-node-url').val().trim() === "") {
+			e.preventDefault();
+			alertify.error(translator.translate('pleaseEnterNanoNodeUrl'));
+
+			return true;
+		}
+		if(currencyCode === "") {
+			e.preventDefault();
+			alertify.error(translator.translate('pleaseEnterPayPalCurrencyCode'));
+
+			return true;
+		}
+		if(!validateCurrencyCode(currencyCode)) {
+			e.preventDefault();
+			alertify.error(translator.translate('currencyCodeNotCorrect'));
+
+			return true;
+		}
+	}
+
 	if( $('#email-from').val() !== '' && !/^\S+@\S+$/.test( $('#email-from').val() ) ) {
 		e.preventDefault();
 		alertify.error(translator.translate('emailFromNotCorrect'));
@@ -2891,7 +2919,8 @@ function seatregRenderBookingFlowSummary() {
 	var paypalRestEnabled = $form.find('#paypal-rest').is(':checked');
 	var paypalEnabled = $form.find('#paypal').is(':checked');
 	var stripeEnabled = $form.find('#stripe').is(':checked');
-	var paymentsEnabled = paypalRestEnabled || paypalEnabled || stripeEnabled ||
+	var nanoEnabled = $form.find('#nano-payments').is(':checked');
+	var paymentsEnabled = paypalRestEnabled || paypalEnabled || stripeEnabled || nanoEnabled ||
 		$form.find('.existing-custom-payments .custom-payment').length > 0;
 
 	// --- Before booking: access & availability ---
@@ -3036,13 +3065,16 @@ function seatregRenderBookingFlowSummary() {
 		var paypalRestAutoApprove = paypalRestEnabled && $form.find('#payment-mark-confirmed-paypal-rest').is(':checked');
 		var paypalAutoApprove = paypalEnabled && $form.find('#payment-mark-confirmed').is(':checked');
 		var stripeAutoApprove = stripeEnabled && $form.find('#payment-mark-confirmed-stripe').is(':checked');
-		if (paypalRestAutoApprove || paypalAutoApprove || stripeAutoApprove) {
-			var autoApproveTarget = '#payment-mark-confirmed-stripe';
+		var nanoAutoApprove = nanoEnabled && $form.find('#payment-mark-confirmed-nano').is(':checked');
+		if (paypalRestAutoApprove || paypalAutoApprove || stripeAutoApprove || nanoAutoApprove) {
+			var autoApproveTarget = '#payment-mark-confirmed-nano';
 
 			if (paypalRestAutoApprove) {
 				autoApproveTarget = '#payment-mark-confirmed-paypal-rest';
 			} else if (paypalAutoApprove) {
 				autoApproveTarget = '#payment-mark-confirmed';
+			} else if (stripeAutoApprove) {
+				autoApproveTarget = '#payment-mark-confirmed-stripe';
 			}
 
 			afterBooking.push(item(t('flowPaidAutoApprove'), autoApproveTarget));
@@ -3069,6 +3101,8 @@ function seatregRenderBookingFlowSummary() {
 			paymentTarget = '#paypal';
 		} else if (stripeEnabled) {
 			paymentTarget = '#stripe';
+		} else if (nanoEnabled) {
+			paymentTarget = '#nano-payments';
 		}
 
 		afterBooking.push(item(t('flowPayment'), paymentTarget));

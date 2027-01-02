@@ -51,6 +51,7 @@ Not booking seats? You can rename "seat" and "room" to words that fit, such as b
 
 * PayPal and Stripe payments are built in.
 * WooCommerce: use the payment methods your store already offers.
+* Nano (XNO): payments without transfer fees, straight to your own wallet.
 * Custom payments: describe your own payment option, such as a bank transfer.
 * Coupons: create codes that give a discount.
 

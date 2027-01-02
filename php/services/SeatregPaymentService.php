@@ -194,6 +194,23 @@ class SeatregPaymentService {
         <?php
     }
 
+    public static function generateNanoPaymentForm($bookingId) {
+        ?>
+            <form action="<?php echo esc_url( get_site_url() ); ?>" target="_blank">
+                <input type="hidden" name="seatreg" value="nano-payment" />
+                <input type="hidden" name="booking-id" value="<?php echo esc_attr($bookingId); ?>" />
+                <button type="submit" class="nano-payment-button">
+                    <?php esc_html_e('Pay with Nano', 'seatreg'); ?>
+                </button>
+            </form>
+        <?php
+    }
+
+    //Whether nothing has been paid yet, or the previous payment was cancelled
+    public static function canStartPayment($bookingData) {
+        return in_array($bookingData->payment_status, array(null, SEATREG_PAYMENT_NONE, SEATREG_PAYMENT_CANCELLED), true);
+    }
+
     /**
      *
      * Change payment status

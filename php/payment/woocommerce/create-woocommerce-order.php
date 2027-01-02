@@ -19,7 +19,7 @@ if( !SeatregWooCommerceService::isUsable($bookingData) ) {
     die('WooCommerce payment is not turned on');
 }
 
-if( !in_array($bookingData->payment_status, array(null, SEATREG_PAYMENT_NONE, SEATREG_PAYMENT_CANCELLED), true) ) {
+if( !SeatregPaymentService::canStartPayment($bookingData) ) {
     wp_safe_redirect( seatreg_get_registration_status_url($bookingData->registration_code, $bookingId) );
     exit();
 }
