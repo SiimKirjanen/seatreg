@@ -23,7 +23,7 @@ const NOT_FOUND_TEXT = 'Write to us and we will look your booking up.';
    different part of the page shell, so what took effect says which box it came
    from. Nothing here may use > or quotes: the plugin escapes the styles twice on
    the way out, so neither survives being typed in. */
-const REGISTRATION_RULE = '.box[data-seat]{border-radius:50%}';
+const REGISTRATION_RULE = '.box[class*="box"][data-seat]{border-radius:50%}';
 const STYLED_SEAT_RADIUS = '50%';
 const STATUS_PAGE_RULE = '.seatreg-card__name{display:none}';
 const CONFIRM_PAGE_RULE = '.seatreg-card__title{display:none}';

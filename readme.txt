@@ -99,6 +99,7 @@ If your site has several languages, you can use Polylang. Your registration is t
 * You can now add a registration to a page with the SeatReg block. Needs WordPress 6.3 or newer.
 * Fixed the shortcode not opening on the chosen room when its name contains special characters.
 * The "Powered by SeatReg" link on the registration page is now off by default and can be turned on in the settings.
+* Fixed quotes not working correctly in settings, custom styles and booking names.
 
 = 1.81.3 =
 * Improved compatibility with the Live Preview.

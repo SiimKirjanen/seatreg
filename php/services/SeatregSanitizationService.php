@@ -11,9 +11,6 @@ class SeatregSanitizationService {
      * @return string The sanitized email template.
      */
     public static function sanitizeEmailTemplate($template) {
-         // Remove backslashes
-         $template = str_replace('\\', '', $template);
-
         return wp_kses($template, []);
     }
 

@@ -4,7 +4,7 @@ const { uniqueRegistrationName } = require('../../utils/registrations');
 const { setRoomNouns, setSeatNouns } = require('../../utils/fixtures');
 
 const CLOSE_REASON = 'The event has sold out.';
-const REGISTRATION_PASSWORD = 'letmein7f3a';
+const REGISTRATION_PASSWORD = `let'me"in7f3a`;
 const WRONG_PASSWORD = 'notthepassword';
 
 const SEAT_COUNT = 3;
@@ -60,6 +60,8 @@ test.describe('Settings general', () => {
 	test('asks visitors for the registration password', async () => {
 		await settings.set('registrationPassword', REGISTRATION_PASSWORD);
 
+		/* Saved twice because a save posts back what the one before it stored. */
+		await settings.save();
 		await settings.save();
 
 		const registration = await settings.openRegistration(code);

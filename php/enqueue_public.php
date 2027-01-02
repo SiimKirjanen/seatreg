@@ -234,6 +234,8 @@ function seatreg_enqueue_public_page_styles($options) {
 }
 
 function seatreg_add_custom_styles($customStyles) {
-	$customStyles = str_replace( '&gt;', '>', esc_html($customStyles) );
-	echo "<style type=\"text/css\">\n" . esc_html($customStyles) . "\n</style>\n";
+	//Browsers do not decode entities inside a style element, so escaping would break quotes and child selectors
+	//Only </ can close the element, and CSS reads <\/ as the same characters
+	$customStyles = str_replace( '</', '<\/', wp_specialchars_decode($customStyles, ENT_QUOTES) );
+	echo "<style type=\"text/css\">\n" . $customStyles . "\n</style>\n";
 }
